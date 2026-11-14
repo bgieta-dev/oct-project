@@ -182,8 +182,8 @@ def benchmark(
 
         # Mode hybrid (if expert provided)
         if expert_cfg is not None and expert_weights_path is not None:
-            if cfg.ARCH != "segformer":
-                raise ValueError("Hybrid benchmark requires ARCH=segformer")
+            if cfg.ARCH not in ("segformer", "retfound"):
+                raise ValueError("Hybrid benchmark requires base ARCH in ('segformer', 'retfound')")
             log.info(f"Initializing HybridInference with expert weights {expert_weights_path}...")
             hybrid_engine = HybridInference(
                 base_model_path=model_path,

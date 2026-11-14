@@ -37,8 +37,8 @@ def evaluate_hybrid(base_weights, expert_weights, output_dir, cfg: Config, exper
     if ped_sharpen_factor is not None:
         cfg.PED_SHARPEN_FACTOR = ped_sharpen_factor
 
-    if cfg.ARCH != "segformer" or expert_cfg.ARCH != "segformer":
-        raise ValueError("Hybrid evaluation requires ARCH=segformer")
+    if cfg.ARCH not in ("segformer", "retfound") or expert_cfg.ARCH != "segformer":
+        raise ValueError("Hybrid evaluation requires base ARCH in ('segformer', 'retfound') and expert ARCH='segformer'")
     os.makedirs(output_dir, exist_ok=True)
     log.info("--- STARTING HYBRID EVALUATION ---")
 

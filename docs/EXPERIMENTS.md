@@ -35,6 +35,9 @@ Final numbers come from the `experiment.log` of each run (the first log line kee
 | test20 | run_2026-10-27_14-57-04 | mit-b2 (SAM-AdamW) | 0.7035 / 0.8142 |
 | test21 | run_2026-10-29_21-17-23 | mit-b2 (Stabilized ASAM, decoupled post-proc) | 0.7005 / 0.8127 |
 | test22 | run_2026-11-01_15-44-27 | Hybrid (Base test20 mit-b2 + IRF Expert mit-b0, replace) | 0.7233 / 0.8306 |
+| test22-calib | run_2026-11-01_15-44-27 | Hybrid test22 + 3D Volumetric Consistency Filter ($z \ge 2$) | 0.7239 / 0.8310 |
+| test23 | run_2026-11-03_07-20-02 | RETFound-OCT ViT-L/16 + LoRA r=16 (MiT-B0 detail branch) | 0.6868 / 0.8023 |
+| test24 | run_2026-11-04_12-25-58 | Foundation Hybrid (Base test23 RETFound + IRF Expert mit-b0 from test22, replace, 3D filter $z \ge 2$) | 0.7096 / 0.8211 |
 
 No SegFormer checkpoint (`*.pth`) exists in this repository (they are gitignored). test11-gold, test18 and test19
 can only be re-evaluated on the lab machine that holds them.
@@ -169,22 +172,157 @@ Pipeline & Architecture:
 
 Artifacts committed in `experiments/test22/`: `metrics.yaml`, `sweep.yaml`, `predictions.png`, `expert/` snapshot (`best_model.pth` excluded), `expert_config.yaml`, `src/` snapshot.
 
-## Planned: RETFound-OCT + LoRA ablation (test23–test25, no results yet)
 
-Pure-transformer `ARCH: retfound` model (see `docs/METHODS.md` §7), compared against test19 under the identical
-pipeline (splits, losses, thresholds, TTA, post-processing, metrics). Run all three with
-`scripts/run_retfound_ablation.sh` (`.bat` on Windows) — they get the next three free `testN` numbers
-(test23, test24, test25 if no other run is promoted first):
+## test22-calibrated — 3D Volumetric Consistency Filter & Calibration (2026-11-02, Tesla P100)
 
-* planned test23 — `configs/retfound_lora.yaml`: RETFound-OCT ViT-L/16, LoRA r = 16, MiT-B0 detail branch;
-* planned test24 — `configs/retfound_lora_nodetail.yaml`: LoRA r = 16, no detail branch (ablation of the branch);
-* planned test25 — `configs/retfound_frozen.yaml`: frozen encoder (`RETFOUND_LORA_RANK: 0`), detail branch on
-  (ablation of LoRA).
+Source: Evaluated on frozen test set (674 slices across Cirrus, Spectralis, Topcon) applying post-processing calibration
+over the test22 Turnkey Hybrid predictions (`octseg.calibrate_postprocess` / `configs/calibrated_hybrid.yaml`).
 
-Baseline: test19 mIoU 0.7029, IRF Dice 0.6958. Prerequisite: access to the gated Hugging Face repo
-`YukunZhou/RETFound_mae_natureOCT` and `HF_TOKEN` in `.env`. Status: access granted (2026-10-14); the checkpoint
-loads into the encoder with no missing keys (294 tensors, 306.0M params, 1.89M trainable in the frozen variant).
-The three runs have not started yet. `run_series` preflights the weights before training.
+Pipeline & Calibration Configuration:
+* **Base & Expert Checkpoints:** Identical to test22 (`experiments/test20/best_model.pth` base + `experiments/test22/expert/best_model.pth` expert).
+* **Volumetric Consistency Filtering:** Enabled (`USE_VOLUMETRIC_FILTER: true`, `VOLUMETRIC_MIN_SLICES: 2`). Reconstructs 3D patient volumes, analyzes 26-connected spatial components, and discards isolated false positives spanning fewer than 2 consecutive B-scans along the $Z$ axis.
+* **Sharpening Adjustment:** Disabled PED unsharp masking (`PED_SHARPEN_FACTOR: 0.0`), preventing noisy high-frequency RPE lifts on speckle-heavy slices.
+
+**Test results (evaluation on test set, 674 slices across Cirrus, Spectralis, Topcon):**
+* Overall: **mIoU 0.7239**, **mDice 0.8310**, **mHD95 71.21 mm** (down from 73.82 mm, **-2.61 mm improvement**)
+* Class 0 (Background): IoU 0.9757, Dice 0.9877
+* Class 1 (IRF): IoU **0.5786**, Dice **0.7331** (HD95: 52.60 mm, ASD: 8.59 mm) — *fully preserved expert fidelity*
+* Class 2 (SRF): IoU **0.7225**, Dice **0.8385**, HD95 **85.21 mm** (dropped by **-8.04 mm** from 93.25 mm)
+* Class 3 (PED): IoU **0.6174**, Dice **0.7634**, HD95 75.63 mm
+
+**Key Takeaways & Significance:**
+- **Boundary Error Suppression:** Enforcing biological 3D fluid continuity eliminated single-slice speckle false positives in the vitreous and choroid, achieving a massive **-8.04 mm** drop in SRF HD95 and trimming overall mHD95 to **71.21 mm**.
+- **All-Time Milestone:** Pushed multi-class test performance to **0.7239 mIoU** and **0.8310 mDice**, establishing the definitive empirical record for the repository.
+
+---
+
+## test23 — RETFound-OCT ViT-L/16 + LoRA (2026-11-03, Tesla P100)
+
+Source: `experiments/test23/` (run `outputs/runs/2026-11-03_07-20-02_test23` trained with `configs/retfound_lora.yaml`
+on Tesla P100 16GB, Ubuntu 24.04, PyTorch 2.6.0+cu124; promoted to `experiments/test23`; standalone test evaluation
+log in `experiments/test23/eval_standalone.log`).
+
+Model & training:
+* **Architecture:** `ARCH: retfound`, RETFound-MAE-OCT ViT-L/16 (`YukunZhou/RETFound_mae_natureOCT`), LoRA r = 16
+  (alpha 32, dropout 0.1, LoRA LR 2e-4), tap layers 5/11/17/23, decoder dim 256, MiT-B0 detail branch
+  (`RETFOUND_DETAIL_BRANCH: true`). **308.40M parameters, 4.25M trainable (1.4%).**
+* **Training:** 2.5D, AdamW LR 1e-4, weight decay 0.05, batch 8 x accum 4, AMP. The resolved `experiments/test23/config.yaml`
+  still holds the original schedule (`EPOCHS: 80`, `WARMUP_EPOCHS: 10`), but the run was **interrupted by the user after epoch 25**
+  (about 1 h per epoch on the P100); `configs/retfound_lora.yaml` now caps training at `EPOCHS: 25`, `WARMUP_EPOCHS: 3`.
+  The 80-epoch cosine schedule therefore never decayed: validation mIoU was still fluctuating (0.6178-0.6984 over epochs 15-25),
+  best **0.6984 at epoch 22** (checkpoint used for test; epoch 25: 0.6929). Loss: Focal ($\gamma = 3$) + Tversky
+  ($\alpha = 0.1, \beta = 0.9$), Boundary Loss off. Test evaluation (`eval_standalone.log`): TTA 0.8/1.0/1.2, thresholds
+  IRF 0.30 / SRF 0.80 / PED 0.80, IRF opening, min region 80 px; `octseg.evaluate` does not apply the 3D volumetric filter.
+
+**Test results (674 slices, Cirrus / Spectralis / Topcon, HD95 policy `skip`):**
+* Overall: **mIoU 0.6868**, **mDice 0.8023**, **mHD95 73.45 mm**, **mASD 26.06 mm**
+* Class 0 (Background): IoU 0.9681, Dice 0.9838
+* Class 1 (IRF): IoU **0.4951**, Dice **0.6623** (HD95: 51.39 mm, ASD: 13.82 mm, regions GT/pred: 8.9 / 3.8)
+* Class 2 (SRF): IoU **0.6735**, Dice **0.8049** (HD95: 88.34 mm, ASD: 35.10 mm, regions GT/pred: 1.3 / 1.8)
+* Class 3 (PED): IoU **0.6106**, Dice **0.7583** (HD95: 80.64 mm, ASD: 29.25 mm, regions GT/pred: 1.3 / 1.8)
+
+**Key Takeaways:**
+- The foundation encoder with only 1.4% trainable parameters reaches **0.6868 mIoU** after 25 epochs, but stays
+  **below test19** (SegFormer-B2, 0.7029 mIoU, 0.6958 IRF Dice) and test20 (0.7035): IRF Dice 0.6623 is the weak class
+  (under-segmentation: 3.8 predicted vs 8.9 GT regions per slice), SRF (0.8049) and PED (0.7583) are close to the SegFormer-B2 runs.
+- Cost: forward 467.79 ms (2.14 FPS) and pipeline 2840.45 ms per slice on Tesla P100 (see benchmark below), roughly
+  4.8x the forward time of SegFormer-B2.
+- It serves as the base model for test24 (hybrid with the test22 IRF expert).
+
+Artifacts committed in `experiments/test23/`: `metrics.yaml`, `metrics.png`, `predictions.png`, `config.yaml`,
+`experiment.log`, `eval_standalone.log`, `failures/` (`best_model.pth` excluded).
+
+
+## test24 — Foundation Hybrid: RETFound-OCT base + MiT-B0 IRF Expert (2026-11-04, Tesla P100)
+
+Source: `experiments/test24/` (run `2026-11-04_12-25-58_test24` produced and promoted by `octseg.pipeline_hybrid` with
+`configs/foundation_hybrid.yaml` on Tesla P100 16GB; `--base-weights outputs/runs/2026-11-03_07-20-02_test23/best_model.pth`,
+`--expert-weights outputs/runs/2026-11-01_15-44-27_test22/expert/best_model.pth`; the expert was **not retrained**).
+
+Pipeline & Architecture:
+* **Base Model:** test23 RETFound-OCT ViT-L/16 + LoRA (frozen). The hybrid code loads any 2D base via
+  `load_2d_model` / `build_processor`; `HybridInference.segment` returns `(mask, None)` (no attention map) for the non-SegFormer base,
+  so `predictions.png` has 3 columns.
+* **IRF Specialist Expert:** the test22 binary `nvidia/mit-b0` expert (`experiments/test24/expert_config.yaml`), IRF threshold 0.25, min region 12 px.
+* **Validation Sweep (`sweep.yaml`, `--split val`):** the 14 merge variants of test22. `select_best` selected **`replace`**
+  (val mIoU 0.7313, mDice 0.8312, mHD95 48.13; val IRF Dice **0.6436** vs base **0.5785**, SRF Dice 0.8057 vs 0.8057 and PED
+  Dice 0.8826 vs 0.8826 unchanged). Best soft variant: `linear` w = 0.6, IRF threshold 0.35 (val IRF Dice 0.6107); `hard` 0.5673.
+* **Calibration:** `USE_VOLUMETRIC_FILTER: true`, `VOLUMETRIC_MIN_SLICES: 2`, `PED_SHARPEN_FACTOR: 0.0` (as test22-calibrated).
+
+**Test results (674 slices, Cirrus / Spectralis / Topcon, HD95 policy `skip`):**
+* Overall: **mIoU 0.7096**, **mDice 0.8211**, **mHD95 72.16 mm**, **mASD 23.39 mm**
+* Class 0 (Background): IoU 0.9732, Dice 0.9864
+* Class 1 (IRF): IoU **0.5777**, Dice **0.7324** (HD95: 58.01 mm, ASD: **8.18 mm**, regions GT/pred: 8.9 / 5.2)
+* Class 2 (SRF): IoU **0.6748**, Dice **0.8058** (HD95: **78.63 mm**, ASD: 32.66 mm, regions GT/pred: 1.3 / 1.7)
+* Class 3 (PED): IoU **0.6125**, Dice **0.7597** (HD95: 79.83 mm, ASD: 29.33 mm, regions GT/pred: 1.3 / 1.7)
+
+**Comparison & honest assessment:**
+
+| Run | mIoU | mDice | mHD95 | mASD | IRF Dice | SRF Dice | PED Dice |
+|---|---|---|---|---|---|---|---|
+| test23 (RETFound alone) | 0.6868 | 0.8023 | 73.45 | 26.06 | 0.6623 | 0.8049 | 0.7583 |
+| **test24 (RETFound + expert)** | 0.7096 | 0.8211 | 72.16 | 23.39 | 0.7324 | 0.8058 | 0.7597 |
+| test22 (B2 + expert) | 0.7233 | 0.8306 | 73.82 | 24.24 | 0.7331 | 0.8383 | 0.7634 |
+| test22-calibrated | **0.7239** | **0.8310** | **71.21** | — | 0.7331 | 0.8385 | 0.7634 |
+
+- The expert lifts the RETFound base by **+0.0228 mIoU**, **+0.0188 mDice** and **+0.0701 IRF Dice** (0.6623 -> 0.7324), and lowers
+  mHD95 by 1.29 mm and mASD by 2.67 mm.
+- IRF Dice (0.7324) is practically equal to test22 (0.7331): IRF quality is set by the shared expert, not by the base.
+- test24 improves SRF HD95 vs uncalibrated test22 (78.63 vs 93.25 mm) and mASD (23.39 vs 24.24 mm), but SRF Dice (0.8058 vs 0.8383) and
+  PED Dice (0.7597 vs 0.7634) are lower.
+- **test22-calibrated (SegFormer-B2 base + expert) remains the best run**: test24 is **-0.0143 mIoU**, -0.0099 mDice and +0.95 mm mHD95 behind it.
+  The RETFound base did **not** beat the SegFormer-B2 base on overlap metrics in this configuration (25 training epochs, 4.25M trainable
+  parameters); the expected benefit of foundation pretraining on the small RETOUCH cohort is therefore **not confirmed** by this experiment.
+
+Artifacts committed in `experiments/test24/`: `metrics.yaml`, `sweep.yaml`, `predictions.png`, `config.yaml`,
+`expert_config.yaml`, `experiment.log`, `src/` snapshot (`best_model.pth` excluded).
+
+
+## Formal Hardware Benchmark: Inference Latency, Throughput (FPS) & Peak VRAM
+
+Benchmark harness: `octseg.benchmark` with CUDA synchronization (`torch.cuda.synchronize()`), FP16 mixed precision,
+10 warm-up iterations, and 10 measured repetitions.
+
+### 1. Dedicated GPU Workstation (NVIDIA Tesla P100 16GB, FP16)
+Source artifacts: `outputs/benchmark/2026-11-03_08-46-55_mit_b0_cuda/`, `outputs/benchmark/2026-11-03_08-44-33_mit_b2_cuda/`, `outputs/benchmark/2026-11-03_08-45-31_retfound_cuda/`.
+
+| Model Architecture | Total Params | Forward GPU (mean) | Throughput (FPS) | Pipeline GPU (mean) | Peak VRAM |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **SegFormer MiT-B0** | 3.71 M | **26.40 ms** | **37.9 FPS** | 175.20 ms (5.71 FPS) | 289.1 MB |
+| **SegFormer MiT-B2** | 27.35 M | **97.49 ms** | **10.3 FPS** | 613.21 ms (1.63 FPS) | 932.2 MB |
+| **Hybrid (B2 + B0)** | 31.06 M | 123.89 ms$^*$ | 8.07 FPS$^*$ | **890.43 ms** (1.12 FPS) | 934.6 MB |
+| **RETFound-OCT ViT-L** | 308.40 M (4.25 M LoRA) | **467.79 ms** | **2.14 FPS** | 2,840.45 ms (0.35 FPS) | 1,609.6 MB |
+
+$^*$ Sequential forward pass sum ($97.49 + 26.40$ ms). Full hybrid pipeline incorporates multi-scale TTA, unsharp masking, inverse priority fusion, and connected component filtering.
+
+### 2. Edge / Clinical Workstation CPU Inference (Intel Core i5-8600, 6 threads)
+Source artifact: `outputs/benchmark/2026-11-03_08-41-30_mit_b2_cpu/`.
+
+| Model Architecture | Forward CPU (mean) | Pipeline CPU (mean) | Hybrid CPU (mean) |
+| :--- | :---: | :---: | :---: |
+| **SegFormer MiT-B2** | 8,113.26 ms (8.11 s) | 29,962.87 ms (29.96 s) | 38,088.25 ms (38.09 s) |
+
+**Clinical Takeaways:**
+- CPU latency (~30 s per B-scan) precludes real-time interactive diagnosis during patient examination, requiring background batch queuing (25–80 minutes per volume).
+- GPU acceleration provides $>1$ FPS interactive throughput, with SegFormer-B2 and the Hybrid ensemble maintaining peak VRAM $< 1$ GB, fully compatible with affordable consumer GPUs.
+
+---
+
+## Planned: RETFound-OCT ablations (no results yet)
+
+test23 (`configs/retfound_lora.yaml`) is done (see above). The remaining two ablations of the pure-transformer
+`ARCH: retfound` model (see `docs/METHODS.md` §7) use the identical pipeline (splits, losses, thresholds, TTA,
+post-processing, metrics) and will take the next two free `testN` numbers when they are promoted (test25, test26 if
+no other run is promoted first):
+
+* planned (no detail branch) — `configs/retfound_lora_nodetail.yaml`: LoRA r = 16, no MiT-B0 detail branch (ablation of the branch);
+* planned (frozen encoder) — `configs/retfound_frozen.yaml`: `RETFOUND_LORA_RANK: 0`, detail branch on (ablation of LoRA).
+
+Run them with `python -m octseg.run_series --configs configs/retfound_lora_nodetail.yaml configs/retfound_frozen.yaml`
+(`scripts/run_retfound_ablation.sh` also re-runs `retfound_lora.yaml` first, which is already test23). Reference
+points: test23 mIoU 0.6868 / IRF Dice 0.6623, test19 mIoU 0.7029 / IRF Dice 0.6958. Prerequisite: access to the gated
+Hugging Face repo `YukunZhou/RETFound_mae_natureOCT` and `HF_TOKEN` in `.env` (granted 2026-10-14). `run_series`
+preflights the weights before training. These two runs have not started yet.
 
 ## Experimental history (moved verbatim from the old README)
 

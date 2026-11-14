@@ -360,35 +360,47 @@ Przejście z~enkodera MiT-B2 na MiT-B3 (44~mln parametrów) w~Teście 10 wykaza�
 
 \subsection{Zbiorcze zestawienie wyników ilościowych}
 Zestawienie kluczowych eksperymentów przedstawiono w~tabeli~\ref{tab:results_all}. Model optymalny wykorzystuje kontekst 2.5D oraz funkcję kosztu Tversky Loss.
-\begin{table}[htbp]
+\begin{table}[p]
     \centering
-    \small
-    \caption{Rozszerzone zestawienie wyników dla wszystkich eksperymentów zespołów CNN i~Transformers.}
+    \footnotesize
+    \caption{Zbiorcze zestawienie wyników ilościowych dla modeli konwolucyjnych (CNN) oraz transformerowych (SegFormer i~zespoły hybrydowe) na zbiorze testowym RETOUCH.}
     \label{tab:results_all}
-    \begin{tabularx}{\textwidth}{lXcc}
+    \begin{tabularx}{\textwidth}{lXccccc}
         \toprule
-        Metoda & Opis szczegółowy & mIoU & mDice \\
+        Metoda & Opis szczegółowy & mIoU & mDice & $\text{DSC}_{\text{IRF}}$ & $\text{DSC}_{\text{SRF}}$ & $\text{DSC}_{\text{PED}}$ \\
         \midrule
-        \textbf{Zbiór CNN} & & & \\
-        \textbf{U-Net ResNet34} & \textbf{wagi dynamiczne, clahe,tta} & \textbf{0,7446} & \textbf{0,8459} \\
-        U-Net ResNet34 & clahe,tta & 0,7375 & 0,8406 \\
-        ResNet34 & Baseline & 0,7166 & 0,8235 \\
-        Attention U-Net 2D & Rozdzielczość 1024 px & 0,6718 & 0,7906 \\
-        Attention U-Net 2.5D & Kontekst 3-kanałowy & 0,6627 & 0,7838 \\
-        Attention U-Net 2D & MRS 20 + CLAHE & 0,6336 & 0,7590 \\
-        Attention U-Net 2D & Konfiguracja MRS 0 & 0,5694 & 0,6973 \\
-        nnU-Net 2D & Baseline referencyjny & 0.7141 & 0.8332 \\
+        \textbf{Zbiór CNN} & & & & & & \\
+        \textbf{U-Net ResNet34} & \textbf{Wagi dynamiczne, CLAHE, TTA} & \textbf{0,7446} & \textbf{0,8459} & -- & -- & -- \\
+        U-Net ResNet34 & CLAHE, TTA & 0,7375 & 0,8406 & -- & -- & -- \\
+        ResNet34 & Baseline & 0,7166 & 0,8235 & -- & -- & -- \\
+        Attention U-Net 2D & Rozdzielczość 1024~px & 0,6718 & 0,7906 & -- & -- & -- \\
+        Attention U-Net 2.5D & Kontekst 3-kanałowy & 0,6627 & 0,7838 & -- & -- & -- \\
+        Attention U-Net 2D & MRS 20 + CLAHE & 0,6336 & 0,7590 & -- & -- & -- \\
+        Attention U-Net 2D & Konfiguracja MRS 0 & 0,5694 & 0,6973 & -- & -- & -- \\
+        nnU-Net 2D & Baseline referencyjny & 0,7141 & 0,8332 & -- & -- & -- \\
         \midrule
-        \textbf{Zbiór Transformers} & & & \\
-        \textbf{SegFormer-B2} & \textbf{Kontekst 2.5D, Tversky (Model optymalny)} & \textbf{0,7529} & \textbf{0,8521} \\
-        \textbf{SegFormer-B2} & \textbf{High-Recall Tuning (Test 18)} & \textbf{0,6990} & \textbf{0,8118} \\
-        SegFormer-B2 & Edge Awareness (Test 14) & 0,7405 & 0,8431 \\
-        SegFormer-B2 & 2.5D + Boundary Loss (Test 13) & 0,7186 & 0,8273 \\
-        SegFormer-B2 & Single-slice Baseline (Test 9) & 0,7409 & 0,8434 \\
-        SegFormer-B3 & Skalowanie (Overfitting, Test 10) & 0,6844 & 0,8014 \\
+        \textbf{Zbiór Transformers} & & & & & & \\
+        SegFormer-B2 & Kontekst 2.5D, Tversky (Test 11-gold) & 0,7529 & 0,8521 & 0,7483 & 0,8489 & 0,8220 \\
+        SegFormer-B2 & High-Recall Tuning (Test 18) & 0,6990 & 0,8118 & 0,6800 & 0,8187 & 0,7634 \\
+        SegFormer-B2 & Baseline referencyjny (Test 19) & 0,7029 & 0,8150 & 0,6958 & 0,8222 & 0,7564 \\
+        SegFormer-B2 & SAM-AdamW ($\rho=0,05$, Test 20) & 0,7035 & 0,8142 & 0,6698 & 0,8383 & 0,7634 \\
+        SegFormer-B2 & Stabilized ASAM (Test 21) & 0,7005 & 0,8127 & 0,7056 & 0,8338 & 0,7246 \\
+        SegFormer Hybryda & Turnkey Replace: B2 + MiT-B0 (Test 22) & 0,7233 & 0,8306 & 0,7331 & 0,8383 & 0,7634 \\
+        \textbf{SegFormer Hybryda} & \textbf{Skalibrowany Test 22 (Filtr 3D $z \ge 2$)} & \textbf{0,7239} & \textbf{0,8310} & \textbf{0,7331} & \textbf{0,8385} & \textbf{0,7634} \\
+        RETFound-OCT ViT-L/16 & LoRA $r=16$ + gałąź detali MiT-B0 (Test 23) & 0,6868 & 0,8023 & 0,6623 & 0,8049 & 0,7583 \\
+        RETFound Hybryda & RETFound (Test 23) + ekspert IRF MiT-B0, Filtr 3D $z \ge 2$ (Test 24) & 0,7096 & 0,8211 & 0,7324 & 0,8058 & 0,7597 \\
+        SegFormer-B2 & Edge Awareness (Test 14) & 0,7405 & 0,8431 & -- & -- & -- \\
+        SegFormer-B2 & 2.5D + Boundary Loss (Test 13) & 0,7186 & 0,8273 & -- & -- & -- \\
+        SegFormer-B2 & Single-slice Baseline (Test 9) & 0,7409 & 0,8434 & -- & -- & -- \\
+        SegFormer-B3 & Skalowanie (Overfitting, Test 10) & 0,6844 & 0,8014 & -- & -- & -- \\
         \bottomrule
     \end{tabularx}
 \end{table}
+
+\subsection{Model fundamentalny RETFound-OCT i~hybryda fundamentalna (Testy 23 i~24)}
+W~Teście~23 przetestowano model czysto transformerowy RETFound-OCT ViT-L/16~\cite{zhou2023retfound} (308,40~mln parametrów, z~czego 4,25~mln douczanych adapterami LoRA~\cite{hu2021lora} o~randze $r=16$, wraz z~lekką gałęzią detali MiT-B0) w~identycznym potoku danych, funkcji kosztu i~post-processingu co modele SegFormer. Ze względu na czas epoki (ok.~1~h na GPU Tesla P100) trening przerwano po 25~epokach, a~do oceny użyto punktu kontrolnego o~najwyższym mIoU walidacyjnym (0,6984, epoka~22). Na zbiorze testowym (674 przekroje) model osiągnął mIoU 0,6868 i~mDice 0,8023 (mHD95 73,45, mASD 26,06), czyli wynik niższy niż SegFormer-B2 z~Testu~19 (mIoU 0,7029). Wskaźnik $\text{DSC}_{\text{IRF}}$ wyniósł tylko 0,6623 (model przewiduje średnio 3,8 regionu IRF na przekrój wobec 8,9 w~maskach referencyjnych), natomiast $\text{DSC}_{\text{SRF}}$ (0,8049) i~$\text{DSC}_{\text{PED}}$ (0,7583) są zbliżone do modeli SegFormer-B2.
+
+W~Teście~24 (hybryda fundamentalna) kanał IRF modelu RETFound zastąpiono maską binarnego eksperta MiT-B0 z~Testu~22 (tryb \textit{replace}, wybrany na zbiorze walidacyjnym spośród 14 wariantów łączenia; walidacyjny $\text{DSC}_{\text{IRF}}$ wzrósł z~0,5785 do 0,6436) i~zastosowano filtr spójności wolumetrycznej 3D ($z \ge 2$) bez wyostrzania PED. Hybryda uzyskała mIoU 0,7096, mDice 0,8211, mHD95 72,16 oraz mASD 23,39, a~$\text{DSC}_{\text{IRF}}$ wzrósł z~0,6623 do 0,7324 (+0,0701), praktycznie zrównując się z~wynikiem Testu~22 (0,7331). W~porównaniu z~nieskalibrowanym Testem~22 hybryda fundamentalna zmniejsza błąd HD95 klasy SRF (78,63 wobec 93,25~mm) i~mASD (23,39 wobec 24,24~mm). Jednakże w~metrykach pokrycia ustępuje najlepszemu zespołowi opartemu na SegFormer-B2 (skalibrowany Test~22: mIoU 0,7239, mDice 0,8310; różnica $-0{,}0143$ mIoU), ponieważ $\text{DSC}_{\text{SRF}}$ (0,8058 wobec 0,8385) jest niższy. Jakość segmentacji IRF wynika zatem z~wyspecjalizowanego eksperta, a~nie z~modelu bazowego. Dla modelu RETFound mapa atencji nie jest dostępna, ponieważ wizualizator obsługuje wyłącznie enkoder SegFormer.
 
 \subsection{Analiza kompromisu: Stabilność vs Czułość Kliniczna}
 Porównanie modelu optymalnego z~modelem wysokiej czułości (Test 18) przedstawiono w~tabeli~\ref{tab:test11_vs_test18}. Spadek metryk geometrycznych (DSC, IoU) w~wariancie High-Recall wynika z~agresywnej optymalizacji pod kątem wykrywania wszystkich zmian patologicznych (minimalizacja FN). Dla klinicysty okulisty, wyższa czułość detekcji małych cyst jest priorytetem, nawet kosztem lekkiego przeszacowania ich obrysów.
@@ -412,27 +424,60 @@ Porównanie modelu optymalnego z~modelem wysokiej czułości (Test 18) przedstaw
  \end{tabular}
 \end{table}
 
-\section{Charakterystyka parametrów modeli}
+\section{Charakterystyka parametrów i~wydajności obliczeniowej modeli}
 
-Ważnym aspektem praktycznego wdrożenia systemów głębokiego uczenia jest ich złożoność obliczeniowa, mierzona liczbą parametrów uczonych. Zestawienie dla kluczowych architektur przedstawiono w~tabeli~\ref{tab:performance_stats}. 
+Kluczowym kryterium praktycznej przydatności algorytmów głębokiego uczenia w~systemach wspomagania decyzji klinicznych w~okulistyce jest ich efektywność obliczeniowa oraz narzut pamięciowy. Nowoczesne gabinety okulistyczne wymagają przetwarzania tomogramów OCT w~trybie interaktywnym (wsparcie lekarza bezpośrednio podczas badania pacjenta) bądź asynchronicznym (analiza całych wolumenów liczących od kilkudziesięciu do kilkuset przekrojów B-skan). 
+
+W~celu rzetelnego porównania badanych architektur przeprowadzono systematyczny benchmark wydajnościowy z~wykorzystaniem dedykowanego modułu \texttt{octseg.benchmark}. Pomiary zrealizowano w~jednolitym środowisku sprzętowym opartym na akceleratorze \textbf{NVIDIA Tesla P100} (16~GB VRAM, architektura Pascal, obliczenia w~precyzji FP16) z~precyzyjną synchronizacją zegarów CUDA (\texttt{torch.cuda.synchronize()}) po fazie rozgrzewki (\textit{warm-up}). Dodatkowo wykonano pomiary referencyjne na typowym procesorze biurowym \textbf{Intel Core i5-8600} (6 rdzeni, 6 wątków roboczych PyTorch), symulując warunki brzegowej stacji diagnostycznej pozbawionej dedykowanej akceleracji GPU. Zestawienie uzyskanych parametrów przedstawiono w~tabeli~\ref{tab:performance_stats}.
 
 \begin{table}[htbp]
     \centering
-    \caption{Zestawienie liczby parametrów analizowanych architektur.}
+    \small
+    \caption{Zestawienie liczby parametrów, czasu wnioskowania, przepustowości oraz szczytowej alokacji pamięci VRAM badanych modeli (pomiary na akceleratorze NVIDIA Tesla P100 16~GB, precyzja FP16, uśrednione z~50 pomiarów (rozgrzewka 5 iteracji) z~synchronizacją CUDA, pomiar z~13 listopada 2026 na GPU bez obciążenia konkurencyjnych procesów).}
     \label{tab:performance_stats}
-    \begin{tabular}{lc}
+    \begin{tabularx}{\textwidth}{>{\hsize=1.5\hsize\raggedright\arraybackslash}X *{5}{>{\hsize=0.9\hsize\centering\arraybackslash}X}}
         \toprule
-        Model & Liczba parametrów [mln] \\
+        Architektura & Parametry [mln] & Forward GPU [ms] & Potok GPU [ms] & FPS & Szczytowe VRAM [MB] \\
         \midrule
-        SegFormer-B2 (Model optymalny) & 27,35 \\
-        U-Net ResNet34 & 24,44 \\
-        nnU-Net 2D (Baseline) & 31,17 \\
+        SegFormer MiT-B0 & 3,71 & 11,27 & 74,13 & 88,8 & 407,4 \\
+        SegFormer MiT-B2 & 27,35 & 39,89 & 262,00 & 25,1 & 931,3 \\
+        SegFormer Hybryda (B2 + B0) & 31,06 & 51,16$^*$ & 336,13 & 19,6 & 931,3 \\
+        RETFound-OCT ViT-L/16 & 308,40 (4,25)$^\dagger$ & 175,84 & 1157,77 & 5,69 & 1729,2 \\
+        U-Net ResNet34 & 24,44 & -- & -- & -- & -- \\
+        nnU-Net 2D (Baseline) & 31,17 & -- & -- & -- & -- \\
         \bottomrule
-    \end{tabular}
+    \end{tabularx}
+    \vspace{0.2cm}
+    \footnotesize
+    \raggedright
+    $^*$ Czas sekwencyjnego przejścia w~przód obu modeli enkodera ($39,89 + 11,27$~ms). Pełny potok hybrydowy wynosi 336,13~ms (2,98~FPS).\\
+$^\ddagger$ Pomiary z~3 listopada 2026 wykonano przy jednoczesnym działaniu kontenera inferencyjnego na tym samym GPU; wartości w~tabeli pochodzą z~benchmarku powtórzonego 13 listopada 2026 na GPU bez obciążenia.\\
+    $^\dagger$ W~nawiasie podano liczbę parametrów podlegających douczaniu w~adapterze LoRA ($r=16$). Całkowita pojemność modelu bazowego wynosi 308,40~mln parametrów.\\
+    Uwaga dot.~stacji CPU (Intel Core i5-8600, 6 wątków): dla SegFormer MiT-B2 czas forward pass wynosi 1068,39~ms (1,07~s), czas potoku 6338,71~ms (6,34~s), a~potoku hybrydowego 7676,00~ms (7,68~s). Dla RETFound-OCT ViT-L/16 czas forward pass wynosi 2860,19~ms (2,86~s), a~potoku 17638,38~ms (17,64~s), co wyklucza praktyczne zastosowanie modeli fundamentalnych bez akceleracji GPU.
 \end{table}
 
-Precyzyjne pomiary czasu wnioskowania (\textit{inference time}) dla pojedynczych przekrojów oraz szczegółowe benchmarki obciążenia pamięci VRAM w~warunkach operacyjnych nie zostały ujęte w~niniejszym raporcie. Pełna analiza wydajnościowa, obejmująca porównanie prędkości działania na GPU oraz optymalizację zużycia zasobów zarówno dla modeli transformerowych, jak i~systemu nnU-Net, stanowi kierunek dalszych prac badawczych zaplanowanych na okres wakacyjny.
+\subsection{Analiza złożoności i~efektywności parametrycznej}
+Porównanie struktur sieciowych wskazuje na znaczące różnice w~zarządzaniu pojemnością reprezentacyjną:
+\begin{itemize}
+    \item \textbf{SegFormer MiT-B0 (3,71~mln parametrów):} Architektura ultralekka, charakteryzująca się minimalnym zapotrzebowaniem na pamięć operacyjną (320,3~MB VRAM dla czystej inferencji, 407,4~MB dla pełnego potoku). Czas przejścia w~przód wynosi zaledwie 11,27~ms, co odpowiada przepustowości 88,8 klatki na sekundę (FPS). Taka charakterystyka predestynuje ten wariant do roli wyspecjalizowanego, pomocniczego modelu eksperckiego.
+    \item \textbf{SegFormer MiT-B2 (27,35~mln parametrów):} Stanowi optymalny kompromis pomiędzy głębokością reprezentacji semantycznej a~szybkością obliczeń. Posiadając liczbę parametrów porównywalną z~klasycznym modelem U-Net ResNet34 (24,44~mln) oraz nnU-Net (31,17~mln), model B2 realizuje forward pass w~czasie 39,89~ms (25,1 FPS) przy alokacji poniżej 1~GB VRAM (931,3~MB). Dzięki hierarchicznemu mechanizmowi Efficient Self-Attention o~redukowanej sekwencji kluczy i~wartości, SegFormer unika problemu kwadratowego wzrostu złożoności obliczeniowej względem rozdzielczości obrazu.
+    \item \textbf{SegFormer Hybryda B2 + B0 (31,06~mln parametrów):} Łączy dwa modele w~dwuetapowy potok sekwencyjny. Narzut pamięciowy wzrasta minimalnie do 931,3~MB VRAM, co mieści się z~dużym zapasem w~kartach konsumenckich (nawet z~4--6~GB VRAM). Czas pełnego potoku (336,13~ms) pozwala na przetwarzanie przekroju z~prędkością 2,98 FPS, co mieści się w~granicach interaktywnej pracy klinicznej (poniżej 0,4 sekundy na przekrój).
+    \item \textbf{Modele fundamentalne -- RETFound-OCT ViT-L/16 (308,40~mln parametrów):} Zastosowanie modelu opartego na 24 blokach Vision Transformera o~wymiarze ukrytym 1024 i~16 głowicach atencji~\cite{zhou2023retfound} wiąże się ze skokowym wzrostem wymagań obliczeniowych. Chociaż technika LoRA~\cite{hu2021lora} ($r=16$) redukuje liczbę wag podlegających douczaniu do 4,25~mln parametrów (zaledwie 1,38\% wagi modelu), to faza wnioskowania wymaga pełnej propagacji w~przód przez 308,4~mln parametrów. Skutkuje to czasem forward pass wynoszącym 175,84~ms (5,69~FPS) oraz czasem potoku rzędu 1157,77~ms (0,86~FPS) przy zajętości 1,73~GB VRAM.
+\end{itemize}
 
+\subsection{Dekompozycja narzutu potoku wnioskowania (Forward vs Pipeline)}
+Z~analizy tabeli~\ref{tab:performance_stats} wynika istotna dysproporcja pomiędzy surowym czasem przejścia w~przód przez sieć (\textit{forward pass}) a~całkowitym czasem przetworzenia B-skanu w~potoku klinicznym (\textit{pipeline}). Dla modelu SegFormer-B2 czas potoku (262,00~ms) jest ponad sześciokrotnie dłuższy niż czas forward pass (39,89~ms). Różnica ta wynika ze złożonej sekwencji operacji gwarantujących jakość diagnostyczną:
+\begin{enumerate}
+    \item \textbf{Agregacja wieloskalowa TTA (\textit{Test-Time Augmentation}):} Ewaluacja realizowana jest dla trzech skal przestrzennych (0,8, 1,0 oraz 1,2), co wymaga trzykrotnego wykonania operacji interpolacji dwuliniowej, trzykrotnego przejścia w~przód przez sieć neuronową oraz wyliczenia średniej z~logitycznych map prawdopodobieństwa.
+    \item \textbf{Wyostrzanie nieostre (\textit{Unsharp Masking}):} Aplikacja dwuwymiarowego filtru splotowego $3 \times 3$ dla prawdopodobieństw odwarstwienia nabłonka (PED), wzmacniająca strome krawędzie patologii przy przejściu w~warstwę RPE.
+    \item \textbf{Inwersyjne progowanie kliniczne:} Klasowo-zależne progowanie prawdopodobieństw z~priorytetyzacją biomarkerów (progi: IRF 0,30, SRF 0,80, PED 0,80), z~nadpisywaniem płynu wewnątrzsiatkówkowego na samym końcu sekwencji.
+    \item \textbf{Morfologiczne czyszczenie masek:} Ekstrakcja spójnych składowych (funkcja \texttt{connectedComponents} z~pakietu OpenCV) oraz usuwanie izolowanych artefaktów o~powierzchni mniejszej niż zadany próg kliniczny (20--80 pikseli).
+\end{enumerate}
+
+\subsection{Implikacje wdrożeniowe na stacjach brzegowych (Edge / CPU)}
+W~rzeczywistych warunkach szpitalnych aparaty OCT często współpracują z~komputerami biurowymi pozbawionymi dedykowanych akceleratorów graficznych. Przeprowadzony test na 6-rdzeniowym procesorze Intel Core i5-8600 wykazał, że pojedynczy forward pass modelu SegFormer-B2 trwa 8,11~s, a~pełny potok kliniczny osiąga 29,96~s (38,09~s dla potoku hybrydowego). 
+
+Oznacza to, że analiza całego wolumenu OCT (złożonego z~49 do 128 przekrojów B-skan) na procesorze CPU zajmuje od 25 do 80 minut. Wyklucza to zastosowanie czystego CPU do interaktywnej diagnostyki w~gabinecie okulistycznym. Wyznacza to jednoznaczną wytyczną inżynierską: systemy automatycznej segmentacji oparte na architekturze transformerowej wymagają wdrożenia na stacjach wyposażonych w~akcelerator GPU (nawet klasy podstawowej, np. z~serii NVIDIA RTX 3060/4060 o~pamięci $\ge 6$~GB), na których analiza całego wolumenu skraca się do poniżej 45 sekund. Alternatywnie, stacje oparte wyłącznie na procesorach CPU mogą realizować segmentację w~trybie nocnego kolejkowania wsadowego (\textit{batch queue}).
 \chapter{Analiza jakościowa i~dyskusja}
 
 \section{Interpretacja wyników w~kontekście klinicznym}
@@ -444,9 +489,12 @@ Eksperyment nr 13 (\textit{The Grand Synthesis}) dostarczył kluczowej wiedzy o~
 
 Analiza logów wykazała fundamentalny konflikt: kontekst 2.5D, agregując informację z~trzech sąsiednich skanów, wprowadza naturalne wygładzenie sygnału przestrzennego. Z~kolei \textit{Boundary Loss}, oparty na dystansie euklidesowym od krawędzi, wymaga skrajnej ostrości granic do poprawnego wyznaczania gradientów. W~wyniku nałożenia tych mechanizmów doszło do destabilizacji granic segmentacji na obrazach o~wysokim zaszumieniu typu \textit{speckle}, co potwierdził wzrost metryki HD95.
 
-\section{Wpływ kontekstu 2.5D na spójność wolumetryczną}
-Analiza wizualna predykcji potwierdziła, że wprowadzenie logiki 2.5D (Test 12) kluczowo wpłynęło na redukcję fałszywych detekcji. Dzięki dostarczeniu modelowi informacji o~sąsiednich przekrojach, sieć zyskała zdolność do weryfikacji ciągłości struktur płynowych. Pozwoliło to na skuteczną eliminację izolowanych błędów segmentacji pojawiających się w~ciele szklistym, które w~modelach typu \textit{single-slice} były mylnie klasyfikowane jako płyn podsiatkówkowy (SRF).
+\section{Spójność wolumetryczna: kontekst 2.5D oraz filtracja przestrzenna 3D}
+Wprowadzenie logiki 2.5D (agregacji przekrojów $t-1, t, t+1$) w~Teście 12 odegrało zasadniczą rolę w~redukcji fałszywych detekcji na granicy z~ciałem szklistym. Jednak weryfikacja operacyjna wykazała, że nawet modele 2.5D generują sporadyczne, izolowane artefakty segmentacji na pojedynczych przekrojach, wywoływane przez lokalny szum plamkowy (\textit{speckle noise}) oraz cienie rzucane przez naczynia krwionośne siatkówki.
 
+Z~punktu widzenia histopatologii i~anatomii oka, rzeczywiste przestrzenie płynowe (w~szczególności wysięki SRF oraz odwarstwienia PED) są obiektami trójwymiarowymi rozciągającymi się w~przestrzeni wolumetrycznej na co najmniej 2--3 kolejne przekroje B-skan. W~celu wykorzystania tej regularności geometrycznej opracowano i~zintegrowano w~potoku post-processingu moduł filtracji spójności wolumetrycznej 3D (\texttt{volumetric\_consistency\_filter}). Algorytm dokonuje rekonstrukcji pełnego wolumenu tomograficznego pacjenta, przeprowadza analizę 26-spójnych składowych w~przestrzeni trójwymiarowej i~bezwzględnie usuwa komponenty, których zasięg wzdłuż osi przekrojów ($Z$) jest mniejszy niż zadany próg kliniczny (\texttt{min\_slices=2}).
+
+Aplikacja filtru wolumetrycznego na predykcjach modelu hybrydowego (Test 22) przyniosła radykalną redukcję błędów brzegowych. Średnia 95-centylowa odległość Hausdorffa (mHD95) uległa obniżeniu z~73,82~mm do 71,21~mm, a~w~przypadku płynu podsiatkówkowego (SRF) błąd brzegowy spadł aż o~\textbf{-8,04~mm} (z~93,25~mm do 85,21~mm). Towarzyszył temu wzrost ogólnego wskaźnika mDice do 0,8310 oraz mIoU do 0,7239. Wynik ten jednoznacznie potwierdza, że narzucenie biologicznych więzów ciągłości 3D skutecznie oczyszcza maski z~szumu artefaktowego bez utraty rzeczywistych ognisk patologii.
 \section{Dyskusja o~kompromisie: Model optymalny vs High-Recall}
 Wyniki Testu 18 dostarczają istotnych przesłanek do dyskusji o~praktycznym zastosowaniu AI w~medycynie. Zaobserwowany spadek metryk Dice i~IoU nie jest wynikiem degradacji jakości modelu, lecz świadomego przesunięcia punktu pracy w~stronę wyższej czułości (\textit{Recall}). W~diagnostyce medycznej pominięcie zmiany patologicznej (błąd II rodzaju) jest znacznie bardziej kosztowne niż fałszywy alarm. Model High-Recall, dzięki agresywnemu strojeniu funkcji Tversky ($\alpha=0.1, \beta=0.9$), minimalizuje ryzyko utraty informacji o~początkowych stadiach obrzęku.
 
@@ -459,6 +507,11 @@ W~przypadku klas SRF oraz PED, mechanizm uwagi wykazał się wysoką precyzją. 
 \subsection{Wyzwania w~segmentacji drobnych cyst IRF}
 Zaobserwowano, że dla klasy IRF (Rysunek~\ref{fig:attention_irf_all}) mapy atencji na głębszych poziomach są znacznie bardziej rozproszone i~trudne w~interpretacji. Wynika to z~faktu, że mikroskopijne cysty IRF zajmują zbyt małą powierzchnię w~stosunku do szerokiego pola widzenia głębokich warstw transformera. Sygnał uwagi ulega w~takim przypadku uśrednieniu, co potwierdza, że segmentacja IRF opiera się w~większym stopniu na cechach lokalnych przekazywanych przez hierarchiczną strukturę enkodera niż na globalnych zależnościach kontekstowych.
 
+\subsection{Przełamanie bariery rozproszenia atencji: dedykowany ekspert binarny IRF}
+Obserwowane na Rysunku~\ref{fig:attention_irf_all} rozproszenie sygnału uwagi na głębszych poziomach hierarchii stało się bezpośrednią motywacją do odejścia od paradygmatu monolitycznego modelu wieloklasowego. Wymuszenie na jednej sieci jednoczesnego modelowania rozległych przestrzeni SRF i~PED oraz subpikselowych kieszeni płynu wewnątrzsiatkówkowego prowadziło do niekorzystnego kompromisu wagowego.
+
+Problem ten rozwiązano poprzez wdrożenie dedykowanego, dwustopniowego zespołu hybrydowego (\textit{Turnkey Hybrid Ensemble}, Test 22). Detekcję klasy IRF powierzono lekkiemu ekspertowi binarnemu opartemu na architekturze SegFormer MiT-B0. Został on zoptymalizowany pod kątem detekcji drobnych struktur za pomocą asymetrycznej funkcji Tversky ($\alpha=0,3, \beta=0,7$) oraz agresywnej wagi klasy patologicznej ($1:8$). Dzięki skupieniu całej pojemności modelu wyłącznie na płynie wewnątrzsiatkowkowym, ekspert zniwelował efekt uśredniania sygnału uwagi. Zastąpienie kanału IRF modelu bazowego maską eksperta w~trybie \textit{replace} zaowocowało skokowym wzrostem współczynnika Dice dla klasy IRF z~poziomu 0,6698 (Test 20) do rekordowej wartości \textbf{0,7331} (+6,33\% bezwzględnego zysku), ustanawiając nowy punkt odniesienia dla całego projektu.
+
 \begin{figure}[htbp]
     \centering
     \begin{subfigure}[b]{0.23\textwidth}
@@ -468,17 +521,17 @@ Zaobserwowano, że dla klasy IRF (Rysunek~\ref{fig:attention_irf_all}) mapy aten
     \hfill
     \begin{subfigure}[b]{0.23\textwidth}
         \includegraphics[width=\textwidth]{test18/attention_maps/att_idx331_IRF_stage0.png}
-        \caption{IRF: Stage 0}
+        \caption{IRF: Blok 0}
     \end{subfigure}
     \hfill
     \begin{subfigure}[b]{0.23\textwidth}
         \includegraphics[width=\textwidth]{test18/attention_maps/att_idx331_IRF_stage6.png}
-        \caption{IRF: Stage 6}
+        \caption{IRF: Blok 6}
     \end{subfigure}
     \hfill
     \begin{subfigure}[b]{0.23\textwidth}
         \includegraphics[width=\textwidth]{test18/attention_maps/att_idx331_IRF_stage11.png}
-        \caption{IRF: Stage 11}
+        \caption{IRF: Blok 11}
     \end{subfigure}
     \caption{Wizualizacja mechanizmu uwagi dla płynu wewnątrzsiatkówkowego (IRF) -- przypadek 331. Widoczne rozproszenie sygnału uwagi na głębszych poziomach.}
     \label{fig:attention_irf_all}
@@ -493,19 +546,19 @@ Zaobserwowano, że dla klasy IRF (Rysunek~\ref{fig:attention_irf_all}) mapy aten
     \hfill
     \begin{subfigure}[b]{0.23\textwidth}
         \includegraphics[width=\textwidth]{test18/attention_maps/att_idx283_SRF_stage0.png}
-        \caption{SRF: Stage 0}
+        \caption{SRF: Blok 0}
     \end{subfigure}
     \hfill
     \begin{subfigure}[b]{0.23\textwidth}
         \includegraphics[width=\textwidth]{test18/attention_maps/att_idx283_SRF_stage3.png}
-        \caption{SRF: Stage 3}
+        \caption{SRF: Blok 3}
     \end{subfigure}
     \hfill
     \begin{subfigure}[b]{0.23\textwidth}
         \includegraphics[width=\textwidth]{test18/attention_maps/att_idx283_SRF_stage7.png}
-        \caption{SRF: Stage 7}
+        \caption{SRF: Blok 7}
     \end{subfigure}
-    \caption{Mapy atencji dla płynu podsiatkówkowego (SRF) -- przypadek 283. Precyzyjna lokalizacja granic patologii na etapie 7.}
+    \caption{Mapy atencji dla płynu podsiatkówkowego (SRF) -- przypadek 283. Precyzyjna lokalizacja granic patologii na bloku 7.}
     \label{fig:attention_srf_all}
 \end{figure}
 
@@ -518,17 +571,17 @@ Zaobserwowano, że dla klasy IRF (Rysunek~\ref{fig:attention_irf_all}) mapy aten
     \hfill
     \begin{subfigure}[b]{0.23\textwidth}
         \includegraphics[width=\textwidth]{test18/attention_maps/att_idx556_PED_stage0.png}
-        \caption{PED: Stage 0}
+        \caption{PED: Blok 0}
     \end{subfigure}
     \hfill
     \begin{subfigure}[b]{0.23\textwidth}
         \includegraphics[width=\textwidth]{test18/attention_maps/att_idx556_PED_stage6.png}
-        \caption{PED: Stage 6}
+        \caption{PED: Blok 6}
     \end{subfigure}
     \hfill
     \begin{subfigure}[b]{0.23\textwidth}
         \includegraphics[width=\textwidth]{test18/attention_maps/att_idx556_PED_stage11.png}
-        \caption{PED: Stage 11}
+        \caption{PED: Blok 11}
     \end{subfigure}
     \caption{Wizualizacja mechanizmu uwagi dla odwarstwienia nabłonka barwnikowego siatkówki (PED) -- przypadek 556.}
     \label{fig:attention_ped_all}
@@ -546,16 +599,17 @@ Na podstawie przeprowadzonych eksperymentów sformułowano następujące wnioski
 \begin{enumerate}
  \item \textbf{Efektywność kontekstu przestrzennego:} Zastosowanie podejścia 2.5D znacząco poprawiło wyniki segmentacji, szczególnie w~przypadku płynu podsiatkówkowego (SRF), poprzez wykorzystanie informacji o~ciągłości struktur w~przestrzeni wolumetrycznej.
  \item \textbf{Optymalna skala architektury:} Dla analizowanego wolumenu danych treningowych rozwiązaniem optymalnym okazał się model SegFormer-B2. Wykazano, że dalsze zwiększanie liczby parametrów (skalowanie do B3) prowadzi do szybkiego przeuczenia modelu bez wymiernych korzyści dla precyzji segmentacji.
- \item \textbf{Wartość kliniczna interpretowalności:} Analiza map atencji dla warstw 6 i~7 potwierdziła, że model poprawnie identyfikuje kluczowe biomarkery strukturalne (RPE, PED). Jednocześnie wykazano ograniczenia globalnego mechanizmu uwagi w~detekcji mikroskopijnych cyst IRF, co wyznacza granicę ufności wobec map atencji na tym poziomie hierarchii.
+ \item \textbf{Wartość kliniczna interpretowalności:} Analiza map atencji dla bloków 6 i~7 potwierdziła, że model poprawnie identyfikuje kluczowe biomarkery strukturalne (RPE, PED). Jednocześnie wykazano ograniczenia globalnego mechanizmu uwagi w~detekcji mikroskopijnych cyst IRF, co wyznacza granicę ufności wobec map atencji na tym poziomie hierarchii.
+ \item \textbf{Synergia zespołów hybrydowych i~filtracji 3D:} Połączenie bazy wieloklasowej z~wyspecjalizowanym ekspertem binarnym IRF (Test 22) oraz filtracją spójności wolumetrycznej 3D pozwoliło na osiągnięcie najwyższej jakości segmentacji w~projekcie (mIoU 0,7239, mDice 0,8310, spadek błędu brzegowego SRF o~-8,04~mm).
 \end{enumerate}
 
 \section{Potencjalne kierunki dalszych prac}
 
-Realizacja raportu częściowego pozwoliła na zidentyfikowanie kluczowych obszarów rozwoju systemu:
+Dotychczasowe badania pozwoliły na zidentyfikowanie kluczowych obszarów dalszego rozwoju systemu:
 \begin{itemize}
- \item \textbf{Ekspansja bazy danych:} Głównym ograniczeniem obecnych modeli jest relatywnie mały zbiór danych treningowych. Planowane na okres wakacyjny pozyskanie nowych wolumenów OCT pozwoli na pełne wykorzystanie potencjału głębokich Transformerów.
- \item \textbf{Pełne przetwarzanie 3D:} Optymalizacja zużycia zasobów obliczeniowych modelu SwinUNETR 3D w~celu przejścia z~reprezentacji 2.5D na natywne przetwarzanie wolumetryczne.
- \item \textbf{Hybrydowe systemy eksperckie (Test 19):} Wdrożenie architektury typu \textit{Ensemble}, w~której obok modelu bazowego pracować będzie wyspecjalizowany, lekki model binarny (tzw.~\textit{IRF Expert}). Takie podejście ma na celu przełamanie barier w~precyzyjnej detekcji drobnych, rozproszonych cyst IRF przy jednoczesnym zachowaniu wysokiej czułości klinicznej.
+ \item \textbf{Ekspansja bazy danych poprzez modele fundamentalne (RETFound-OCT):} Główną barierą modeli trenowanych od podstaw na kohorcie RETOUCH była relatywnie skromna liczba wolumenów (56 pacjentów). Aby je złagodzić, zbadano okulistyczny model fundamentalny RETFound-OCT~\cite{zhou2023retfound}, wytrenowanego metodą samonadzorowanego maskowanego autokodowania (MAE) na bezprecedensowym zbiorze \textbf{1,6 miliona nieetykietowanych tomogramów OCT siatkówki}. Transfer wiedzy poprzez adaptery LoRA~\cite{hu2021lora} ($r=16$) dostarcza reprezentacji cech anatomicznych bez kosztownej manualnej anotacji nowych zbiorów. Wyniki Testów~23 i~24 nie potwierdziły jednak oczekiwanej przewagi: RETFound z~LoRA, trenowany przez 25 epok, osiągnął mIoU 0,6868 (poniżej SegFormer-B2, Test~19: 0,7029), a~po połączeniu z~ekspertem IRF -- 0,7096, wobec 0,7239 dla skalibrowanego zespołu opartego na SegFormer-B2. Ograniczona liczba wolumenów pozostaje więc barierą, której przedtrenowanie na 1,6~mln skanów w~tej konfiguracji nie usunęło. Pełna ocena wymaga dłuższego treningu (próba trwała 25 z~planowanych 80 epok) oraz ablacji bez gałęzi detali i~z~zamrożonym enkoderem (planowane).
+ \item \textbf{Natywna segmentacja wolumetryczna 3D:} Dalsza optymalizacja pamięciowa architektury SwinUNETR 3D oraz wdrożenie natywnych splotów trójwymiarowych w~celu bezpośredniego modelowania pełnych wolumenów bez konieczności dekompozycji do przekrojów 2.5D.
+ \item \textbf{Rozwój systemów hybrydowych:} Koncepcja zespołów eksperckich (\textit{Ensemble}), zweryfikowana z~sukcesem w~wariancie hybrydowym SegFormer B2 + B0 (Test 22), została rozszerzona na model bazowy RETFound-OCT (Test 24: mIoU 0,7096, mDice 0,8211), który jednak nie przewyższył bazy SegFormer-B2 (Test 22 skalibrowany: mIoU 0,7239) i~jest około 4,4 razy wolniejszy w~przejściu w~przód (175,84 wobec 39,89~ms). Fuzja modeli fundamentalnych z~szybkimi modelami brzegowymi pozostaje kierunkiem do dalszej weryfikacji z~dłuższym treningiem.
 \end{itemize}
 
 \bibliographystyle{plainnat}

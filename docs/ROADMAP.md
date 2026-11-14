@@ -15,7 +15,7 @@ RTX 3060 machine.
 | Test19 IRF expert + hybrid (`replace` mode, `sweep_hybrid` selection on val) | done | pending |
 | Inference time / VRAM benchmark (`octseg.benchmark`) | done | pending |
 | Native 3D SwinUNETR (`configs/swin_unetr_3d.yaml`) | done | pending |
-| RETFound-OCT + LoRA ablation (planned test20–22) | done | pending: HF access granted, weights verified; run `scripts\run_retfound_ablation.bat` |
+| RETFound-OCT + LoRA (test23) and foundation hybrid (test24) | done | done: test23 mIoU 0.6868, test24 mIoU 0.7096 (`experiments/test23`, `experiments/test24`); no-detail and frozen ablations still pending |
 | More training data (`Maksymilian.tex`) | out of scope | — |
 
 ## Test 19: IRF expert + hybrid evaluation (next run)

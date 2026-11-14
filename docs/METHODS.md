@@ -134,8 +134,9 @@ uczony na ImageNet, przy identycznym potoku (podział, straty, progi, TTA, czysz
   3 kolumny).
 * Ewaluacja nie wymaga tokenu HF: `load_2d_model` buduje model bez pobierania wag RETFound i ściśle wczytuje
   wytrenowany checkpoint.
-* **Ablacja** (planowane test20–test22, `docs/EXPERIMENTS.md`): pełny model (`retfound_lora.yaml`), bez gałęzi
-  detali (`retfound_lora_nodetail.yaml`), zamrożony enkoder bez LoRA (`retfound_frozen.yaml`, r = 0).
+* **Ablacja** (`docs/EXPERIMENTS.md`): pełny model (`retfound_lora.yaml`, wykonany jako test23: mIoU 0,6868; z ekspertem
+  IRF jako test24: mIoU 0,7096), bez gałęzi detali (`retfound_lora_nodetail.yaml`, planowane), zamrożony enkoder bez
+  LoRA (`retfound_frozen.yaml`, r = 0, planowane).
 
 ## 8. Natywny model 3D SwinUNETR (`ARCH: swin_unetr_3d`, `volume_data.py`, `train3d.py`, `evaluate3d.py`)
 

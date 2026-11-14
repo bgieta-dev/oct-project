@@ -1,0 +1,12 @@
+commit: c3ec3d5b23c9ba1deb9768b1991f145dbb507b0a
+
+status (porcelain):
+ M configs/retfound_lora.yaml
+ M hybrid.log
+ M octseg/benchmark.py
+ M octseg/evaluate_hybrid.py
+ M octseg/hybrid_inference.py
+ M octseg/sweep_hybrid.py
+ M train.log
+?? configs/foundation_hybrid.yaml
+?? experiments/test23/

@@ -220,6 +220,28 @@ def test_hybrid_postprocess_does_not_mutate_inputs(mode):
     assert np.array_equal(expert_irf, expert_copy)
 
 
+def test_hybrid_segment_return_attention_none_for_retfound_base():
+    cfg = Config(ARCH="retfound", CLASS_THRESHOLDS={1: 0.3, 2: 0.8, 3: 0.8}, HYBRID_IRF_MIN_REGION_SIZE=1)
+    expert_cfg = Config(CLASS_THRESHOLDS={1: 0.25})
+
+    class _StubHybrid(_DummyHybrid):
+        def probabilities(self, image_np):
+            base_probs = np.zeros((4, 8, 8), dtype=np.float32)
+            base_probs[0] = 1.0
+            return base_probs, np.zeros((8, 8), dtype=np.float32)
+
+        def base_model(self, *args, **kwargs):
+            raise AssertionError("base model must not be called for non-SegFormer attention")
+
+    stub = _StubHybrid(cfg, expert_cfg)
+    result = stub.segment(np.zeros((8, 8, 3), dtype=np.uint8), return_attention=True)
+
+    mask, attention_map = result
+    assert attention_map is None
+    assert mask.shape == (8, 8)
+    assert (mask == 0).all()
+
+
 def test_select_best_filtering():
     from octseg.sweep_hybrid import select_best
 
