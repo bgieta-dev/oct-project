@@ -1,7 +1,7 @@
 [tool.ruff]
 target-version = "py313"
 line-length = 88
-extend-exclude = ["experiments", "docs/thesis", "analysis", "venv"]
+extend-exclude = ["experiments", "docs/thesis", "docs/source", "analysis", "venv"]
 
 [tool.ruff.lint]
 select = [

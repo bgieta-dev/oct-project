@@ -1,0 +1,85 @@
+2026-11-05 20:43:54,023 | INFO     | root:main:64 - Pipeline started. Results directory: C:\Users\Eryk\Documents\Studia\inzynierska\OCT_project\experiments\unet_resnet34_run_2026-11-05_20-43-54
+2026-11-05 20:43:54,023 | INFO     | root:main:65 - Model used: unet_resnet34
+2026-11-05 20:43:54,023 | INFO     | root:main:68 - Encoder: resnet34
+2026-11-05 20:43:54,023 | INFO     | root:main:71 - Encoder weights: imagenet
+2026-11-05 20:43:54,023 | INFO     | root:main:73 - Input channels: 1
+2026-11-05 20:43:54,023 | INFO     | root:main:77 - Number of classes: 4
+2026-11-05 20:43:54,023 | INFO     | root:main:81 - Training config -> Batch size: 32, Accumulation: 1, Effective batch: 32
+2026-11-05 20:43:54,025 | INFO     | root:main:88 - Device: NVIDIA GeForce RTX 5070
+2026-11-05 20:43:54,025 | INFO     | root:main:94 - GPU Memory: 11.91 GB
+2026-11-05 20:43:54,025 | INFO     | root:main:101 - --- TRAINING ---
+2026-11-05 20:43:54,037 | INFO     | root:train_model:124 - Zapisano podział: Train=56, Val=7, Test=7
+2026-11-05 20:43:54,038 | INFO     | root:train_model:126 - Split: Train=56, Val=7, Test=7
+2026-11-05 20:43:54,078 | INFO     | root:calculate_dynamic_weights:25 - Calculating dynamic class weights...
+2026-11-05 20:43:58,465 | INFO     | root:train_model:148 - Dynamic weights: [0.00921245 1.03819163 1.54269683 1.40989909]
+2026-11-05 20:43:58,531 | INFO     | root:train_model:254 - Batch size: 32 | Accumulation steps: 1 | Effective batch size: 32
+2026-11-05 20:43:58,736 | INFO     | root:train_model:292 - Starting training for 100 epochs...
+2026-11-05 20:43:58,736 | INFO     | root:train_model:293 - Model: unet_resnet34, Encoder: resnet34, Input channels: 1, Classes: 4
+2026-11-05 20:45:34,031 | INFO     | root:train_model:411 - Epoch 1 | Loss: 0.9879 | mIoU: 0.5718 | Time: 95s
+2026-11-05 20:45:34,116 | INFO     | root:train_model:422 - New best model saved! mIoU: 0.5718
+2026-11-05 20:47:08,296 | INFO     | root:train_model:411 - Epoch 2 | Loss: 0.7479 | mIoU: 0.7074 | Time: 94s
+2026-11-05 20:47:08,372 | INFO     | root:train_model:422 - New best model saved! mIoU: 0.7074
+2026-11-05 20:48:41,992 | INFO     | root:train_model:411 - Epoch 3 | Loss: 0.5562 | mIoU: 0.6814 | Time: 93s
+2026-11-05 20:50:16,185 | INFO     | root:train_model:411 - Epoch 4 | Loss: 0.3701 | mIoU: 0.7595 | Time: 94s
+2026-11-05 20:50:16,260 | INFO     | root:train_model:422 - New best model saved! mIoU: 0.7595
+2026-11-05 20:51:50,366 | INFO     | root:train_model:411 - Epoch 5 | Loss: 0.2604 | mIoU: 0.7300 | Time: 93s
+2026-11-05 20:53:24,192 | INFO     | root:train_model:411 - Epoch 6 | Loss: 0.2089 | mIoU: 0.7936 | Time: 93s
+2026-11-05 20:53:24,268 | INFO     | root:train_model:422 - New best model saved! mIoU: 0.7936
+2026-11-05 20:54:57,781 | INFO     | root:train_model:411 - Epoch 7 | Loss: 0.1837 | mIoU: 0.7603 | Time: 93s
+2026-11-05 20:56:31,376 | INFO     | root:train_model:411 - Epoch 8 | Loss: 0.1774 | mIoU: 0.7718 | Time: 93s
+2026-11-05 20:58:05,412 | INFO     | root:train_model:411 - Epoch 9 | Loss: 0.1608 | mIoU: 0.7915 | Time: 93s
+2026-11-05 20:59:39,153 | INFO     | root:train_model:411 - Epoch 10 | Loss: 0.1516 | mIoU: 0.7824 | Time: 93s
+2026-11-05 21:01:12,199 | INFO     | root:train_model:411 - Epoch 11 | Loss: 0.1429 | mIoU: 0.7847 | Time: 92s
+2026-11-05 21:02:44,970 | INFO     | root:train_model:411 - Epoch 12 | Loss: 0.1390 | mIoU: 0.7894 | Time: 92s
+2026-11-05 21:04:18,405 | INFO     | root:train_model:411 - Epoch 13 | Loss: 0.1373 | mIoU: 0.7977 | Time: 93s
+2026-11-05 21:04:18,483 | INFO     | root:train_model:422 - New best model saved! mIoU: 0.7977
+2026-11-05 21:05:53,172 | INFO     | root:train_model:411 - Epoch 14 | Loss: 0.1344 | mIoU: 0.7874 | Time: 94s
+2026-11-05 21:07:28,019 | INFO     | root:train_model:411 - Epoch 15 | Loss: 0.1357 | mIoU: 0.7509 | Time: 94s
+2026-11-05 21:09:02,418 | INFO     | root:train_model:411 - Epoch 16 | Loss: 0.1306 | mIoU: 0.7886 | Time: 94s
+2026-11-05 21:10:36,423 | INFO     | root:train_model:411 - Epoch 17 | Loss: 0.1312 | mIoU: 0.7763 | Time: 93s
+2026-11-05 21:12:10,014 | INFO     | root:train_model:411 - Epoch 18 | Loss: 0.1305 | mIoU: 0.7824 | Time: 93s
+2026-11-05 21:13:43,615 | INFO     | root:train_model:411 - Epoch 19 | Loss: 0.1268 | mIoU: 0.8005 | Time: 93s
+2026-11-05 21:13:43,691 | INFO     | root:train_model:422 - New best model saved! mIoU: 0.8005
+2026-11-05 21:15:17,800 | INFO     | root:train_model:411 - Epoch 20 | Loss: 0.1241 | mIoU: 0.7820 | Time: 94s
+2026-11-05 21:16:51,822 | INFO     | root:train_model:411 - Epoch 21 | Loss: 0.1219 | mIoU: 0.7942 | Time: 93s
+2026-11-05 21:18:25,538 | INFO     | root:train_model:411 - Epoch 22 | Loss: 0.1198 | mIoU: 0.7834 | Time: 93s
+2026-11-05 21:19:58,558 | INFO     | root:train_model:411 - Epoch 23 | Loss: 0.1224 | mIoU: 0.7927 | Time: 92s
+2026-11-05 21:21:31,743 | INFO     | root:train_model:411 - Epoch 24 | Loss: 0.1181 | mIoU: 0.7920 | Time: 93s
+2026-11-05 21:23:04,775 | INFO     | root:train_model:411 - Epoch 25 | Loss: 0.1168 | mIoU: 0.7819 | Time: 92s
+2026-11-05 21:24:37,585 | INFO     | root:train_model:411 - Epoch 26 | Loss: 0.1134 | mIoU: 0.7908 | Time: 92s
+2026-11-05 21:26:10,400 | INFO     | root:train_model:411 - Epoch 27 | Loss: 0.1146 | mIoU: 0.7824 | Time: 92s
+2026-11-05 21:27:43,345 | INFO     | root:train_model:411 - Epoch 28 | Loss: 0.1171 | mIoU: 0.7912 | Time: 92s
+2026-11-05 21:29:17,881 | INFO     | root:train_model:411 - Epoch 29 | Loss: 0.1214 | mIoU: 0.7436 | Time: 94s
+2026-11-05 21:30:51,997 | INFO     | root:train_model:411 - Epoch 30 | Loss: 0.1176 | mIoU: 0.7963 | Time: 94s
+2026-11-05 21:32:27,306 | INFO     | root:train_model:411 - Epoch 31 | Loss: 0.1094 | mIoU: 0.7902 | Time: 95s
+2026-11-05 21:34:04,574 | INFO     | root:train_model:411 - Epoch 32 | Loss: 0.1093 | mIoU: 0.7829 | Time: 97s
+2026-11-05 21:35:40,873 | INFO     | root:train_model:411 - Epoch 33 | Loss: 0.1047 | mIoU: 0.7875 | Time: 96s
+2026-11-05 21:37:15,174 | INFO     | root:train_model:411 - Epoch 34 | Loss: 0.1062 | mIoU: 0.7975 | Time: 94s
+2026-11-05 21:38:53,744 | INFO     | root:train_model:411 - Epoch 35 | Loss: 0.1076 | mIoU: 0.7901 | Time: 98s
+2026-11-05 21:40:29,881 | INFO     | root:train_model:411 - Epoch 36 | Loss: 0.1044 | mIoU: 0.7887 | Time: 96s
+2026-11-05 21:42:05,331 | INFO     | root:train_model:411 - Epoch 37 | Loss: 0.1067 | mIoU: 0.7647 | Time: 95s
+2026-11-05 21:43:41,251 | INFO     | root:train_model:411 - Epoch 38 | Loss: 0.1121 | mIoU: 0.7910 | Time: 95s
+2026-11-05 21:45:17,287 | INFO     | root:train_model:411 - Epoch 39 | Loss: 0.1067 | mIoU: 0.7942 | Time: 95s
+2026-11-05 21:45:17,287 | INFO     | root:train_model:432 - Early stopping triggered after 39 epochs!
+2026-11-05 21:45:17,288 | INFO     | root:train_model:465 - Training complete. Total time: 1:01:18
+2026-11-05 21:45:17,471 | INFO     | root:main:120 - --- EVALUATION ---
+2026-11-05 21:45:17,478 | INFO     | root:evaluate_model:287 - Loaded test set from test_patients.txt
+2026-11-05 21:45:17,691 | INFO     | root:evaluate_model:317 - Loaded weights from best_model.pth
+2026-11-05 21:45:17,709 | INFO     | root:evaluate_model:360 - Scanning for best class-specific examples...
+2026-11-05 21:45:18,085 | INFO     | root:evaluate_model:374 - Fixed vis indices: {1: 331, 2: 283, 3: 556}
+2026-11-05 21:45:18,085 | INFO     | root:evaluate_model:384 - Evaluating on 22 batches...
+2026-11-05 21:45:18,085 | INFO     | root:evaluate_model:385 - Config: MODEL_NAME=unet_resnet34, ENCODER=resnet34, USE_25D=False, DEVICE=cuda
+2026-11-05 21:45:49,006 | INFO     | root:evaluate_model:617 - Saved visualization to C:\Users\Eryk\Documents\Studia\inzynierska\OCT_project\experiments\unet_resnet34_run_2026-11-05_20-43-54\predictions.png
+2026-11-05 21:45:50,125 | INFO     | root:evaluate_model:661 - Saved 5 worst failure cases to C:\Users\Eryk\Documents\Studia\inzynierska\OCT_project\experiments\unet_resnet34_run_2026-11-05_20-43-54\failures
+2026-11-05 21:45:51,239 | INFO     | root:save_additional_predictions:201 - Saved additional predictions overview to C:\Users\Eryk\Documents\Studia\inzynierska\OCT_project\experiments\unet_resnet34_run_2026-11-05_20-43-54\additional_predictions_overall.png
+2026-11-05 21:45:52,748 | INFO     | root:save_additional_predictions:278 - Saved per-class additional predictions to C:\Users\Eryk\Documents\Studia\inzynierska\OCT_project\experiments\unet_resnet34_run_2026-11-05_20-43-54\additional_predictions_per_class.png
+2026-11-05 21:45:52,761 | INFO     | root:main:127 - Final mIoU: 0.7556 | Final mDice: 0.8536
+2026-11-05 21:45:52,761 | INFO     | root:main:132 - Final mHD95: 61.9899 | Final mASD: 19.3571
+2026-11-05 21:45:52,761 | INFO     | root:main:147 - Class 1 (IRF) | IoU: 0.6026 | Dice: 0.7520 | HD95: 42.47
+2026-11-05 21:45:52,761 | INFO     | root:main:154 -   Regions GT/Pred: 8.9/6.8 | BP: 0.0458 | Avg Area: 10266.6 px
+2026-11-05 21:45:52,761 | INFO     | root:main:147 - Class 2 (SRF) | IoU: 0.7670 | Dice: 0.8681 | HD95: 72.56
+2026-11-05 21:45:52,762 | INFO     | root:main:154 -   Regions GT/Pred: 1.3/1.5 | BP: 0.0530 | Avg Area: 16132.9 px
+2026-11-05 21:45:52,762 | INFO     | root:main:147 - Class 3 (PED) | IoU: 0.6728 | Dice: 0.8044 | HD95: 70.93
+2026-11-05 21:45:52,762 | INFO     | root:main:154 -   Regions GT/Pred: 1.3/2.0 | BP: 0.0126 | Avg Area: 23202.6 px
+2026-11-05 21:45:52,866 | INFO     | root:main:165 - --- ACTIVATION MAPS ---
+2026-11-05 21:45:53,748 | INFO     | root:main:192 - Pipeline finished.

@@ -1,0 +1,52 @@
+{
+  "experiment": "unet_run_2026-11-06_01-57-42",
+  "model": "unet",
+  "encoder": "resnet34",
+  "onnx_file": "model_simplified.onnx",
+  "int8_file": null,
+  "dynamic_batch": true,
+  "input": {
+    "name": "input",
+    "onnx_shape": [
+      "batch",
+      1,
+      512,
+      512
+    ],
+    "channels": 1,
+    "height": 512,
+    "width": 512,
+    "benchmark_shape": [
+      1,
+      1,
+      512,
+      512
+    ],
+    "dtype": "tensor(float)"
+  },
+  "output": {
+    "name": "logits",
+    "onnx_shape": [
+      "batch",
+      4,
+      512,
+      512
+    ],
+    "num_classes": 4,
+    "dtype": "tensor(float)",
+    "activation": null,
+    "postprocessing": "argmax_over_classes"
+  },
+  "class_names": [
+    "background",
+    "IRF",
+    "SRF",
+    "PED"
+  ],
+  "decision_thresholds": {
+    "background": 0.5,
+    "IRF": 0.5,
+    "SRF": 0.5,
+    "PED": 0.5
+  }
+}

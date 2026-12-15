@@ -1,0 +1,92 @@
+2026-11-07 12:53:08,788 | INFO     | root:main:142 - Pipeline started. Results directory: C:\Users\Eryk\Documents\Studia\inzynierska\OCT_project\experiments\attention_unet_run_2026-11-07_12-53-08
+2026-11-07 12:53:08,788 | INFO     | root:main:143 - Model used: attention_unet
+2026-11-07 12:53:08,788 | INFO     | root:main:146 - Encoder: resnet34
+2026-11-07 12:53:08,788 | INFO     | root:main:149 - Encoder weights: imagenet
+2026-11-07 12:53:08,788 | INFO     | root:main:151 - Input channels: 3
+2026-11-07 12:53:08,788 | INFO     | root:main:155 - Number of classes: 4
+2026-11-07 12:53:08,788 | INFO     | root:main:159 - Training config -> Batch size: 32, Accumulation: 1, Effective batch: 32
+2026-11-07 12:53:08,790 | INFO     | root:main:166 - Device: NVIDIA GeForce RTX 5070
+2026-11-07 12:53:08,790 | INFO     | root:main:172 - GPU Memory: 11.91 GB
+2026-11-07 12:53:08,790 | INFO     | root:main:179 - --- TRAINING ---
+2026-11-07 12:53:08,801 | INFO     | root:train_model:127 - Zapisano podział: Train=56, Val=7, Test=7
+2026-11-07 12:53:08,801 | INFO     | root:train_model:129 - Split: Train=56, Val=7, Test=7
+2026-11-07 12:53:08,843 | INFO     | root:calculate_dynamic_weights:25 - Calculating dynamic class weights...
+2026-11-07 12:53:13,039 | INFO     | root:train_model:151 - Dynamic weights: [0.00921245 1.03819163 1.54269683 1.40989909]
+2026-11-07 12:53:13,130 | INFO     | root:train_model:257 - Batch size: 32 | Accumulation steps: 1 | Effective batch size: 32
+2026-11-07 12:53:13,377 | INFO     | root:train_model:295 - Starting training for 100 epochs...
+2026-11-07 12:53:13,377 | INFO     | root:train_model:296 - Model: attention_unet, Encoder: resnet34, Input channels: 3, Classes: 4
+2026-11-07 12:56:05,179 | INFO     | root:train_model:414 - Epoch 1 | Loss: 1.0850 | mIoU: 0.2718 | Time: 171s
+2026-11-07 12:56:05,265 | INFO     | root:train_model:425 - New best model saved! mIoU: 0.2718
+2026-11-07 12:58:52,507 | INFO     | root:train_model:414 - Epoch 2 | Loss: 0.8183 | mIoU: 0.6298 | Time: 167s
+2026-11-07 12:58:52,584 | INFO     | root:train_model:425 - New best model saved! mIoU: 0.6298
+2026-11-07 13:01:39,314 | INFO     | root:train_model:414 - Epoch 3 | Loss: 0.5980 | mIoU: 0.6922 | Time: 166s
+2026-11-07 13:01:39,400 | INFO     | root:train_model:425 - New best model saved! mIoU: 0.6922
+2026-11-07 13:04:26,296 | INFO     | root:train_model:414 - Epoch 4 | Loss: 0.3710 | mIoU: 0.7501 | Time: 166s
+2026-11-07 13:04:26,374 | INFO     | root:train_model:425 - New best model saved! mIoU: 0.7501
+2026-11-07 13:07:11,035 | INFO     | root:train_model:414 - Epoch 5 | Loss: 0.2426 | mIoU: 0.7739 | Time: 164s
+2026-11-07 13:07:11,114 | INFO     | root:train_model:425 - New best model saved! mIoU: 0.7739
+2026-11-07 13:09:55,889 | INFO     | root:train_model:414 - Epoch 6 | Loss: 0.1956 | mIoU: 0.7684 | Time: 164s
+2026-11-07 13:12:40,850 | INFO     | root:train_model:414 - Epoch 7 | Loss: 0.1912 | mIoU: 0.7773 | Time: 164s
+2026-11-07 13:12:40,934 | INFO     | root:train_model:425 - New best model saved! mIoU: 0.7773
+2026-11-07 13:15:28,388 | INFO     | root:train_model:414 - Epoch 8 | Loss: 0.1627 | mIoU: 0.7748 | Time: 167s
+2026-11-07 13:18:16,081 | INFO     | root:train_model:414 - Epoch 9 | Loss: 0.1654 | mIoU: 0.7646 | Time: 167s
+2026-11-07 13:21:03,137 | INFO     | root:train_model:414 - Epoch 10 | Loss: 0.1642 | mIoU: 0.7804 | Time: 166s
+2026-11-07 13:21:03,223 | INFO     | root:train_model:425 - New best model saved! mIoU: 0.7804
+2026-11-07 13:23:50,091 | INFO     | root:train_model:414 - Epoch 11 | Loss: 0.1498 | mIoU: 0.7816 | Time: 166s
+2026-11-07 13:23:50,171 | INFO     | root:train_model:425 - New best model saved! mIoU: 0.7816
+2026-11-07 13:26:37,303 | INFO     | root:train_model:414 - Epoch 12 | Loss: 0.1393 | mIoU: 0.7826 | Time: 167s
+2026-11-07 13:26:37,384 | INFO     | root:train_model:425 - New best model saved! mIoU: 0.7826
+2026-11-07 13:29:24,437 | INFO     | root:train_model:414 - Epoch 13 | Loss: 0.1344 | mIoU: 0.7891 | Time: 166s
+2026-11-07 13:29:24,603 | INFO     | root:train_model:425 - New best model saved! mIoU: 0.7891
+2026-11-07 13:32:10,920 | INFO     | root:train_model:414 - Epoch 14 | Loss: 0.1319 | mIoU: 0.7903 | Time: 166s
+2026-11-07 13:32:11,000 | INFO     | root:train_model:425 - New best model saved! mIoU: 0.7903
+2026-11-07 13:34:58,160 | INFO     | root:train_model:414 - Epoch 15 | Loss: 0.1334 | mIoU: 0.7941 | Time: 167s
+2026-11-07 13:34:58,243 | INFO     | root:train_model:425 - New best model saved! mIoU: 0.7941
+2026-11-07 13:37:45,084 | INFO     | root:train_model:414 - Epoch 16 | Loss: 0.1274 | mIoU: 0.7930 | Time: 166s
+2026-11-07 13:40:32,187 | INFO     | root:train_model:414 - Epoch 17 | Loss: 0.1256 | mIoU: 0.7919 | Time: 166s
+2026-11-07 13:43:17,016 | INFO     | root:train_model:414 - Epoch 18 | Loss: 0.1304 | mIoU: 0.7960 | Time: 164s
+2026-11-07 13:43:17,098 | INFO     | root:train_model:425 - New best model saved! mIoU: 0.7960
+2026-11-07 13:46:01,488 | INFO     | root:train_model:414 - Epoch 19 | Loss: 0.1252 | mIoU: 0.7744 | Time: 164s
+2026-11-07 13:48:46,043 | INFO     | root:train_model:414 - Epoch 20 | Loss: 0.1247 | mIoU: 0.7951 | Time: 164s
+2026-11-07 13:51:30,443 | INFO     | root:train_model:414 - Epoch 21 | Loss: 0.1222 | mIoU: 0.7814 | Time: 164s
+2026-11-07 13:54:15,267 | INFO     | root:train_model:414 - Epoch 22 | Loss: 0.1227 | mIoU: 0.7883 | Time: 164s
+2026-11-07 13:56:59,655 | INFO     | root:train_model:414 - Epoch 23 | Loss: 0.1249 | mIoU: 0.7804 | Time: 164s
+2026-11-07 13:59:44,189 | INFO     | root:train_model:414 - Epoch 24 | Loss: 0.1227 | mIoU: 0.7763 | Time: 164s
+2026-11-07 14:02:28,648 | INFO     | root:train_model:414 - Epoch 25 | Loss: 0.1175 | mIoU: 0.7821 | Time: 164s
+2026-11-07 14:05:13,013 | INFO     | root:train_model:414 - Epoch 26 | Loss: 0.1190 | mIoU: 0.7754 | Time: 164s
+2026-11-07 14:07:57,212 | INFO     | root:train_model:414 - Epoch 27 | Loss: 0.1149 | mIoU: 0.7726 | Time: 164s
+2026-11-07 14:11:11,219 | INFO     | root:train_model:414 - Epoch 28 | Loss: 0.1163 | mIoU: 0.7738 | Time: 193s
+2026-11-07 14:13:48,648 | INFO     | root:train_model:414 - Epoch 29 | Loss: 0.1150 | mIoU: 0.7759 | Time: 157s
+2026-11-07 14:16:26,239 | INFO     | root:train_model:414 - Epoch 30 | Loss: 0.1153 | mIoU: 0.7845 | Time: 157s
+2026-11-07 14:19:03,642 | INFO     | root:train_model:414 - Epoch 31 | Loss: 0.1160 | mIoU: 0.7834 | Time: 157s
+2026-11-07 14:21:41,205 | INFO     | root:train_model:414 - Epoch 32 | Loss: 0.1080 | mIoU: 0.7881 | Time: 157s
+2026-11-07 14:24:18,822 | INFO     | root:train_model:414 - Epoch 33 | Loss: 0.1080 | mIoU: 0.7886 | Time: 157s
+2026-11-07 14:26:56,472 | INFO     | root:train_model:414 - Epoch 34 | Loss: 0.1092 | mIoU: 0.7875 | Time: 157s
+2026-11-07 14:29:33,987 | INFO     | root:train_model:414 - Epoch 35 | Loss: 0.1072 | mIoU: 0.7853 | Time: 157s
+2026-11-07 14:32:11,381 | INFO     | root:train_model:414 - Epoch 36 | Loss: 0.1074 | mIoU: 0.7861 | Time: 157s
+2026-11-07 14:34:48,844 | INFO     | root:train_model:414 - Epoch 37 | Loss: 0.1070 | mIoU: 0.7930 | Time: 157s
+2026-11-07 14:37:26,323 | INFO     | root:train_model:414 - Epoch 38 | Loss: 0.1081 | mIoU: 0.7914 | Time: 157s
+2026-11-07 14:37:26,323 | INFO     | root:train_model:435 - Early stopping triggered after 38 epochs!
+2026-11-07 14:37:26,323 | INFO     | root:train_model:468 - Training complete. Total time: 1:44:12
+2026-11-07 14:37:26,523 | INFO     | root:main:198 - --- EVALUATION ---
+2026-11-07 14:37:26,536 | INFO     | root:evaluate_model:290 - Loaded test set from test_patients.txt
+2026-11-07 14:37:26,766 | INFO     | root:evaluate_model:320 - Loaded weights from best_model.pth
+2026-11-07 14:37:26,782 | INFO     | root:evaluate_model:363 - Scanning for best class-specific examples...
+2026-11-07 14:37:29,267 | INFO     | root:evaluate_model:377 - Fixed vis indices: {1: 331, 2: 283, 3: 556}
+2026-11-07 14:37:29,267 | INFO     | root:evaluate_model:387 - Evaluating on 22 batches...
+2026-11-07 14:37:29,267 | INFO     | root:evaluate_model:388 - Config: MODEL_NAME=attention_unet, ENCODER=resnet34, USE_25D=True, DEVICE=cuda
+2026-11-07 14:38:11,678 | INFO     | root:evaluate_model:626 - Saved visualization to C:\Users\Eryk\Documents\Studia\inzynierska\OCT_project\experiments\attention_unet_run_2026-11-07_12-53-08\predictions.png
+2026-11-07 14:38:12,742 | INFO     | root:evaluate_model:670 - Saved 5 worst failure cases to C:\Users\Eryk\Documents\Studia\inzynierska\OCT_project\experiments\attention_unet_run_2026-11-07_12-53-08\failures
+2026-11-07 14:38:13,821 | INFO     | root:save_additional_predictions:204 - Saved additional predictions overview to C:\Users\Eryk\Documents\Studia\inzynierska\OCT_project\experiments\attention_unet_run_2026-11-07_12-53-08\additional_predictions_overall.png
+2026-11-07 14:38:15,219 | INFO     | root:save_additional_predictions:281 - Saved per-class additional predictions to C:\Users\Eryk\Documents\Studia\inzynierska\OCT_project\experiments\attention_unet_run_2026-11-07_12-53-08\additional_predictions_per_class.png
+2026-11-07 14:38:15,240 | INFO     | root:main:205 - Final mIoU: 0.7204 | Final mDice: 0.8285
+2026-11-07 14:38:15,240 | INFO     | root:main:210 - Final mHD95: 56.7486 | Final mASD: 15.3005
+2026-11-07 14:38:15,241 | INFO     | root:main:226 - Class 1 (IRF) | IoU: 0.5787 | Dice: 0.7332 | HD95: 43.9055 | ASD: 7.8408
+2026-11-07 14:38:15,241 | INFO     | root:main:234 -   Regions GT/Pred: 8.9/8.2 | BP: 0.0458 | Avg Area: 10266.6 px
+2026-11-07 14:38:15,241 | INFO     | root:main:226 - Class 2 (SRF) | IoU: 0.7086 | Dice: 0.8294 | HD95: 52.6367 | ASD: 17.0099
+2026-11-07 14:38:15,241 | INFO     | root:main:234 -   Regions GT/Pred: 1.3/1.5 | BP: 0.0530 | Avg Area: 16132.9 px
+2026-11-07 14:38:15,241 | INFO     | root:main:226 - Class 3 (PED) | IoU: 0.6165 | Dice: 0.7628 | HD95: 73.7035 | ASD: 21.0509
+2026-11-07 14:38:15,241 | INFO     | root:main:234 -   Regions GT/Pred: 1.3/2.0 | BP: 0.0126 | Avg Area: 23202.6 px
+2026-11-07 14:38:15,284 | INFO     | root:append_results_to_excel:124 - Pomyślnie dopisano wyniki (unet_run_2026-11-07_12-53-08) do wiersza 8 w tabela_wyniki.xlsx
+2026-11-07 14:38:15,420 | INFO     | root:main:248 - --- ACTIVATION MAPS ---
+2026-11-07 14:38:16,451 | INFO     | root:main:275 - Pipeline finished.

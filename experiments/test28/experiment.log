@@ -1,0 +1,54 @@
+2026-11-04 12:25:58,927 | INFO     | __main__:main:187 - Hybrid pipeline started. Run directory: /home/bgieta/oct-project/outputs/runs/2026-11-04_12-25-58_test24
+2026-11-04 12:25:58,953 | INFO     | __main__:main:188 - Device: Tesla P100-PCIE-16GB
+2026-11-04 12:25:58,954 | INFO     | __main__:main:192 - GPU Max Memory Capacity: 15.89 GB
+2026-11-04 12:25:59,013 | INFO     | octseg.runs:check_vram_diagnostics:76 - VRAM Status Diagnostic: 15.64 GB Free / 15.89 GB Total
+2026-11-04 12:25:59,018 | INFO     | __main__:pipeline_hybrid:71 - --- STEP 1: REUSING IRF EXPERT WEIGHTS (outputs/runs/2026-11-01_15-44-27_test22/expert/best_model.pth) ---
+2026-11-04 12:25:59,018 | INFO     | __main__:pipeline_hybrid:75 - --- STEP 2: HYBRID SWEEP (VAL) in /home/bgieta/oct-project/outputs/runs/2026-11-04_12-25-58_test24/sweep ---
+2026-11-04 12:25:59,018 | INFO     | octseg.sweep_hybrid:sweep_hybrid:102 - --- STARTING HYBRID SWEEP (split=val) ---
+2026-11-04 12:26:02,972 | INFO     | octseg.model:build_retfound:233 - RETFound trainable params: 4.25M / 308.40M (1.4%)
+2026-11-04 12:26:05,246 | INFO     | octseg.sweep_hybrid:sweep_hybrid:110 - Sweeping across 14 configurations on 659 images (val split).
+2026-11-04 12:46:08,742 | INFO     | octseg.sweep_hybrid:sweep_hybrid:159 - ======================================================================
+2026-11-04 12:46:08,742 | INFO     | octseg.sweep_hybrid:sweep_hybrid:160 - SWEEP SUMMARY
+2026-11-04 12:46:08,742 | INFO     | octseg.sweep_hybrid:sweep_hybrid:161 - ======================================================================
+2026-11-04 12:46:08,742 | INFO     | octseg.sweep_hybrid:sweep_hybrid:162 - base                             | IRF Dice: 0.5785 | SRF Dice: 0.8057 | PED Dice: 0.8826 | IRF regions pred/gt: 3.5/6.7
+2026-11-04 12:46:08,742 | INFO     | octseg.sweep_hybrid:sweep_hybrid:164 - soft/linear/0.3/0.25             | IRF Dice: 0.5807 | SRF Dice: 0.8067 | PED Dice: 0.8826 | IRF regions pred/gt: 4.2/6.7
+2026-11-04 12:46:08,742 | INFO     | octseg.sweep_hybrid:sweep_hybrid:164 - soft/linear/0.3/0.35             | IRF Dice: 0.5911 | SRF Dice: 0.8067 | PED Dice: 0.8826 | IRF regions pred/gt: 4.1/6.7
+2026-11-04 12:46:08,742 | INFO     | octseg.sweep_hybrid:sweep_hybrid:164 - soft/linear/0.4/0.25             | IRF Dice: 0.5831 | SRF Dice: 0.8067 | PED Dice: 0.8826 | IRF regions pred/gt: 4.2/6.7
+2026-11-04 12:46:08,742 | INFO     | octseg.sweep_hybrid:sweep_hybrid:164 - soft/linear/0.4/0.35             | IRF Dice: 0.5953 | SRF Dice: 0.8067 | PED Dice: 0.8826 | IRF regions pred/gt: 4.0/6.7
+2026-11-04 12:46:08,742 | INFO     | octseg.sweep_hybrid:sweep_hybrid:164 - soft/linear/0.5/0.25             | IRF Dice: 0.5866 | SRF Dice: 0.8068 | PED Dice: 0.8826 | IRF regions pred/gt: 4.1/6.7
+2026-11-04 12:46:08,742 | INFO     | octseg.sweep_hybrid:sweep_hybrid:164 - soft/linear/0.5/0.35             | IRF Dice: 0.6007 | SRF Dice: 0.8068 | PED Dice: 0.8826 | IRF regions pred/gt: 4.0/6.7
+2026-11-04 12:46:08,742 | INFO     | octseg.sweep_hybrid:sweep_hybrid:164 - soft/linear/0.6/0.25             | IRF Dice: 0.5918 | SRF Dice: 0.8068 | PED Dice: 0.8826 | IRF regions pred/gt: 4.1/6.7
+2026-11-04 12:46:08,742 | INFO     | octseg.sweep_hybrid:sweep_hybrid:164 - soft/linear/0.6/0.35             | IRF Dice: 0.6107 | SRF Dice: 0.8068 | PED Dice: 0.8826 | IRF regions pred/gt: 3.9/6.7
+2026-11-04 12:46:08,742 | INFO     | octseg.sweep_hybrid:sweep_hybrid:164 - soft/confidence/0.5/0.25         | IRF Dice: 0.5868 | SRF Dice: 0.8058 | PED Dice: 0.8826 | IRF regions pred/gt: 4.1/6.7
+2026-11-04 12:46:08,742 | INFO     | octseg.sweep_hybrid:sweep_hybrid:164 - soft/confidence/0.5/0.35         | IRF Dice: 0.5885 | SRF Dice: 0.8058 | PED Dice: 0.8826 | IRF regions pred/gt: 4.1/6.7
+2026-11-04 12:46:08,743 | INFO     | octseg.sweep_hybrid:sweep_hybrid:164 - soft/max/0.5/0.25                | IRF Dice: 0.5677 | SRF Dice: 0.8070 | PED Dice: 0.8826 | IRF regions pred/gt: 4.4/6.7
+2026-11-04 12:46:08,743 | INFO     | octseg.sweep_hybrid:sweep_hybrid:164 - soft/max/0.5/0.35                | IRF Dice: 0.5781 | SRF Dice: 0.8070 | PED Dice: 0.8826 | IRF regions pred/gt: 4.2/6.7
+2026-11-04 12:46:08,743 | INFO     | octseg.sweep_hybrid:sweep_hybrid:164 - hard                             | IRF Dice: 0.5673 | SRF Dice: 0.8057 | PED Dice: 0.8826 | IRF regions pred/gt: 4.4/6.7
+2026-11-04 12:46:08,743 | INFO     | octseg.sweep_hybrid:sweep_hybrid:164 - replace                          | IRF Dice: 0.6436 | SRF Dice: 0.8057 | PED Dice: 0.8826 | IRF regions pred/gt: 4.5/6.7
+2026-11-04 12:46:08,743 | INFO     | octseg.sweep_hybrid:sweep_hybrid:165 - ======================================================================
+2026-11-04 12:46:08,743 | INFO     | octseg.sweep_hybrid:sweep_hybrid:183 - Recommended test evaluation command:
+python -m octseg.evaluate_hybrid --base-weights outputs/runs/2026-11-03_07-20-02_test23/best_model.pth --expert-weights outputs/runs/2026-11-01_15-44-27_test22/expert/best_model.pth --ensemble-mode replace
+2026-11-04 12:46:08,958 | INFO     | __main__:pipeline_hybrid:89 - --- STEP 3: HYBRID TEST EVALUATION ---
+2026-11-04 12:46:08,958 | INFO     | __main__:pipeline_hybrid:93 - Evaluating winning sweep configuration on test set: {'ensemble_mode': 'replace'}
+2026-11-04 12:46:08,958 | INFO     | octseg.evaluate_hybrid:evaluate_hybrid:43 - --- STARTING HYBRID EVALUATION ---
+2026-11-04 12:46:12,677 | INFO     | octseg.model:build_retfound:233 - RETFound trainable params: 4.25M / 308.40M (1.4%)
+2026-11-04 12:46:14,798 | INFO     | octseg.evaluate_hybrid:evaluate_hybrid:50 - Ensemble Mode: replace | Expert Weight: 0.4 | Blend Strategy: linear | IRF Threshold: 0.25 | IRF Min Region Size: 12 | IRF Override: False
+2026-11-04 12:46:14,828 | INFO     | octseg.evaluate_hybrid:evaluate_hybrid:58 - Testing on 674 images from 7 patients.
+2026-11-04 12:46:15,191 | INFO     | octseg.evaluate_hybrid:evaluate_hybrid:61 - Dynamic vis indices: {1: 331, 2: 283, 3: 556}
+2026-11-04 13:01:47,463 | INFO     | octseg.evaluate_hybrid:evaluate_hybrid:126 - Generating predictions.png...
+2026-11-04 13:01:48,512 | INFO     | octseg.evaluate_hybrid:evaluate_hybrid:132 - ==============================
+2026-11-04 13:01:48,512 | INFO     | octseg.evaluate_hybrid:evaluate_hybrid:133 - FINAL HYBRID METRICS
+2026-11-04 13:01:48,512 | INFO     | octseg.evaluate_hybrid:evaluate_hybrid:134 - ==============================
+2026-11-04 13:01:48,512 | INFO     | octseg.evaluate_hybrid:evaluate_hybrid:135 - mIoU: 0.7096 | mDice: 0.8211
+2026-11-04 13:01:48,512 | INFO     | octseg.evaluate_hybrid:evaluate_hybrid:136 - mHD95: 72.1565 | mASD: 23.3889
+2026-11-04 13:01:48,512 | INFO     | octseg.evaluate_hybrid:evaluate_hybrid:138 - Class 1 (IRF) | IoU: 0.5777 | Dice: 0.7324 | HD95: 58.01 | ASD: 8.18
+2026-11-04 13:01:48,512 | INFO     | octseg.evaluate_hybrid:evaluate_hybrid:139 -   Regions GT/Pred: 8.9/5.2 | BP: 11.6668 | Avg Area: 10266.6 px
+2026-11-04 13:01:48,512 | INFO     | octseg.evaluate_hybrid:evaluate_hybrid:138 - Class 2 (SRF) | IoU: 0.6748 | Dice: 0.8058 | HD95: 78.63 | ASD: 32.66
+2026-11-04 13:01:48,512 | INFO     | octseg.evaluate_hybrid:evaluate_hybrid:139 -   Regions GT/Pred: 1.3/1.7 | BP: 13.5057 | Avg Area: 16132.9 px
+2026-11-04 13:01:48,512 | INFO     | octseg.evaluate_hybrid:evaluate_hybrid:138 - Class 3 (PED) | IoU: 0.6125 | Dice: 0.7597 | HD95: 79.83 | ASD: 29.33
+2026-11-04 13:01:48,512 | INFO     | octseg.evaluate_hybrid:evaluate_hybrid:139 -   Regions GT/Pred: 1.3/1.7 | BP: 6.1818 | Avg Area: 23202.6 px
+2026-11-04 13:01:48,514 | INFO     | __main__:pipeline_hybrid:115 - --- STEP 4: SNAPSHOTTING CONFIGS AND SWEEP ---
+2026-11-04 13:01:48,519 | INFO     | __main__:pipeline_hybrid:124 - --- STEP 5: ARCHIVING SOURCES ---
+2026-11-04 13:01:48,519 | INFO     | octseg.runs:archive_experiment_sources:88 - --- SOURCE ARCHIVING ---
+2026-11-04 13:01:48,533 | INFO     | octseg.runs:archive_experiment_sources:100 - Source code and configurations archiving complete.
+2026-11-04 13:01:48,533 | INFO     | octseg.runs:promote_run_to_experiment:125 - Promoting run 2026-11-04_12-25-58_test24 to experiments/test24...

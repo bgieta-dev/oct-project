@@ -1,0 +1,44 @@
+2026-11-03 07:20:02,828 | INFO     | __main__:main:43 - Pipeline started. Results directory: /home/bgieta/oct-project/outputs/runs/2026-11-03_07-20-02_test23
+2026-11-03 07:20:02,855 | INFO     | __main__:main:45 - Device: Tesla P100-PCIE-16GB
+2026-11-03 07:20:02,855 | INFO     | __main__:main:47 - GPU Max Memory Capacity: 15.89 GB
+2026-11-03 07:20:02,914 | INFO     | octseg.runs:check_vram_diagnostics:76 - VRAM Status Diagnostic: 15.64 GB Free / 15.89 GB Total
+2026-11-03 07:20:02,915 | INFO     | __main__:main:51 - --- PHASE 1: TRAINING ---
+2026-11-03 07:20:03,010 | INFO     | octseg.train:calculate_dynamic_weights:42 - Calculating dynamic class weights...
+2026-11-03 07:20:13,841 | WARNING  | octseg.model:_load_retfound_encoder:172 - RETFound checkpoint needs weights_only=False (official MAE checkpoint stores argparse args)
+2026-11-03 07:20:15,780 | INFO     | octseg.model:_load_retfound_encoder:195 - Loaded RETFound encoder from /home/bgieta/.cache/huggingface/hub/models--YukunZhou--RETFound_mae_natureOCT/snapshots/8e551e2f547d3e27aedf43c9cf1c5bcea1c17171/RETFound_mae_natureOCT.pth (294 tensors; ignored 0 unexpected)
+2026-11-03 07:20:16,027 | INFO     | octseg.model:build_retfound:233 - RETFound trainable params: 4.25M / 308.40M (1.4%)
+2026-11-03 08:21:23,081 | INFO     | octseg.train:train_model:227 - Epoch 1 | Loss: 0.4888 | mIoU: 0.0015 | mHD95: 142.52
+2026-11-03 08:21:24,057 | INFO     | octseg.train:train_model:231 - New best model saved! (mIoU: 0.0015)
+2026-11-03 09:23:36,232 | INFO     | octseg.train:train_model:227 - Epoch 2 | Loss: 0.4643 | mIoU: 0.1861 | mHD95: 129.21
+2026-11-03 09:23:37,836 | INFO     | octseg.train:train_model:231 - New best model saved! (mIoU: 0.1861)
+2026-11-03 10:25:21,752 | INFO     | octseg.train:train_model:227 - Epoch 3 | Loss: 0.3710 | mIoU: 0.3884 | mHD95: 108.27
+2026-11-03 10:25:23,320 | INFO     | octseg.train:train_model:231 - New best model saved! (mIoU: 0.3884)
+2026-11-03 11:27:08,024 | INFO     | octseg.train:train_model:227 - Epoch 4 | Loss: 0.2750 | mIoU: 0.5527 | mHD95: 91.33
+2026-11-03 11:27:09,591 | INFO     | octseg.train:train_model:231 - New best model saved! (mIoU: 0.5527)
+2026-11-03 12:28:54,715 | INFO     | octseg.train:train_model:227 - Epoch 5 | Loss: 0.2215 | mIoU: 0.5359 | mHD95: 96.94
+2026-11-03 13:30:30,959 | INFO     | octseg.train:train_model:227 - Epoch 6 | Loss: 0.2051 | mIoU: 0.5657 | mHD95: 88.66
+2026-11-03 13:30:32,530 | INFO     | octseg.train:train_model:231 - New best model saved! (mIoU: 0.5657)
+2026-11-03 14:32:14,634 | INFO     | octseg.train:train_model:227 - Epoch 7 | Loss: 0.1886 | mIoU: 0.5965 | mHD95: 83.75
+2026-11-03 14:32:16,214 | INFO     | octseg.train:train_model:231 - New best model saved! (mIoU: 0.5965)
+2026-11-03 15:33:59,526 | INFO     | octseg.train:train_model:227 - Epoch 8 | Loss: 0.1815 | mIoU: 0.6045 | mHD95: 93.14
+2026-11-03 15:34:01,141 | INFO     | octseg.train:train_model:231 - New best model saved! (mIoU: 0.6045)
+2026-11-03 16:35:43,155 | INFO     | octseg.train:train_model:227 - Epoch 9 | Loss: 0.1723 | mIoU: 0.6719 | mHD95: 71.41
+2026-11-03 16:35:44,734 | INFO     | octseg.train:train_model:231 - New best model saved! (mIoU: 0.6719)
+2026-11-03 17:37:26,616 | INFO     | octseg.train:train_model:227 - Epoch 10 | Loss: 0.1692 | mIoU: 0.6473 | mHD95: 77.62
+2026-11-03 18:39:09,841 | INFO     | octseg.train:train_model:227 - Epoch 11 | Loss: 0.1604 | mIoU: 0.6442 | mHD95: 76.66
+2026-11-03 19:40:53,046 | INFO     | octseg.train:train_model:227 - Epoch 12 | Loss: 0.1606 | mIoU: 0.6638 | mHD95: 73.40
+2026-11-03 20:42:36,748 | INFO     | octseg.train:train_model:227 - Epoch 13 | Loss: 0.1603 | mIoU: 0.6552 | mHD95: 73.74
+2026-11-03 21:44:20,666 | INFO     | octseg.train:train_model:227 - Epoch 14 | Loss: 0.1535 | mIoU: 0.6302 | mHD95: 78.26
+2026-11-03 22:46:04,623 | INFO     | octseg.train:train_model:227 - Epoch 15 | Loss: 0.1593 | mIoU: 0.6249 | mHD95: 81.91
+2026-11-03 23:47:10,155 | INFO     | octseg.train:train_model:227 - Epoch 16 | Loss: 0.1513 | mIoU: 0.6247 | mHD95: 85.14
+2026-11-04 00:48:52,989 | INFO     | octseg.train:train_model:227 - Epoch 17 | Loss: 0.1555 | mIoU: 0.6407 | mHD95: 80.20
+2026-11-04 01:50:35,737 | INFO     | octseg.train:train_model:227 - Epoch 18 | Loss: 0.1490 | mIoU: 0.6424 | mHD95: 80.66
+2026-11-04 02:52:14,821 | INFO     | octseg.train:train_model:227 - Epoch 19 | Loss: 0.1486 | mIoU: 0.6178 | mHD95: 89.85
+2026-11-04 03:53:44,778 | INFO     | octseg.train:train_model:227 - Epoch 20 | Loss: 0.1427 | mIoU: 0.6298 | mHD95: 83.69
+2026-11-04 04:55:14,790 | INFO     | octseg.train:train_model:227 - Epoch 21 | Loss: 0.1440 | mIoU: 0.6833 | mHD95: 68.57
+2026-11-04 04:55:16,365 | INFO     | octseg.train:train_model:231 - New best model saved! (mIoU: 0.6833)
+2026-11-04 05:56:08,098 | INFO     | octseg.train:train_model:227 - Epoch 22 | Loss: 0.1481 | mIoU: 0.6984 | mHD95: 65.25
+2026-11-04 05:56:09,677 | INFO     | octseg.train:train_model:231 - New best model saved! (mIoU: 0.6984)
+2026-11-04 06:57:04,871 | INFO     | octseg.train:train_model:227 - Epoch 23 | Loss: 0.1443 | mIoU: 0.6732 | mHD95: 82.11
+2026-11-04 07:58:23,820 | INFO     | octseg.train:train_model:227 - Epoch 24 | Loss: 0.1407 | mIoU: 0.6772 | mHD95: 75.18
+2026-11-04 08:59:53,999 | INFO     | octseg.train:train_model:227 - Epoch 25 | Loss: 0.1412 | mIoU: 0.6929 | mHD95: 68.07

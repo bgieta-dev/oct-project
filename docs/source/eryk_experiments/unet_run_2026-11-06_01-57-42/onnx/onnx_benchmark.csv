@@ -1,0 +1,5 @@
+model_file,device,active_providers,batch_size,mean_ms,median_ms,std_ms,p95_ms,throughput_fps,runs
+model_simplified.onnx,CPU,CPUExecutionProvider,1,73.131,73.228,1.896,76.292,13.67,50
+model_simplified.onnx,CPU,CPUExecutionProvider,2,144.922,144.936,1.894,147.64,13.8,50
+model_simplified.onnx,CPU,CPUExecutionProvider,4,288.039,286.643,5.061,293.716,13.89,50
+model_simplified.onnx,CPU,CPUExecutionProvider,8,588.534,578.08,21.714,634.158,13.59,50

@@ -1,0 +1,19 @@
+2026-11-04 09:14:04,847 | INFO     | __main__:main:136 - Starting Standalone Evaluation. Results will be saved to: /home/bgieta/oct-project/outputs/runs/2026-11-03_07-20-02_test23
+2026-11-04 09:14:04,863 | INFO     | __main__:evaluate_model:37 - Scanning raw masks for visualisation slice selection...
+2026-11-04 09:14:05,304 | INFO     | __main__:evaluate_model:39 - Dynamic vis indices: {1: 331, 2: 283, 3: 556}
+2026-11-04 09:14:05,305 | INFO     | __main__:evaluate_model:43 - Loading weights from outputs/runs/2026-11-03_07-20-02_test23/best_model.pth
+2026-11-04 09:14:09,548 | INFO     | octseg.model:build_retfound:233 - RETFound trainable params: 4.25M / 308.40M (1.4%)
+2026-11-04 09:14:10,627 | INFO     | __main__:evaluate_model:58 - Evaluating on 674 slices...
+2026-11-04 09:29:31,341 | INFO     | __main__:evaluate_model:98 - Generating predictions.png...
+2026-11-04 09:29:32,482 | INFO     | __main__:evaluate_model:101 - Saving failure cases...
+2026-11-04 09:29:34,419 | INFO     | __main__:main:143 - --- GLOBAL EVALUATION RESULTS ---
+2026-11-04 09:29:34,419 | INFO     | __main__:log_metrics:113 - Final mIoU: 0.6868 | Final mDice: 0.8023
+2026-11-04 09:29:34,419 | INFO     | __main__:log_metrics:114 - Final mHD95: 73.4534 | Final mASD: 26.0571
+2026-11-04 09:29:34,419 | INFO     | __main__:log_metrics:116 - Model Parameters: 308.40M
+2026-11-04 09:29:34,419 | INFO     | __main__:log_metrics:118 - Class 1 (IRF) | IoU: 0.4951 | Dice: 0.6623 | HD95: 51.39 | ASD: 13.82
+2026-11-04 09:29:34,419 | INFO     | __main__:log_metrics:119 -   Regions GT/Pred: 8.9/3.8 | BP: 11.6668 | Avg Area: 10266.6 px
+2026-11-04 09:29:34,419 | INFO     | __main__:log_metrics:118 - Class 2 (SRF) | IoU: 0.6735 | Dice: 0.8049 | HD95: 88.34 | ASD: 35.10
+2026-11-04 09:29:34,419 | INFO     | __main__:log_metrics:119 -   Regions GT/Pred: 1.3/1.8 | BP: 13.5057 | Avg Area: 16132.9 px
+2026-11-04 09:29:34,419 | INFO     | __main__:log_metrics:118 - Class 3 (PED) | IoU: 0.6106 | Dice: 0.7583 | HD95: 80.64 | ASD: 29.25
+2026-11-04 09:29:34,419 | INFO     | __main__:log_metrics:119 -   Regions GT/Pred: 1.3/1.8 | BP: 6.1818 | Avg Area: 23202.6 px
+2026-11-04 09:29:34,420 | INFO     | __main__:main:145 - Evaluation complete. All clinical artifacts saved in: /home/bgieta/oct-project/outputs/runs/2026-11-03_07-20-02_test23
