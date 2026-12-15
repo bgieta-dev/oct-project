@@ -40,7 +40,7 @@
 - Training logs `Peak training VRAM: <MB>` at the end (2D and 3D).
 - `train_expert`, `evaluate_hybrid`, `sweep_hybrid`, `attention_visualizer` raise `ValueError` unless `ARCH=segformer`.
 - **Workspace declutter & git hygiene**: Removed stray unreferenced root `metrics.png`; updated `.gitignore` with `/metrics.png`, `/predictions.png`, `data_folder/`, and `.pytest_cache` patterns to prevent future clutter from local runs and tooling.
-- `configs/hybrid.yaml`: `HYBRID_ENSEMBLE_MODE: replace` (was `soft`) — records the variant the test22/test24 sweeps selected on val; `train.py` / `evaluate.py` read `IRF_OPEN` directly from `Config` (the `getattr` fallbacks duplicated the dataclass default; runtime behaviour unchanged).
+- `configs/hybrid.yaml`: `HYBRID_ENSEMBLE_MODE: replace` (was `soft`) — records the variant the test22/test24 sweeps selected on val (`tests/test_hybrid.py` updated to match); `train.py` / `evaluate.py` read `IRF_OPEN` directly from `Config` (the `getattr` fallbacks duplicated the dataclass default; runtime behaviour unchanged).
 
 ### Docs
 - **Benchmark artifacts promoted** (`experiments/benchmarks/`, `docs/ROADMAP.md`): the ten complete P100/CPU inference-time runs (2026-11-03 contended, 2026-11-13 idle) copied from the lab machine's gitignored `outputs/benchmark/` into `experiments/benchmarks/`; inference time / VRAM table added to `docs/ROADMAP.md` and its benchmark item closed. The interrupted 2026-11-03 run without `benchmark.yaml` is not promoted.

@@ -296,7 +296,7 @@ def test_calibrated_hybrid_config():
     assert cfg.PED_SHARPEN_FACTOR == 0.0
     assert cfg.USE_VOLUMETRIC_FILTER is True
     assert cfg.VOLUMETRIC_MIN_SLICES == 2
-    assert cfg.HYBRID_ENSEMBLE_MODE == "soft"
+    assert cfg.HYBRID_ENSEMBLE_MODE == "replace"
 
 
 def test_volumetric_filter_integration():
