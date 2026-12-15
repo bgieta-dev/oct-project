@@ -183,6 +183,7 @@ datasets/
 raw_data/
 processed_data/
 *.csv
+!docs/results/*.csv
 *.json
 *.jsonl
 *.parquet
