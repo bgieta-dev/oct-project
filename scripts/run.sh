@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 source venv/bin/activate 2>/dev/null || source .venv/bin/activate 2>/dev/null || true
 
-CONFIG="${1:-configs/test21.yaml}"
+CONFIG="${1:-configs/test25.yaml}"
 
 echo "=================================================="
 echo "Starting oct-project training pipeline"

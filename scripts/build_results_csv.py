@@ -8,8 +8,8 @@ Outputs (UTF-8, comma separated):
 Sources: ``experiments/*/metrics.yaml`` and ``config.yaml``, the
 ``experiment.log`` files, ``experiments/series_*.md``, the index and sections of
 ``docs/EXPERIMENTS.md`` and git history (``experiments/test2`` ... ``test18``
-live only in commit ``4657305``; ``test19`` ... ``test22`` were overwritten by
-the lab sync commit ``c196a76`` and are recovered from the commit before it).
+live only in commit ``4657305``). Experiment ids follow the chronological
+numbering of ``docs/results/test_numbering.csv``.
 Nothing is estimated: a cell is empty when the sources do not contain a value.
 
 Usage: ``python scripts/build_results_csv.py``
@@ -36,14 +36,12 @@ ALL_CSV = OUT_DIR / "all_experiments.csv"
 BENCH_CSV = OUT_DIR / "benchmarks.csv"
 
 OLD_HISTORY_REV = "4657305"
-LAB_SYNC_REV = "c196a76"
-SUPERSEDED_DIRS = ("test19", "test20", "test21", "test22")
-STANDALONE_DIRS = ("test11-gold", "test16", "test17")
+CALIBRATION_ID = "test26-calib"
+CALIBRATION_SECTION = "test26-calibrated"
 CLASS_KEYS = {0: "bg", 1: "irf", 2: "srf", 3: "ped"}
 
 IDENTITY_COLUMNS = [
     "experiment",
-    "record_state",
     "kind",
     "status",
     "date",
@@ -173,36 +171,28 @@ CONFIG_MAP = {
 }
 LORA_ARCHES = ("retfound",)
 
+RENUMBERED_FROM = {
+    "test20": ("test19", "lab PC"),
+    "test21": ("test20", "lab PC"),
+    "test22": ("test21", "lab PC"),
+    "test23": ("test22", "lab PC"),
+    "test24": ("test20", "P100"),
+    "test25": ("test21", "P100"),
+    "test26": ("test22", "P100"),
+    "test27": ("test23", "P100"),
+    "test28": ("test24", "P100"),
+}
+
 EXTRA_NOTES = {
-    "test19": (
-        "directory overwritten by lab sync commit c196a76: refactored-pipeline "
-        "re-run from 2026-10-08 on RTX 3060; the EXPERIMENTS.md test19 section "
-        "and index row describe the superseded run"
-    ),
-    "test20": (
-        "directory overwritten by lab sync commit c196a76 with a RETFound LoRA "
-        "series run; the EXPERIMENTS.md test20 section and index row describe "
-        "the superseded SAM-AdamW run"
-    ),
-    "test21": (
-        "directory overwritten by lab sync commit c196a76 with a series run "
-        "that crashed; metrics.yaml left in the directory belongs to the "
-        "superseded run and is ignored"
-    ),
-    "test22": (
-        "directory overwritten by lab sync commit c196a76 with a series run "
-        "that crashed; metrics.yaml, sweep.yaml, expert_config.yaml left in "
-        "the directory belong to the superseded hybrid run and are ignored"
-    ),
-    "test23": (
-        "evaluated by experiments/test23/eval_standalone.log (training log "
+    "test27": (
+        "evaluated by experiments/test27/eval_standalone.log (training log "
         "stops after epoch 25 without a Final line)"
     ),
-    "test24": "expert reused from the test22 hybrid run, not retrained",
-    "test22-calib": (
+    "test28": "expert reused from the test26 hybrid run, not retrained",
+    CALIBRATION_ID: (
         "metrics taken from the EXPERIMENTS.md section (no metrics.yaml or "
         "calibration.yaml is committed); mASD, SRF/PED ASD and bg HD95 not "
-        "reported there; config = test22 hybrid overridden by "
+        "reported there; config = test26 hybrid overridden by "
         "configs/calibrated_hybrid.yaml"
     ),
     "test11-gold": "index name of the golden run; checkpoint kept on lab PC",
@@ -237,14 +227,6 @@ class Source:
     def label(self, rel: str) -> str:
         """Return a citation of the file for the ``source`` column."""
         return rel if self.rev is None else f"git:{self.rev}:{rel}"
-
-
-def git_output(*args: str) -> str:
-    """Run a git command in the repository and return stripped stdout."""
-    proc = subprocess.run(
-        ["git", *args], cwd=ROOT, capture_output=True, text=True, check=True
-    )
-    return proc.stdout.strip()
 
 
 def fmt(value: object) -> str:
@@ -502,7 +484,6 @@ class RunLoader:
         self,
         directory: str,
         experiment: str,
-        state: str,
         notes: list[str],
         original_run: str,
         md_text: str,
@@ -525,7 +506,7 @@ class RunLoader:
 
         series_cfg, series_status = self.series.get(directory, (None, None))
         crash = error_summary(log)
-        failed = crash is not None or (state == "current" and series_status == "FAILED")
+        failed = crash is not None or series_status == "FAILED"
 
         metrics: dict[str, object] = {}
         yaml_text = src.text(f"{base}/metrics.yaml")
@@ -561,17 +542,12 @@ class RunLoader:
             mode = best.get("params", {}).get("ensemble_mode", mode)
             sources.append(src.label(f"{base}/sweep.yaml"))
 
-        results_dir = re.search(r"Results directory: .*?([^\\/\s]+)\s*$", log, re.M)
-        if state == "current" and directory in SUPERSEDED_DIRS and results_dir:
-            original_run = results_dir.group(1)
-
         record: dict[str, object] = {
             "experiment": experiment,
-            "record_state": state,
             "kind": "hybrid" if hybrid else "train",
             "status": "FAILED" if failed else "ok",
             "original_run": original_run,
-            "recipe_config": series_cfg if state == "current" else None,
+            "recipe_config": series_cfg,
             "config_file": config_file,
             "epochs_logged": epochs,
             "hybrid_mode": mode,
@@ -600,7 +576,7 @@ class RunLoader:
             record["peak_train_vram_mb"] = vram.group(1) if vram else None
         record["source"] = "; ".join(sources)
         record["notes"] = " | ".join(notes)
-        if state == "current" and not record["recipe_config"]:
+        if not record["recipe_config"]:
             record["recipe_config"] = self.recipe_from_md(experiment, md_text)
         return record
 
@@ -671,7 +647,6 @@ def md_record(
     record.update(
         {
             "experiment": experiment,
-            "record_state": "current",
             "kind": "calibration",
             "status": "ok" if metrics else "FAILED",
             "date": head.group(1) if head else None,
@@ -690,7 +665,7 @@ def md_record(
             "best_val_epoch": None,
             "peak_train_vram_mb": None,
             "source": f"docs/EXPERIMENTS.md#{section_name}; {override_yaml}",
-            "notes": EXTRA_NOTES["test22-calib"],
+            "notes": EXTRA_NOTES[CALIBRATION_ID],
         }
     )
     return record
@@ -707,42 +682,22 @@ def build_experiments() -> tuple[list[dict[str, object]], list[str]]:
     warnings: list[str] = []
     by_name: dict[str, dict[str, object]] = {}
 
-    superseded_revs = {
-        name: git_output(
-            "log", "-1", "--format=%h", f"{LAB_SYNC_REV}^", "--", f"experiments/{name}"
-        )
-        for name in SUPERSEDED_DIRS
-    }
-
     for row in index:
         name = row["dir"]
-        if name == "test22-calib":
+        if name == CALIBRATION_ID:
             continue
-        if name in SUPERSEDED_DIRS:
-            rev = superseded_revs[name]
-            old = RunLoader(Source(rev), series)
-            old_rec = old.load(
-                name,
-                f"{name}@{rev}",
-                "superseded",
-                [f"state before lab sync {LAB_SYNC_REV}; matches EXPERIMENTS.md"],
-                row["original_run"],
-                md_text,
+        loader = current if (EXPERIMENTS_DIR / name).is_dir() else history
+        notes: list[str] = []
+        if name in RENUMBERED_FROM:
+            old_id, host = RENUMBERED_FROM[name]
+            notes.append(
+                f"was {old_id} on the {host} before the 2026-12-15 chronological "
+                "renumbering (docs/results/test_numbering.csv)"
             )
-            old_rec["recipe_config"] = RunLoader.recipe_from_md(name, md_text)
-            records.append(old_rec)
-            by_name[old_rec["experiment"]] = old_rec
-            loader, notes = current, []
-        elif (EXPERIMENTS_DIR / name).is_dir():
-            loader, notes = current, []
-        else:
-            loader, notes = history, []
         extra = EXTRA_NOTES.get(name)
         if extra:
             notes.append(extra)
-        record = loader.load(name, name, "current", notes, row["original_run"], md_text)
-        if loader is history:
-            record["original_run"] = row["original_run"]
+        record = loader.load(name, name, notes, row["original_run"], md_text)
         records.append(record)
         by_name[name] = record
         if loader is history:
@@ -752,23 +707,23 @@ def build_experiments() -> tuple[list[dict[str, object]], list[str]]:
                 by_name[standalone["experiment"]] = standalone
 
     for row in index:
-        if row["dir"] == "test22-calib":
-            record = md_record(
-                "test22-calib",
-                "test22-calibrated",
-                md_text,
-                by_name[f"test22@{superseded_revs['test22']}"],
-                "configs/calibrated_hybrid.yaml",
-                row["original_run"],
+        if row["dir"] == CALIBRATION_ID:
+            records.append(
+                md_record(
+                    CALIBRATION_ID,
+                    CALIBRATION_SECTION,
+                    md_text,
+                    by_name["test26"],
+                    "configs/calibrated_hybrid.yaml",
+                    row["original_run"],
+                )
             )
-            records.append(record)
 
     order = {row["dir"]: i for i, row in enumerate(index)}
     records.sort(
         key=lambda r: (
-            order.get(str(r["experiment"]).split("@")[0].split("-standalone")[0], 999),
+            order.get(str(r["experiment"]).split("-standalone")[0], 999),
             str(r["experiment"]).endswith("-standalone"),
-            r["record_state"] == "current",
         )
     )
 

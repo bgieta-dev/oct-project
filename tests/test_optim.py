@@ -138,8 +138,8 @@ def test_asam_step_synthetic_cpu():
     assert torch.allclose(initial_w, model.weight.data)
 
 
-def test_config_test21():
-    cfg = load_config(CONFIG_DIR / "test21.yaml")
+def test_config_test25():
+    cfg = load_config(CONFIG_DIR / "test25.yaml")
     assert cfg.USE_SAM is True
     assert cfg.SAM_ADAPTIVE is True
     assert cfg.SAM_RHO == 0.5

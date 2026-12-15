@@ -59,4 +59,3 @@ status (porcelain):
 ?? experiments/test19/metrics.yaml
 ?? experiments/test19/splits/
 ?? experiments/test19/src/
-?? experiments/test20/

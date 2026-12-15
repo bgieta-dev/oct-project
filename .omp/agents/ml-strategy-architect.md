@@ -36,7 +36,7 @@ Evaluate every proposed improvement on:
 # Deliverable Contract
 Provide:
 1. **Critical Review of Research Proposals**: Specific accept/reject verdicts with concrete technical justifications.
-2. **Unified Action Plan for Next Experiment (`test21`)**:
+2. **Unified Action Plan for the Next Experiment (next free `testN`, see `docs/EXPERIMENTS.md`)**:
    - Exact config parameters and mathematical formulations.
    - Files requiring modification.
    - Expected metric trajectory (target mIoU, IRF Dice, mHD95).

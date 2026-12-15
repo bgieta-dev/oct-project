@@ -55,9 +55,9 @@ if errorlevel 1 (
 echo.
 echo [*] Pipeline finished successfully. Running git_update.bat to push artifacts...
 if exist git_update.bat (
-    call git_update.bat "feat(hybrid): promote test22 hybrid experiment run artifacts"
+    call git_update.bat "feat(hybrid): promote hybrid experiment run artifacts"
 ) else if exist scripts\git_update.bat (
-    call scripts\git_update.bat "feat(hybrid): promote test22 hybrid experiment run artifacts"
+    call scripts\git_update.bat "feat(hybrid): promote hybrid experiment run artifacts"
 )
 
 echo.

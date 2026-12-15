@@ -15,9 +15,9 @@ set "FIRST_ARG=%~1"
 if "%FIRST_ARG%"=="" (
     echo =======================================================
     echo Starting oct-project training pipeline on Windows
-    echo Config: configs/test21.yaml (default)
+    echo Config: configs/test25.yaml (default)
     echo =======================================================
-    python -m octseg.pipeline --config configs/test21.yaml --promote
+    python -m octseg.pipeline --config configs/test25.yaml --promote
 ) else (
     if "%FIRST_ARG:~0,2%"=="--" (
         echo =======================================================

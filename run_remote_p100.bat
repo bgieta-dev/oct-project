@@ -4,7 +4,7 @@ setlocal enabledelayedexpansion
 set "P100_HOST=bgieta@192.168.1.131"
 set "REMOTE_DIR=/home/bgieta/oct-project"
 set "CONFIG=%~1"
-if "%CONFIG%"=="" set "CONFIG=configs/test21.yaml"
+if "%CONFIG%"=="" set "CONFIG=configs/test25.yaml"
 
 echo ==========================================================
 echo Connecting to Tesla P100 host: %P100_HOST%

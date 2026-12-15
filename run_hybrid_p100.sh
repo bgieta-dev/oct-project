@@ -27,6 +27,6 @@ fi
 python -m octseg.pipeline_hybrid --base-weights "$BASE" --promote "$@"
 
 echo "[*] Pipeline completed successfully. Running git_update.sh to push experiment artifacts to GitHub..."
-./git_update.sh "feat(hybrid): promote test22 hybrid experiment run artifacts"
+./git_update.sh "feat(hybrid): promote hybrid experiment run artifacts"
 
 echo "[*] Done! All hybrid experiment results committed and pushed to GitHub."

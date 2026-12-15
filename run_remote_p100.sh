@@ -3,7 +3,7 @@ set -euo pipefail
 
 P100_HOST="${P100_HOST:-bgieta@192.168.1.131}"
 REMOTE_DIR="/home/bgieta/oct-project"
-CONFIG="${1:-configs/test21.yaml}"
+CONFIG="${1:-configs/test25.yaml}"
 
 echo "=========================================================="
 echo "Connecting to Tesla P100 host: ${P100_HOST}"

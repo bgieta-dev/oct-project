@@ -11,7 +11,7 @@ OCT retinal fluid segmentation (IRF / SRF / PED) on the RETOUCH dataset: SegForm
 - `scripts/` `run.sh` / `run.bat` (pipeline with `--promote`), `run_retfound_ablation.sh` / `.bat` (three RETFound configs via `run_series`), `git_update.sh` / `.bat` and `recover_gpu.ps1` / `.bat` (wrappers of the root scripts).
 - Root: `git_update.sh` / `.bat` (add, commit, `pull --rebase`, push), `recover_gpu.ps1` / `.bat` (Windows, admin: recover an NVIDIA GPU after `nvidia-smi` "GPU is lost").
 - `docs/` METHODS, EXPERIMENTS, ROADMAP, GAP_ANALYSIS, INFRASTRUCTURE, `results/` (CSV sheets, regenerate with `python scripts/build_results_csv.py`), `source/` (supervisor's plan), `archive/reports/` (student report), `guardrails/SOURCES.md`, `thesis/` (LaTeX).
-- `experiments/` frozen history — do not edit. Tracked: `test19`..`test24`, `benchmarks/`, `legacy_root/` (`test19`..`test22` mix files of two runs, see the note in `docs/EXPERIMENTS.md`); `test2`..`test18` were removed from the working tree in commit `0851b69` and live in commit `4657305`. Index of all runs: `docs/EXPERIMENTS.md`.
+- `experiments/` frozen history — do not edit. Tracked: `test19`..`test28` (ids follow the run start date, host-independent; the former per-host ids are mapped in `docs/results/test_numbering.csv`), `benchmarks/`, `legacy_root/`; `test2`..`test18` were removed from the working tree in commit `0851b69` and live in commit `4657305`. Index of all runs: `docs/EXPERIMENTS.md`.
 - Gitignored: `outputs/` (runs, checkpoints), `data_folder/` (dataset), `analysis/` (unrelated code from another project).
 - `.omp/agents/` domain-specific ML and thesis specialists (generic roles route to global OMP / ECC archetypes).
 
@@ -37,7 +37,7 @@ Data: `data_folder/cropped_images/` + `data_folder/cropped_masks/`, names `{devi
 - Never commit `*.pth` checkpoints.
 - Missing/mismatching checkpoint must raise an error, not evaluate an untrained model.
 - Run dirs: `outputs/runs/<timestamp>_<name>/` (config.yaml, git.txt, src/, metrics.yaml, predictions.png, logs, checkpoint); sweeps `outputs/hybrid_sweep/`, benchmarks `outputs/benchmark/`, series logs `outputs/series/`.
-- Experiment numbering: `runs.get_next_experiment_name()` = `test<N+1>`, N = max `testN` over `| testN` rows in the `docs/EXPERIMENTS.md` index and `experiments/testN*` dirs. Never add planned runs as `| testN` index rows. `promote_run_to_experiment` never copies `*.pth` / `*.pt`.
+- Experiment numbering: `runs.get_next_experiment_name()` = `test<N+1>`, N = max `testN` over `| testN` rows in the `docs/EXPERIMENTS.md` index and `experiments/testN*` dirs. Never add planned runs as `| testN` index rows. `promote_run_to_experiment` never copies `*.pth` / `*.pt`. Ids are chronological: `git pull` before starting a run on any host, so the numbering continues after the highest id in the repo (host run dirs `outputs/runs/<timestamp>_testN` keep the id they had when created).
 - Model code paths dispatch on `cfg.ARCH` (`segformer` | `retfound` | `swin_unetr_3d`), never on `MODEL_NAME`. Expert, hybrid, sweep and attention maps are SegFormer-only and raise otherwise.
 - Ruff excludes `experiments`, `docs/thesis`, `analysis`, `venv` (see `pyproject.toml`); pytest `testpaths = ["tests"]`.
 - Reported results come from the old `experiments/test*/` snapshots on the lab machine (test2..test19), not this refactored package.

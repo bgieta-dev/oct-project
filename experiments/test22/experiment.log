@@ -1,15 +1,15 @@
-2026-10-15 16:02:22,971 | INFO     | __main__:main:43 - Pipeline started. Results directory: C:\Users\Student\Documents\python\oct-project\outputs\runs\2026-10-15_16-02-22_test22
-2026-10-15 16:02:22,988 | INFO     | __main__:main:45 - Device: NVIDIA GeForce RTX 3060
-2026-10-15 16:02:22,988 | INFO     | __main__:main:47 - GPU Max Memory Capacity: 12.00 GB
-2026-10-15 16:02:23,050 | INFO     | octseg.runs:check_vram_diagnostics:76 - VRAM Status Diagnostic: 10.99 GB Free / 12.00 GB Total
-2026-10-15 16:02:23,050 | INFO     | __main__:main:51 - --- PHASE 1: TRAINING ---
-2026-10-15 16:02:23,258 | INFO     | octseg.train:calculate_dynamic_weights:41 - Calculating dynamic class weights...
-2026-10-15 16:02:34,003 | WARNING  | octseg.model:_load_retfound_encoder:172 - RETFound checkpoint needs weights_only=False (official MAE checkpoint stores argparse args)
-2026-10-15 16:02:35,665 | INFO     | octseg.model:_load_retfound_encoder:195 - Loaded RETFound encoder from C:\Users\Student\.cache\huggingface\hub\models--YukunZhou--RETFound_mae_natureOCT\snapshots\8e551e2f547d3e27aedf43c9cf1c5bcea1c17171\RETFound_mae_natureOCT.pth (294 tensors; ignored 0 unexpected)
-2026-10-15 16:02:35,858 | INFO     | octseg.model:build_retfound:233 - RETFound trainable params: 1.89M / 306.04M (0.6%)
-2026-10-15 16:09:47,810 | INFO     | octseg.train:train_model:187 - Epoch 1 | Loss: 0.4890 | mIoU: 0.0015 | mHD95: 142.52
-2026-10-15 16:09:47,984 | ERROR    | __main__:main:70 - CRITICAL ERROR during training:
-2026-10-15 16:09:47,984 | ERROR    | __main__:main:71 - Traceback (most recent call last):
+2026-10-15 15:44:20,709 | INFO     | __main__:main:43 - Pipeline started. Results directory: C:\Users\Student\Documents\python\oct-project\outputs\runs\2026-10-15_15-44-20_test21
+2026-10-15 15:44:20,757 | INFO     | __main__:main:45 - Device: NVIDIA GeForce RTX 3060
+2026-10-15 15:44:20,757 | INFO     | __main__:main:47 - GPU Max Memory Capacity: 12.00 GB
+2026-10-15 15:44:20,821 | INFO     | octseg.runs:check_vram_diagnostics:76 - VRAM Status Diagnostic: 10.99 GB Free / 12.00 GB Total
+2026-10-15 15:44:20,821 | INFO     | __main__:main:51 - --- PHASE 1: TRAINING ---
+2026-10-15 15:44:21,066 | INFO     | octseg.train:calculate_dynamic_weights:41 - Calculating dynamic class weights...
+2026-10-15 15:44:59,959 | WARNING  | octseg.model:_load_retfound_encoder:172 - RETFound checkpoint needs weights_only=False (official MAE checkpoint stores argparse args)
+2026-10-15 15:45:01,456 | INFO     | octseg.model:_load_retfound_encoder:195 - Loaded RETFound encoder from C:\Users\Student\.cache\huggingface\hub\models--YukunZhou--RETFound_mae_natureOCT\snapshots\8e551e2f547d3e27aedf43c9cf1c5bcea1c17171\RETFound_mae_natureOCT.pth (294 tensors; ignored 0 unexpected)
+2026-10-15 15:45:01,921 | INFO     | octseg.model:build_retfound:233 - RETFound trainable params: 3.67M / 307.82M (1.2%)
+2026-10-15 16:02:13,456 | INFO     | octseg.train:train_model:187 - Epoch 1 | Loss: 0.4880 | mIoU: 0.1792 | mHD95: 143.45
+2026-10-15 16:02:14,029 | ERROR    | __main__:main:70 - CRITICAL ERROR during training:
+2026-10-15 16:02:14,059 | ERROR    | __main__:main:71 - Traceback (most recent call last):
   File "C:\Users\Student\Documents\python\oct-project\venv\Lib\site-packages\torch\serialization.py", line 1004, in save
     _save(
   File "C:\Users\Student\Documents\python\oct-project\venv\Lib\site-packages\torch\serialization.py", line 1313, in _save
@@ -27,14 +27,14 @@ Traceback (most recent call last):
     with _open_zipfile_writer(f) as opened_zipfile:
   File "C:\Users\Student\Documents\python\oct-project\venv\Lib\site-packages\torch\serialization.py", line 835, in __exit__
     self.file_like.write_end_of_file()
-RuntimeError: [enforce fail at inline_container.cc:672] . unexpected pos 192203904 vs 192203792
+RuntimeError: [enforce fail at inline_container.cc:672] . unexpected pos 735593280 vs 735593168
 
-2026-10-15 16:09:47,988 | INFO     | __main__:main:74 - --- PHASE 2: EVALUATION ---
-2026-10-15 16:09:47,988 | ERROR    | __main__:main:88 - Skipping Evaluation: Expected weights file 'C:\Users\Student\Documents\python\oct-project\outputs\runs\2026-10-15_16-02-22_test22\best_model.pth' was not found.
-2026-10-15 16:09:47,988 | INFO     | __main__:main:91 - --- PHASE 3: ATTENTION VISUALIZATION ---
-2026-10-15 16:09:47,988 | INFO     | __main__:main:93 - Attention maps skipped: ARCH=retfound has no SegFormer attention
-2026-10-15 16:09:47,988 | INFO     | octseg.runs:archive_experiment_sources:88 - --- SOURCE ARCHIVING ---
-2026-10-15 16:09:48,074 | INFO     | octseg.runs:archive_experiment_sources:100 - Source code and configurations archiving complete.
-2026-10-15 16:09:48,074 | INFO     | __main__:main:105 - Pipeline run fully finalized. All output saved to C:\Users\Student\Documents\python\oct-project\outputs\runs\2026-10-15_16-02-22_test22
-2026-10-15 16:09:48,074 | INFO     | octseg.runs:promote_run_to_experiment:125 - Promoting run 2026-10-15_16-02-22_test22 to experiments\test22...
-2026-10-15 16:09:48,074 | INFO     | octseg.runs:promote_run_to_experiment:128 - Skipping checkpoint: best_model.pth
+2026-10-15 16:02:14,063 | INFO     | __main__:main:74 - --- PHASE 2: EVALUATION ---
+2026-10-15 16:02:14,063 | ERROR    | __main__:main:88 - Skipping Evaluation: Expected weights file 'C:\Users\Student\Documents\python\oct-project\outputs\runs\2026-10-15_15-44-20_test21\best_model.pth' was not found.
+2026-10-15 16:02:14,063 | INFO     | __main__:main:91 - --- PHASE 3: ATTENTION VISUALIZATION ---
+2026-10-15 16:02:14,063 | INFO     | __main__:main:93 - Attention maps skipped: ARCH=retfound has no SegFormer attention
+2026-10-15 16:02:14,063 | INFO     | octseg.runs:archive_experiment_sources:88 - --- SOURCE ARCHIVING ---
+2026-10-15 16:02:14,144 | INFO     | octseg.runs:archive_experiment_sources:100 - Source code and configurations archiving complete.
+2026-10-15 16:02:14,144 | INFO     | __main__:main:105 - Pipeline run fully finalized. All output saved to C:\Users\Student\Documents\python\oct-project\outputs\runs\2026-10-15_15-44-20_test21
+2026-10-15 16:02:14,144 | INFO     | octseg.runs:promote_run_to_experiment:125 - Promoting run 2026-10-15_15-44-20_test21 to experiments\test21...
+2026-10-15 16:02:14,144 | INFO     | octseg.runs:promote_run_to_experiment:128 - Skipping checkpoint: best_model.pth

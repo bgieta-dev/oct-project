@@ -26,7 +26,7 @@ nabłonka barwnikowego).
   zapamiętywania szumu plamkowego); szczegóły w `docs/EXPERIMENTS.md` (test10, test17), porównanie ilościowe — zadanie R-7
   w `docs/GAP_ANALYSIS.md`.
 * Optymalizator **AdamW**, `lr = 5e-5`, `weight_decay = 5e-2`, przycinanie gradientu do normy 1,0, AMP.
-* Opcjonalna regularyzacja geometrii funkcji straty: **SAM (Sharpness-Aware Minimization)** (Foret et al., 2021) oraz **ASAM (Adaptive SAM)** (Kwon et al., 2021) z bazowym optymalizatorem AdamW (`configs/sam_adamw.yaml`, `configs/test21.yaml`, `USE_SAM: true`). SAM minimalizuje jednocześnie wartość funkcji straty oraz jej lokalną ostrość: $\min_w \max_{\|\epsilon\|_2 \le \rho} \mathcal{L}(w + \epsilon)$. W wariancie adaptacyjnym (`SAM_ADAPTIVE: true`, $\rho = 0{,}5$, $\eta = 0{,}01$) perturbacja jest niezmiennicza względem skali wag: $T_w = |w| + \eta$, $e_w = \rho \frac{T_w^2 \odot \nabla_w \mathcal{L}}{\| T_w \odot \nabla_w \mathcal{L} \|_2}$, co chroni drobne filtry mikrotorbieli (IRF) w początkowych blokach MiT przed nadmiernym wygładzeniem gradientowym przy zachowaniu silnej regularyzacji dużych macierzy projekcji. W pełni kompatybilny z AMP GradScaler i wielokrotną akumulacją gradientów (`octseg/optim.py`).
+* Opcjonalna regularyzacja geometrii funkcji straty: **SAM (Sharpness-Aware Minimization)** (Foret et al., 2021) oraz **ASAM (Adaptive SAM)** (Kwon et al., 2021) z bazowym optymalizatorem AdamW (`configs/sam_adamw.yaml`, `configs/test25.yaml`, `USE_SAM: true`). SAM minimalizuje jednocześnie wartość funkcji straty oraz jej lokalną ostrość: $\min_w \max_{\|\epsilon\|_2 \le \rho} \mathcal{L}(w + \epsilon)$. W wariancie adaptacyjnym (`SAM_ADAPTIVE: true`, $\rho = 0{,}5$, $\eta = 0{,}01$) perturbacja jest niezmiennicza względem skali wag: $T_w = |w| + \eta$, $e_w = \rho \frac{T_w^2 \odot \nabla_w \mathcal{L}}{\| T_w \odot \nabla_w \mathcal{L} \|_2}$, co chroni drobne filtry mikrotorbieli (IRF) w początkowych blokach MiT przed nadmiernym wygładzeniem gradientowym przy zachowaniu silnej regularyzacji dużych macierzy projekcji. W pełni kompatybilny z AMP GradScaler i wielokrotną akumulacją gradientów (`octseg/optim.py`).
 * Harmonogram: **cosinusowy z rozgrzewką** (`get_cosine_schedule_with_warmup`, 15 epok rozgrzewki, krok po epoce),
   80 epok.
 * Funkcja straty: `0,5 · Focal (γ = 3, wagi klas dynamiczne) + 0,5 · Tversky (α = 0,1, β = 0,9)`
@@ -139,9 +139,10 @@ uczony na ImageNet, przy identycznym potoku (podział, straty, progi, TTA, czysz
   3 kolumny).
 * Ewaluacja nie wymaga tokenu HF: `load_2d_model` buduje model bez pobierania wag RETFound i ściśle wczytuje
   wytrenowany checkpoint.
-* **Ablacja** (`docs/EXPERIMENTS.md`): pełny model (`retfound_lora.yaml`, wykonany jako test23: mIoU 0,6868; z ekspertem
-  IRF jako test24: mIoU 0,7096), bez gałęzi detali (`retfound_lora_nodetail.yaml`, planowane), zamrożony enkoder bez
-  LoRA (`retfound_frozen.yaml`, r = 0, planowane).
+* **Ablacja** (`docs/EXPERIMENTS.md`): pełny model (`retfound_lora.yaml`, wykonany jako test21 — 80 epok, RTX 3060:
+  mIoU 0,6744 — oraz jako test27 — 25 epok, P100: mIoU 0,6868; z ekspertem IRF jako test28: mIoU 0,7096), bez gałęzi
+  detali (`retfound_lora_nodetail.yaml`; pierwsza próba, test22, przerwana awarią zapisu checkpointu — do powtórzenia),
+  zamrożony enkoder bez LoRA (`retfound_frozen.yaml`, r = 0; pierwsza próba, test23, przerwana tak samo — do powtórzenia).
 
 ## 8. Natywny model 3D SwinUNETR (`ARCH: swin_unetr_3d`, `volume_data.py`, `train3d.py`, `evaluate3d.py`)
 

@@ -5,8 +5,16 @@ i wpis w `CHANGELOG.md` (`docs/thesis/`, `experiments/`, `octseg/` nie były edy
 
 Numery linii i cytowane dokumenty (`ROADMAP.md`, `EXPERIMENTS.md`, `README.md`, `AGENTS.md`, `METHODS.md`) dotyczą stanu z HEAD `c3e351b`,
 sprzed porządkowania dokumentacji (zob. `CHANGELOG.md` [Unreleased]); usunięte pliki odczytać przez `git show c3e351b:<ścieżka>`.
-Pozycje o naprawie indeksu/ROADMAP (I-02, I-26, P0-03) są częściowo zrealizowane: `ROADMAP.md` przepisany, w `EXPERIMENTS.md` dodana
-uwaga o kolizji test19–22 (wiersze historii bez zmian); numeracja i CSV nadal wymagają decyzji (I-01).
+Pozycje o naprawie indeksu/ROADMAP (I-01, I-02, I-26, P0-03) są zrealizowane: `ROADMAP.md` przepisany, a 2026-12-15 numeracja `experiments/` została
+uporządkowana chronologicznie (`docs/results/test_numbering.csv`, sekcja „Numbering” w `EXPERIMENTS.md`, przebudowane CSV); otwarte pozostaje I-06
+(artefakty test26-calibrated).
+
+> **Aktualizacja 2026-12-15 (po renumeracji i potwierdzeniu terminu).** (1) Identyfikatory `testN` w całym dokumencie są już **nowe, chronologiczne**
+> (dawny „nowy test19” z RTX 3060 = `test20`, dawny P100-`test20` = `test24`; `test19` = przebieg z czerwca); dawne numery pojawiają się tylko
+> przy cytowaniu commitów, logów i katalogów hostów (§5.0). (2) Termin oddania pracy: **grudzień 2026** (potwierdzone przez użytkownika; P0-01 w zakresie
+> daty zamknięte) — §6 przeliczono na horyzont ≈ 2 tygodni i jedną kartę RTX 3060; pozycje, które się nie mieszczą, oznaczono „poza zakresem – opisać
+> jako ograniczenie”. (3) Dane CNN od Eryka dostarczy użytkownik później (zależność P0, nie blokuje pozostałych prac). (4) Checkpointy P100 leżą na zueps w
+> `outputs\p100_models\` (`p100_test20_base` = test24, `p100_test21_base` = test25, `p100_test22_irf_expert` = ekspert test26, `p100_test23_retfound` = test27).
 
 Oznaczenia w całym dokumencie:
 
@@ -38,23 +46,23 @@ maps CNN, pracy ≥ 50 stron i prezentacji 15–20 slajdów. Dziesięć najważn
    „kiedy transformer wygrywa/przegrywa z CNN”, opisu środowiska, ograniczeń, przeglądu literatury, załączników, streszczenia.
    Prezentacja (15–20 slajdów) nie istnieje.
 4. **Test cross-device Spectralis→Cirrus: brak** (i wymaga zmiany kodu — `SPLIT_DIR` jest zakodowany na stałe).
-5. **Integralność dowodów:** `experiments/test19–22` zostały nadpisane/zmieszane przez commit `c196a76`; EXP/README/AGENTS opisują stare
-   przebiegi; wynik nagłówkowy test22-calibrated (mIoU 0,7239) nie ma żadnego artefaktu; Tab. 5.1 miesza post-processing,
-   sprzęt i rozmiar batcha.
+5. **Integralność dowodów:** kolizja `experiments/test19–22` (commit `c196a76`) rozwiązana 2026-12-15 numeracją chronologiczną
+   (`docs/results/test_numbering.csv`); wynik nagłówkowy test26-calibrated (mIoU 0,7239) nie ma artefaktu w repo (na P100 leży niezatwierdzony
+   `metrics.yaml` z innym mHD95: 72,69 mm wobec 71,21 mm w pracy); Tab. 5.1 miesza post-processing, sprzęt i rozmiar batcha.
 6. **Benchmarki:** główną platformą ma być RTX 3060 — brak jakiegokolwiek pomiaru; czasy „hybrydy” w Tab. 5.3 są sumami, nie pomiarami;
    liczby CPU są w pracy niespójne (8,11 s vs 1,07 s).
 7. **Rygor statystyczny:** jedno ziarno, zbiór testowy = 7 pacjentów (3 Cirrus / 2 Topcon / 2 Spectralis), brak przedziałów ufności;
-   różnica między dwoma przebiegami „test19” (+0,0096 mIoU, częściowo z innego post-processingu) jest większa niż raportowane „zyski” SAM/ASAM (względem nowego test19
-   SAM −0,0090, ASAM −0,0120).
+   różnica między test19 (czerwiec) a test20 (październik) (+0,0096 mIoU, częściowo z innego post-processingu) jest większa niż raportowane „zyski” SAM/ASAM
+   (względem test20: SAM = test24 −0,0090, ASAM = test25 −0,0120).
 8. **Wnioski rozdz. 7 niepoparte lub sprzeczne z danymi:** 2.5D (brak ablacji; „Single-slice Baseline (Test 9)” ma `USE_25D = True`),
    B3 „przeucza się” (najlepszy B3 ≈ B2), RETFound „wymaga dłuższego treningu” (jest przebieg 80 epok: gorszy), „najwyższa jakość
    w projekcie” (Test 11-gold wyższy w tej samej tabeli).
 9. **Attention maps:** jakościowo, 3 przekroje, jeden model (test18), tylko SegFormer; brak miary ilościowej i porównania z feature
    maps CNN (wymaganie Etapu IV).
 10. **Infrastruktura z planu:** brak W&B/TensorBoard, brak konwersji .mhd→NIfTI i formatu nnUNet w repo, AROI nigdy nieużyte, struktura
-    repo inna niż §8 planu. **Termin oddania/obrony: NIEZNANY** (patrz 1.3).
+    repo inna niż §8 planu. **Termin oddania/obrony: grudzień 2026** (potwierdzone 2026-12-15, patrz 1.3; horyzont planu ≈ 2 tygodnie).
 
-Skala: z 56 pozycji macierzy (§2.1–2.7) — 10 ZROBIONE, 20 CZĘŚCIOWO, 3 ODSTĘPSTWO, 14 BRAK, 8 NIEZNANE, 1 NIE SPEŁNIONE.
+Skala: z 56 pozycji macierzy (§2.1–2.7) — 10 ZROBIONE, 21 CZĘŚCIOWO, 3 ODSTĘPSTWO, 14 BRAK, 7 NIEZNANE, 1 NIE SPEŁNIONE (T2 przesunięte z NIEZNANE do CZĘŚCIOWO po potwierdzeniu terminu 2026-12-15).
 
 Co jest w dobrym stanie: zamrożony podział 56/7/7 stratyfikowany po urządzeniu (zgodny z planem), augmentacje (nadzbiór listy z planu),
 metryki DSC/HD95/ASD w kodzie, SegFormer-B2/B3, TTA, mapy uwagi (kod), ekspert IRF + hybryda, RETFound + LoRA, benchmark P100/CPU, testy
@@ -77,17 +85,18 @@ PODS (2 s., 22.05.2026); `docs/thesis/plan_projektu.md` (docelowy spis treści);
 `EXPERIMENTS.md`, `METHODS.md`, `docs/archive/*`, `README.md`, `CHANGELOG.md`, `AGENTS.md`; CSV; katalogi `experiments/*`; kod `octseg/`;
 `docs/INFRASTRUCTURE.md` (dawniej `docs/archive/zueps_host_notes.md`); poprzednie wersje pracy w git (np. `2c3d767`, lista „okres wakacyjny”).
 
-### 1.3 Terminy — status NIEZNANY, nie zakładam żadnej opcji
+### 1.3 Terminy — termin oddania potwierdzony: grudzień 2026
 
 * PLAN podaje: „Termin I – raport częściowy: 15 czerwca 2025”, „Termin II – praca finalna: Grudzień 2025”, „Poznań, kwiecień 2025” [Z].
 * Metadane tego samego pliku (`docProps/core.xml`): `created 2026-04-17`, `modified 2026-05-08`, `lastModifiedBy Agnieszka Stankiewicz`,
   rewizja 5 [Z]. Pierwszy commit repo: 2026-05-03; PODS utworzony 2026-05-22 i mówi „Etap III (19.05–15.06)”; okładka pracy: „Poznań, 2026” [Z].
 * Dziś (data repo): 2026-12-15.
-* [W] Rok „2025” w treści planu to najpewniej przeoczenie, a harmonogram obowiązywał w 2026 — **to jest hipoteza, nie ustalenie**.
-  Przy lekturze dosłownej termin „Grudzień 2025” już minął; przy lekturze 2026 „Grudzień” to bieżący miesiąc.
-* **Do potwierdzenia u promotora:** (a) obowiązujący rok i dokładna data złożenia pracy i obrony, (b) czy termin I (15.06) był
-  rozliczony, (c) czy obowiązuje próg 50 stron i jak jest liczony. Priorytety w §6 podano w kolejności zależności, nie względem
-  założonej daty.
+* **Rozstrzygnięte 2026-12-15 (potwierdzenie użytkownika):** rok „2025” w treści planu był przeoczeniem; obowiązuje **grudzień 2026**, czyli bieżący
+  miesiąc. Dokładny dzień złożenia i obrony nie jest zapisany w repo, więc §6 planuje na **horyzont ≈ 2 tygodni** od 2026-12-15 (do ok. 2026-12-29)
+  i jedną kartę RTX 3060 (jeden przebieg naraz).
+* Nadal niewyjaśnione (nie zależą od daty): (a) czy termin I (15.06.2026, minął) był rozliczony i czy raport czerwcowy przyjęto (T1, C8, K6); (b) czy
+  obowiązuje próg 50 stron i jak jest liczony. Pytania zebrane w §7 (P1-13); **odpowiedzi nie blokują prac** — do czasu odpowiedzi planuję ostrożnie [W]:
+  ≥ 50 stron samej treści, jedna wspólna praca.
 
 ### 1.4 Zasady raportowania wyników w tym dokumencie
 
@@ -103,11 +112,11 @@ przez liczbę epok [W].
 
 | ID | Wymaganie (źródło) | Status | Dowód / stan faktyczny | Czego brakuje |
 |---|---|---|---|---|
-| T1 | Raport częściowy ≥ 15 stron: SegFormer na RETOUCH, porównanie z nnUNet, pierwsze attention maps (PLAN §4 „Kluczowe terminy”, §6 Etap III, §9 „Raport czerwcowy”) | NIEZNANE | W repo nie ma raportu. Jest 2-stronicowy PODS (22.05.2026) i checklista `git show c3e351b:docs/archive/plan.md` (l. 27-29) z trzema niezaznaczonymi pozycjami (opis SegFormera, metodyka 2.5D i percentyli, wyniki ilościowe) [Z]. Bibliografia ma wpisy „Dostęp: 2026-06-14”, wersja TEX z 2026-10-01 mówi „niniejszym raporcie”, a TEX:267 nadal „niniejszego raportu” [Z: `git show 2c3d767:…tex`]; [W] tekst pracy wyewoluował z raportu czerwcowego | Potwierdzić z promotorem, czy raport złożono i przyjęto; brak dowodu w repo |
-| T2 | Praca finalna i obrona w grudniu (PLAN §4, §6 Etap VI) | NIEZNANE | patrz 1.3 | Data złożenia i obrony |
+| T1 | Raport częściowy ≥ 15 stron: SegFormer na RETOUCH, porównanie z nnUNet, pierwsze attention maps (PLAN §4 „Kluczowe terminy”, §6 Etap III, §9 „Raport czerwcowy”) | NIEZNANE | W repo nie ma raportu. Jest 2-stronicowy PODS (22.05.2026) i checklista `git show c3e351b:docs/archive/plan.md` (l. 27-29) z trzema niezaznaczonymi pozycjami (opis SegFormera, metodyka 2.5D i percentyli, wyniki ilościowe) [Z]. Bibliografia ma wpisy „Dostęp: 2026-06-14”, wersja TEX z 2026-10-01 mówi „niniejszym raporcie”, a TEX:267 nadal „niniejszego raportu” [Z: `git show 2c3d767:…tex`]; [W] tekst pracy wyewoluował z raportu czerwcowego | Potwierdzić z promotorem, czy raport złożono i przyjęto (termin 15.06.2026 minął; nie blokuje prac); brak dowodu w repo |
+| T2 | Praca finalna i obrona w grudniu (PLAN §4, §6 Etap VI) | CZĘŚCIOWO (w toku; termin znany) | Termin: **grudzień 2026** (potwierdzone 2026-12-15, patrz 1.3); praca i eksperymenty w toku, plan na ≈ 2 tygodnie w §6 | Dokładny dzień złożenia i obrony (poda użytkownik); realizacja listy z §6 |
 | T3 | Praca ≥ 50 stron, jasna metodologia, poprawne wnioski, działający kod (PLAN §9, wiersz „Praca dyplomowa”) | CZĘŚCIOWO (długość: nie spełnione) | `pdfinfo Maksymilian.pdf`: **37 stron** (kompilacja 2026-11-13). Wg `.toc`: rozdz. 1 s. 5, 2 s. 7, 3 s. 11, 4 s. 15, 5 s. 20, 6 s. 28, 7 s. 32–34, bibliografia s. 35–36 → treść ≈ 30 s. Kod działa i ma testy (`tests/`, CPU) [Z] | ≥ 13 stron (próg liczony od całości) lub ≥ 20 (od samej treści) [W]; sposób liczenia stron NIEZNANY |
 | T4 | Prezentacja 15–20 slajdów (PLAN §6 Etap VI) | BRAK | glob `**/*.pptx;*.odp;*prezent*` → 0 plików [Z] | Cała prezentacja |
-| T5 | Demonstracja wizualizacji segmentacji z attention maps (PLAN §6 Etap VI) | CZĘŚCIOWO | Artefakty są: `attention_maps/` w `experiments/test19`, `test20`, `test21` (bloki 0–15, przekroje 283/331/556), `predictions.png`, `failures/` [Z] | Scenariusz dema i slajdy; `test19/attention_maps` miesza nowe `block*` i stare `stage*` |
+| T5 | Demonstracja wizualizacji segmentacji z attention maps (PLAN §6 Etap VI) | CZĘŚCIOWO | Artefakty są: `attention_maps/` w `experiments/test20` (RTX 3060), `test24`, `test25` (P100) (bloki 0–15, przekroje 283/331/556), `predictions.png`, `failures/` [Z] | Scenariusz dema i slajdy; `test19/attention_maps` to stare mapy `stage*` (czerwiec), nowe `block*` są w `test20` |
 | T6 | Wspólny dokument postępów (Overleaf/Docs), wpis ≥ raz w tygodniu; spotkania co 1–2 tyg. (PLAN §8) | NIEZNANE | W repo tylko `c3e351b:docs/archive/plan.md` „Log/Diary” (2 wpisy: 03.06.2026 i „29.05.2025”[sic]) oraz CHANGELOG | Weryfikacja poza repo |
 | T7 | Niezależność ocen; każdy student odpowiada za „swoją kolumnę” tabeli zbiorczej (PLAN §3 „Zasada niezależności”, §9 uwaga) | NIEZNANE (ryzyko) | `TEX:59` `\author{Maksymilian Naskręt i Eryk Naumienko}` i strona tytułowa z dwoma autorami; w treści są elementy Studenta 1: §4.1 nnU-Net, §4.2 U-Net/Attention U-Net, wiersze CNN w Tab. 5.1 [Z] | Potwierdzić model: jedna wspólna praca czy dwie osobne z „unikalnymi rozdziałami” (PLAN §3) |
 | T8 | Korekta pracy wg uwag promotora (PLAN §6 Etap VI) | NIEZNANE | brak notatek z uwagami w repo | — |
@@ -133,7 +142,7 @@ przez liczbę epok [W].
 
 | ID | Wymaganie | Status | Dowód / stan faktyczny | Czego brakuje |
 |---|---|---|---|---|
-| C1 | Model 1 — SegFormer-B2, fine-tuning `nvidia/mit-b2` | ZROBIONE | testy 2–24 (CSV); `experiments/test19` (nowy, 0,7125 / 0,8220) | — |
+| C1 | Model 1 — SegFormer-B2, fine-tuning `nvidia/mit-b2` | ZROBIONE | testy 2–28 (CSV); `experiments/test20` (0,7125 / 0,8220) | — |
 | C2 | `in_channels=1`, `num_labels=4` | ODSTĘPSTWO | Wejście 3-kanałowe 2.5D (t−1, t, t+1) (`octseg/dataset.py`), `NUM_LABELS=4` [Z] | Odnotować w rozdz. 3/4 jako świadome rozszerzenie |
 | C3 | Model 2 — SegFormer-B3 | CZĘŚCIOWO | Przebiegi: test6/7/8/10/17 (stary pipeline). W pracy tylko test10 (34 epoki, 0,6844 / 0,8014, kolumny per klasa „--”). CSV ma per klasa: test10 DSC 0,7524 / 0,7750 / 0,6921, HD95 43,54 / 114,96 / 82,64; test17-standalone (80 epok) 0,7109 / 0,8224, DSC 0,7461 / 0,7788 / 0,7770 [Z] | B3 nie był trenowany w finalnym pipeline (`base.yaml`); `configs/mit_b3_sam.yaml` bez zapisanego przebiegu [N]; brak czasu/VRAM dla B3 |
 | C4 | Trening: AdamW, lr = 6e-5 (poly decay), batch = 8, min. 80 epok | ODSTĘPSTWO | Obecnie lr 5e-5, harmonogram cosinusowy z 15 epokami rozgrzewki (`octseg/train.py:136`), batch 8 × 4 akumulacje (eff. 32), 80 epok, **brak early stopping** w `train.py`. Testy 3–15 zatrzymane wcześniej (29–66 epok; test11-gold = 40), lr 6e-5 tylko w test13–16 [Z: CSV `epochs_logged`, `lr`]. PODS (s. 1): „10 epok LR Warmup” | Praca opisuje „zanik wielomianowy” (TEX:275), nie podaje liczby epok ani early stoppingu; uzasadnić odstępstwa; „min. 80 epok” nie spełnia test11-gold (nagłówkowy w Tab. 5.1) |
@@ -169,7 +178,7 @@ przez liczbę epok [W].
 
 | ID | Wymaganie | Status | Dowód / stan faktyczny |
 |---|---|---|---|
-| N1 | Python 3.10+, PyTorch 2.x, HF Transformers, MONAI | ZROBIONE | `.python-version` 3.13; piny labu: `torch==2.11.0`, `transformers==5.7.0`, `monai==1.6.1` (`experiments/test19/requirements.txt`); faktycznie zainstalowane wersje na zueps [N] (`ROADMAP.md`: „pip freeze … unknown”) |
+| N1 | Python 3.10+, PyTorch 2.x, HF Transformers, MONAI | ZROBIONE | `.python-version` 3.13; piny labu: `torch==2.11.0`, `transformers==5.7.0`, `monai==1.6.1` (`experiments/test20/requirements.txt`); faktycznie zainstalowane wersje na zueps [N] (`ROADMAP.md`: „pip freeze … unknown”) |
 | N2 | SimpleITK / nibabel | BRAK | patrz D3 |
 | N3 | albumentations / monai.transforms | ZROBIONE | `octseg/train.py`, `octseg/volume_data.py` |
 | N4 | matplotlib, napari / ITK-SNAP | CZĘŚCIOWO | matplotlib: `octseg/viz.py`. napari/ITK-SNAP: brak śladów [N] |
@@ -183,7 +192,7 @@ przez liczbę epok [W].
 
 | ID | Kryterium | Status | Ocena |
 |---|---|---|---|
-| K1 | Jakość modelu: DSC Transformer ≥ DSC CNN baseline **lub** pogłębiona analiza dlaczego nie | CZĘŚCIOWO (ryzyko) | Tab. 5.1: mDice nnU-Net 0,8332, U-Net ResNet34 0,8459; transformery: test11-gold 0,8521 (stary pipeline, niepowtarzalny na obecnym kodzie), nowsze SegFormer-B2 (test19–22) 0,8127–0,8310 (test22-calibrated 0,8310 < nnU-Net). Warunek „≥” spełnia tylko test11-gold. Brak sekcji „dlaczego nie”. Definicja mDice po stronie CNN [N] |
+| K1 | Jakość modelu: DSC Transformer ≥ DSC CNN baseline **lub** pogłębiona analiza dlaczego nie | CZĘŚCIOWO (ryzyko) | Tab. 5.1: mDice nnU-Net 0,8332, U-Net ResNet34 0,8459; transformery: test11-gold 0,8521 (stary pipeline, niepowtarzalny na obecnym kodzie), nowsze SegFormer-B2 (test20, test24–test26) 0,8127–0,8310 (test26-calibrated 0,8310 < nnU-Net). Warunek „≥” spełnia tylko test11-gold. Brak sekcji „dlaczego nie”. Definicja mDice po stronie CNN [N] |
 | K2 | Kompleksowa tabela CNN vs Transformer: DSC / HD95 / czas / parametry | CZĘŚCIOWO | patrz E3 |
 | K3 | Porównanie ≥ 3 architektur transformer-based; analiza attention maps | CZĘŚCIOWO | Wytrenowane i ocenione: SegFormer MiT-B2, MiT-B3 (+ B0 jako ekspert), RETFound ViT-L/16 → formalnie 3 warianty, ale 2 rodziny; SwinUNETR (planowany wprost w §6, w zakresie pracy TEX:118) bez wyników; mapy uwagi tylko SegFormer |
 | K4 | Analiza wyników: porównanie ze Studentem 1; kiedy transformery wygrywają/przegrywają | CZĘŚCIOWO / BRAK | patrz E4, C7 |
@@ -202,8 +211,8 @@ przez liczbę epok [W].
 | Lista „okres wakacyjny” (TEX z 2026-10-01, commit `2c3d767`; usunięta w `dcd2bf3`; odwołanie w `ROADMAP.md:3-4`) | (1) benchmark czasu/VRAM GPU dla transformerów i nnU-Net | CZĘŚCIOWO | P100/CPU zmierzone; nnU-Net, RTX 3060, B3, Swin: brak |
 | j.w. | (2) „pozyskanie nowych wolumenów OCT” | poza zakresem | `ROADMAP.md`: „More training data — out of scope” |
 | j.w. | (3) SwinUNETR 3D | CZĘŚCIOWO | kod bez przebiegu (E1) |
-| j.w. | (4) ekspert IRF (Test 19) | ZROBIONE w innej formie | test22/24 na P100, baza = test20 (SAM), nie test19; na nowej bazie test19 niewykonane (ROADMAP „next run”) |
-| `ROADMAP.md` „Targets” | IRF IoU > 0,65; IRF Dice > 0,73; mHD95 < 68; liczba regionów IRF → GT; CPU < 500 ms/B-scan; hybryda < 1 s/przekrój | CZĘŚCIOWO | IRF Dice 0,7331 (test22) tak; IRF IoU 0,5786 nie; mHD95 71,21–73,82 nie (tylko test11-gold 67,31); regiony 5,7 vs 8,9 nie; CPU B2 forward 1068 ms, pipeline 6339 ms nie; hybryda GPU 890 ms (P100, pomiar 2026-11-03 pod obciążeniem) tak, CPU nie |
+| j.w. | (4) ekspert IRF (Test 19) | CZĘŚCIOWO (w toku) | test26/28 na P100, baza = test24 (SAM), nie test19; na bazie test19 ekspert trenuje na zueps (`test19-expert`, start 2026-12-15), hybryda jeszcze nie oceniona (P0-10) |
+| `ROADMAP.md` „Targets” | IRF IoU > 0,65; IRF Dice > 0,73; mHD95 < 68; liczba regionów IRF → GT; CPU < 500 ms/B-scan; hybryda < 1 s/przekrój | CZĘŚCIOWO | IRF Dice 0,7331 (test26) tak; IRF IoU 0,5786 nie; mHD95 71,21–73,82 nie (tylko test11-gold 67,31); regiony 5,7 vs 8,9 nie; CPU B2 forward 1068 ms, pipeline 6339 ms nie; hybryda GPU 890 ms (P100, pomiar 2026-11-03 pod obciążeniem) tak, CPU nie |
 
 ---
 
@@ -227,9 +236,9 @@ Odniesienie: `docs/thesis/plan_projektu.md` (spis docelowy) oraz PLAN §6 „Str
 
 | Miejsce | W pracy | Stan aktualny w repo |
 |---|---|---|
-| Tab. 5.1, „Test 19” (TEX:385), §5.2.4, §7.3 | 0,7029 / 0,8150; DSC 0,6958 / 0,8222 / 0,7564 | To przebieg z 2026-06-18 (płaski pipeline; progi 0,30/0,40/0,40, 50 px) — wyłącznie w git (`0851b69`, `c196a76^`). `experiments/test19` to dziś **inny** przebieg: 2026-10-08, RTX 3060, pakiet `octseg`, progi 0,30/0,80/0,80, 80 px: **0,7125 / 0,8220**, DSC 0,6914 / 0,8280 / 0,7824, mHD95 72,63 |
-| Tab. 5.1, „Test 20 / 21 / 22” | wartości z P100 (SAM, ASAM, hybryda) | `experiments/test20` = RETFound LoRA 80 epok (0,6744 / 0,7936); `test21`, `test22` = nieudane ablacje RETFound + stare metryki P100 (I-01). Wartości w pracy zgadzają się z git `c196a76^` |
-| Tab. 5.1, „Skalibrowany Test 22” | 0,7239 / 0,8310 | Tylko tekst w EXP; brak `metrics.yaml`/`calibration.yaml` (I-06) |
+| Tab. 5.1, „Test 19” (TEX:385), §5.2.4, §7.3 | 0,7029 / 0,8150; DSC 0,6958 / 0,8222 / 0,7564 | To przebieg z 2026-06-18 (płaski pipeline; progi 0,30/0,40/0,40, 50 px) = `experiments/test19` (po renumeracji znów jedyny przebieg w tym katalogu). Osobny przebieg z 2026-10-08 (RTX 3060, pakiet `octseg`, progi 0,30/0,80/0,80, 80 px) to **`test20`: 0,7125 / 0,8220**, DSC 0,6914 / 0,8280 / 0,7824, mHD95 72,63 — w pracy nieobecny |
+| Tab. 5.1, „Test 24 / 25 / 26 / 27 / 28” (w pracy dawniej „Test 20–24”) | wartości z P100 (SAM, ASAM, hybryda, RETFound, hybryda fundamentalna) | Zgodne z `experiments/test24` … `test28`; numery w pracy zmieniono mechanicznie 2026-12-15 (dawniej kolizja z lab-runami w `test20`–`test22`, I-01). RETFound 80 epok na RTX 3060 = `test21` (0,6744 / 0,7936) |
+| Tab. 5.1, „Skalibrowany Test 26” | 0,7239 / 0,8310 | Tylko tekst w EXP; brak `metrics.yaml`/`calibration.yaml` (I-06) |
 | §5.2.4, §7.3 | RETFound „25 z planowanych 80 epok”, „wymaga dłuższego treningu” | Jest pełny przebieg 80 epok na RTX 3060: mIoU **0,6744**, mDice 0,7936, DSC 0,6767 / 0,7595 / 0,7544 — gorszy od 25 epok (0,6868) (I-17) |
 | Tab. 5.3 | Pomiary wyłącznie P100 (+ CPU i5-8600) | RTX 3060: brak (R-10) |
 | §5.3.3 (TEX:478) | CPU: forward 8,11 s, pipeline 29,96 s, hybryda 38,09 s; wolumen 25–80 min | Przy pomiarach z 2026-11-13 (używanych w Tab. 5.3): 1,07 s / 6,34 s / (7,68 s = suma); wolumen ≈ 5–16 min (49 × 6,34 s … 128 × 7,68 s) (I-18) |
@@ -240,39 +249,41 @@ Odniesienie: `docs/thesis/plan_projektu.md` (spis docelowy) oraz PLAN §6 „Str
 
 Czasy GPU wyprowadzone z logów (Aneks B) dla **RTX 3060 (zueps)**; „[N]” = brak pomiaru na tej maszynie. Zasada wspólna dla wszystkich
 nowych przebiegów: (1) ten sam post-processing (`base.yaml`: 0,30/0,80/0,80, 80 px), (2) zapis statystyk **per przekrój** (nie tylko
-agregatów), (3) nazwy przebiegów z identyfikatorem hosta, (4) następny wolny numer to `test25`. „dev” = stacja deweloperska (Linux; trening
+agregatów), (3) nazwy przebiegów z identyfikatorem hosta, (4) następny wolny numer to `test29` (numeracja chronologiczna; `git pull` przed startem przebiegu). „dev” = stacja deweloperska (Linux; trening
 nie jest tu planowany).
 
 | ID | Brakujący wynik | Wymaganie | Wymagania wstępne | Maszyna / czas | Uwagi |
 |---|---|---|---|---|---|
 | R-1 | **SwinUNETR 3D**: trening, ewaluacja (`evaluate3d`), benchmark (`--volumes 3`) | PLAN §6 Etap IV; §9 K3 | Pobrać `model_swinvit.pt` do `outputs/pretrained/`; smoke `python -m octseg.pipeline --config configs/swin_unetr_3d.yaml --name swin3d-smoke --epochs 2` (wg `ROADMAP.md`: `Peak training VRAM` < 11000 MB, inaczej `SWIN_ROI: [32,128,128]`, potem `SWIN_FEATURE_SIZE: 24` + `SWIN_PRETRAINED: null`) | zueps; czas **[N]** — zmierzyć z smoke runu i ekstrapolować na 300 epok. Alternatywy: P100 16 GB (jeśli 12 GB wymusza mniejszy ROI; z adnotacją o różnicy sprzętu) lub Colab (PLAN §7.2 zaleca go dla SwinUNETR; dostępność [N]) | Wariant 2D z planu niezaimplementowany. Mapy uwagi dla Swin: `attention_visualizer` nie obsługuje (komunikat w starym kodzie: „SwinUNETR attention visualization is not yet supported”) |
-| R-2 | Dane CNN: nnUNet 2D, U-Net ResNet34, Attention U-Net — per klasa DSC/IoU, HD95, ASD, parametry, czas GPU/CPU, predykcje testowe, definicja mIoU | PLAN §6 Etap III–IV; §9 K1, K2, K4 | Eryk (lista pytań w §7) | Eryk; 0,5 h prośba + 2–4 h integracja | Bez tego nie da się zrealizować C6, C7, E3, E4, E5 |
+| R-2 | Dane CNN: nnUNet 2D, U-Net ResNet34, Attention U-Net — per klasa DSC/IoU, HD95, ASD, parametry, czas GPU/CPU, predykcje testowe, definicja mIoU | PLAN §6 Etap III–IV; §9 K1, K2, K4 | Eryk (lista pytań w §7); **dane dostarczy użytkownik później (ustalenie 2026-12-15) — zależność nieblokująca** | Eryk / użytkownik; 0,5 h prośba + 2–4 h integracja | Bez tego nie da się zrealizować C6, C7, E3, E4, E5 |
 | R-3 | **Cross-device Spectralis → Cirrus** | PLAN §6 Etap IV | Zmiana kodu: konfigurowalny split (np. pole konfiguracji zamiast stałego `SPLIT_DIR`) i testy; trening B2 na pacjentach Spectralis z `train` (19 wolumenów × 49 przekrojów) | zueps; trening ≈ 2–3 h [W: zakładam czas epoki ∝ liczbie przekrojów; 8,5 min/epokę dla pełnego `train`] + ewaluacja; kod ≈ 0,5 dnia | Ewaluować na **wszystkich 24 wolumenach Cirrus** (żaden nie był w treningu) i na Spectralis-test jako kontroli; porównać z modelem trenowanym na wszystkich urządzeniach |
-| R-4 | Rozbicie wyników per urządzenie (Cirrus/Spectralis/Topcon) dla istniejących modeli | PLAN §6 Etap IV (generalizacja); `plan_projektu` 5.1.2 | Skrypt: osobny `SegmentationMetrics` per urządzenie (prefiks nazwy pliku) + checkpointy na zueps (nowy test19: eval ≈ 3 min; RETFound 80 ep: ≈ 11 min) | zueps; ≈ 0,5 dnia kodu | Test: Cirrus 3, Topcon 2, Spectralis 2 pacjentów — małe n |
+| R-4 | Rozbicie wyników per urządzenie (Cirrus/Spectralis/Topcon) dla istniejących modeli | PLAN §6 Etap IV (generalizacja); `plan_projektu` 5.1.2 | Skrypt: osobny `SegmentationMetrics` per urządzenie (prefiks nazwy pliku) + checkpointy na zueps (test20: eval ≈ 3 min; test21 RETFound 80 ep: ≈ 11 min) | zueps; ≈ 0,5 dnia kodu | Test: Cirrus 3, Topcon 2, Spectralis 2 pacjentów — małe n |
 | R-5 | Przedziały ufności i testy istotności | PLAN §9 K1 („pogłębiona analiza”) | Statystyki per przekrój/pacjent z R-4; bootstrap po pacjentach (7 klastrów) i/lub po przekrojach w klastrach | CPU, ≈ 1 dzień | Dla n = 7 dwustronny dokładny test Wilcoxona ma minimalne p = 2/2⁷ = 0,0156 [obliczenie] — wynik istotny tylko przy zgodności wszystkich 7 pacjentów |
-| R-6 | Wariancja między ziarnami (≥ 2 dodatkowe ziarna recepty bazowej) | PLAN §9 K1 | `SEED` w configu | zueps; 2 × ≈ 11,4 h | Alternatywa: zadeklarować w „Ograniczeniach”. Różnica test19 czerwiec vs październik (+0,0096) jest zmieszana ze zmianą post-processingu, więc nie jest czystą miarą wariancji |
+| R-6 | Wariancja między ziarnami (≥ 2 dodatkowe ziarna recepty bazowej) | PLAN §9 K1 | `SEED` w configu | zueps; 2 × ≈ 11,4 h | Alternatywa: zadeklarować w „Ograniczeniach”. Różnica test19 (czerwiec) vs test20 (październik) (+0,0096) jest zmieszana ze zmianą post-processingu, więc nie jest czystą miarą wariancji |
 | R-7 | SegFormer-B3 w finalnym pipeline (`base.yaml` + `MODEL_NAME: nvidia/mit-b3`), 80 epok | PLAN §6 Model 2; §9 K2 | — | zueps; ≈ 27 h (test17: 19,5–20 min/epokę) | Daje B3 per klasa/HD95/ASD/czas i uczciwe B2 vs B3 (I-15). `mit_b3_sam.yaml` (SAM = 2× koszt) nierealne [W] |
-| R-8 | Ablacje RETFound: bez gałęzi detali, zamrożony enkoder (powtórka nieudanych test21/test22) | `EXP` „Planned: RETFound-OCT ablations”; `ROADMAP.md` | Uruchamiać z `E:\python\oct-project`. Notatki zueps: C: wolne ≈ 25,5 GB (E: ≈ 434 GB), a przyczyną crashu test21/22 był pełny C: podczas `torch.save` | zueps; dla budżetu 25 epok (`retfound_lora.yaml`): LoRA ≈ 7,5 h + nodetail ≈ 7,2 h + frozen ≈ 3 h + 3 × 11 min eval ≈ **18,3 h** (`scripts/run_retfound_ablation.sh` zaczyna od powtórki LoRA). Budżet 80 epok: ≈ 24 + 23 + 9,6 h | Referencja powinna być z tej samej maszyny (nowy test20 = 80 epok; test23 = 25 epok na P100) |
-| R-9 | Ekspert IRF + hybryda na **nowej bazie test19** (`ROADMAP.md`: „Test 19: IRF expert + hybrid evaluation”) | wewn. cel IRF; PLAN (ensemble, Etap V) | Checkpoint bazy z zueps; `python -m octseg.pipeline_hybrid --base-weights <test19>/best_model.pth --promote` (trening eksperta 60 ep, sweep 14 wariantów na val, ewaluacja testowa) | zueps; czas eksperta na RTX 3060 **[N]** (P100: 3,3 min/epokę; cały `pipeline_hybrid` = 3 h 32 min) | Dotychczasowe hybrydy (test22/24) mają bazę SAM z P100 |
-| R-10 | **Benchmark na RTX 3060 jako główny**, P100 uzupełniający, CPU opisany | Decyzja Main; PLAN §6 („czas inferencji GPU/CPU”) | Checkpointy: B2 (nowy test19), RETFound (nowy test20), ekspert B0 (z P100 lub z R-9), B3 (R-7; do samej latencji wystarczy losowa inicjalizacja [W]), Swin (R-1). Komendy: `ROADMAP.md` „Lab runs after test19” | zueps; ≈ 2–3 h + opis | Zmierzyć **hybrydę** bezpośrednio (tryb `hybrid`), nie sumować. Zapisać model CPU i wersje (benchmark.yaml nie zawiera nazwy CPU: `device_name: CPU`). Brak obciążenia GPU podczas pomiaru |
+| R-8 | Ablacje RETFound: bez gałęzi detali, zamrożony enkoder (powtórka nieudanych test22/test23) | `EXP` „Planned: RETFound-OCT ablations”; `ROADMAP.md` | Uruchamiać z `E:\python\oct-project`. Notatki zueps: C: wolne ≈ 25,5 GB (E: ≈ 434 GB), a przyczyną crashu test22/23 był pełny C: podczas `torch.save` | zueps; dla budżetu 25 epok (`retfound_lora.yaml`): LoRA ≈ 7,5 h + nodetail ≈ 7,2 h + frozen ≈ 3 h + 3 × 11 min eval ≈ **18,3 h** (`scripts/run_retfound_ablation.sh` zaczyna od powtórki LoRA). Budżet 80 epok: ≈ 24 + 23 + 9,6 h | Referencja powinna być z tej samej maszyny (test21 = 80 epok na RTX 3060; test27 = 25 epok na P100) |
+| R-9 | Ekspert IRF + hybryda na bazie **test19** (czerwiec; `ROADMAP.md`: „Test 19: IRF expert + hybrid evaluation”) — **w toku** | wewn. cel IRF; PLAN (ensemble, Etap V) | `test19-expert` trenuje na zueps (60 ep., start 2026-12-15 16:46); potem sweep 14 wariantów na val i jedna ewaluacja testowa: `python -m octseg.pipeline_hybrid --base-weights experiments\test19\best_model.pth --expert-weights outputs\runs\2026-12-15_16-46-09_test19-expert\best_model.pth --promote` (wynik dostanie `test29`) | zueps; ekspert ≈ 8 min/epokę ≈ 8 h [Z: log `outputs\eval\expert.log`], sweep + test ≈ 0,5–1 h [W] (P100: cały `pipeline_hybrid` = 3 h 32 min) | Dotychczasowe hybrydy (test26/28) mają bazę SAM (test24) z P100 |
+| R-10 | **Benchmark na RTX 3060 jako główny**, P100 uzupełniający, CPU opisany | Decyzja Main; PLAN §6 („czas inferencji GPU/CPU”) | Checkpointy: B2 (test19 lub test20), RETFound (test21; test27 w `outputs\p100_models\p100_test23_retfound.pth`), ekspert B0 (`outputs\p100_models\p100_test22_irf_expert.pth` lub z R-9), B3 (R-7; do samej latencji wystarczy losowa inicjalizacja [W]), Swin (R-1). Komendy: `ROADMAP.md` „Next steps on zueps” (krok 4) | zueps; ≈ 2–3 h + opis | Zmierzyć **hybrydę** bezpośrednio (tryb `hybrid`), nie sumować. Zapisać model CPU i wersje (benchmark.yaml nie zawiera nazwy CPU: `device_name: CPU`). Brak obciążenia GPU podczas pomiaru |
 | R-11 | Ablacja 2D vs 2.5D w finalnej recepcie | Teza §7.2 pkt 1 (TEX:600) bez dowodu | `USE_25D: false`; sprawdzić, czy na zueps są katalogi `denoised_images`/`edge_map_images` — jeśli tak, ścieżka `USE_MULTIMODAL` zadziała zamiast czystego 2D (`octseg/dataset.py`: brak plików → kopia `orig`) | zueps; ≈ 11,4 h | PLAN dopuszcza 2D dla SegFormera; Student 1 ma ablację 2D/2.5D dla CNN |
-| R-12 | Attention: analiza ilościowa (np. udział masy uwagi w masce GT/RPE) + porównanie z feature maps CNN; więcej niż 3 przekroje | PLAN §6 Etap III–IV; §3 „Rozdz. 4” | Checkpoint B2; dane/checkpoint CNN od Eryka | zueps / dev; ≈ 1–2 dni | `test19/attention_maps` ma bloki 0–15 dla 3 przekrojów |
-| R-13 | Analiza błędów (failure cases) | `plan_projektu` 6.2; PLAN §9 | `failures/` w `experiments/test19`, `test20`, `test21` (top-5 najgorszych) — istnieją | dev; ≈ 1 dzień (opis + rysunki, po R-2 z porównaniem do nnUNet) | |
+| R-12 | Attention: analiza ilościowa (np. udział masy uwagi w masce GT/RPE) + porównanie z feature maps CNN; więcej niż 3 przekroje | PLAN §6 Etap III–IV; §3 „Rozdz. 4” | Checkpoint B2; dane/checkpoint CNN od Eryka (dostarczy użytkownik później) | zueps / dev; ≈ 1–2 dni | `test20/attention_maps` (RTX 3060) i `test24/attention_maps` (P100) mają bloki 0–15 dla 3 przekrojów; `test19/attention_maps` — stare `stage*` |
+| R-13 | Analiza błędów (failure cases) | `plan_projektu` 6.2; PLAN §9 | `failures/` w `experiments/test20`, `test21`, `test24`, `test25`, `test27` (top-5 najgorszych) — istnieją | dev; ≈ 1 dzień (opis + rysunki, po R-2 z porównaniem do nnUNet) | |
 | R-14 | Ensemble CNN + Transformer (opcja) | PLAN §6 Etap V | Checkpoint CNN od Eryka (ten sam wejściowy format 512×512) | zueps; kod ≈ 1 dzień + minuty GPU | |
 | R-15 | AROI, MedSAM2, multi-task (opcje) | PLAN §6 Etap IV–V | Zgoda promotora | ≥ kilka dni każda [W] | Rekomendacja: nie podejmować przed R-1…R-5 |
-| R-16 | Ujednolicona re-ewaluacja kluczowych modeli jednym post-processingiem | Rzetelność Tab. 5.1 | Checkpointy: test19 (nowy), test20 (nowy RETFound); P100: SAM/ASAM/ekspert/test23 [N: dostępność z zueps]; stare (test11-gold) tylko na labie [N] | zueps; B2 ≈ 3 min/model, RETFound ≈ 11 min | Odpowiada na I-05 |
-| R-17 | Artefakty dla test22-calibrated (lub powtórzenie) | Integralność wyniku nagłówkowego | Baza = SAM z P100, ekspert z P100 (`calibrated_hybrid.yaml`) | P100 / zueps; < 1 h po zebraniu checkpointów | Albo zamienić wynik nagłówkowy na hybrydę z R-9 |
+| R-16 | Ujednolicona re-ewaluacja kluczowych modeli jednym post-processingiem | Rzetelność Tab. 5.1 | Checkpointy: test19 (`experiments\test19\best_model.pth`), test20 i test21 (RETFound 80 ep.) w `outputs\runs\` na zueps; P100: SAM (test24), ASAM (test25), ekspert (test26), RETFound 25 ep. (test27) — dostępne na zueps w `outputs\p100_models\`; stare (test11-gold) tylko na labie [N] | zueps; B2 ≈ 3 min/model, RETFound ≈ 11 min | Odpowiada na I-05 |
+| R-17 | Artefakty dla test26-calibrated (lub powtórzenie) | Integralność wyniku nagłówkowego | Baza = `p100_test20_base.pth` (test24), ekspert = `p100_test22_irf_expert.pth` (test26) — oba już na zueps w `outputs\p100_models\` (`calibrated_hybrid.yaml`). Na P100 leży niezatwierdzony `outputs/runs/calibrated_test22_eval/metrics.yaml`: mIoU 0,7239 / mDice 0,8310, ale mHD95 72,69, HD95 IRF 58,05, PED 74,80 (praca: 71,21 / 52,60 / 75,63) | zueps; < 1 h (checkpointy dostępne) | Albo zamienić wynik nagłówkowy na hybrydę z R-9 |
 
 ---
 
 ## 5. Niespójności (praca ↔ dokumenty ↔ CSV ↔ kod)
 
-### 5.0 Stan katalogów `experiments/` po commicie `c196a76` (2026-12-15, „experiments_sync_test19-22_from_lab_pc”)
+### 5.0 (historyczne, ROZWIĄZANE) Stan katalogów `experiments/` po commicie `c196a76` („experiments_sync_test19-22_from_lab_pc”)
 
-Notatki zueps (`docs/INFRASTRUCTURE.md`): rebase z konfliktem AA na `experiments/test20..22`, rozstrzygnięty `--theirs`;
-lokalne przebiegi lab-PC nie były wcześniej w git. Skutek (sprawdzony na plikach i `git show --stat c196a76`) [Z]:
+Notatki zueps (`docs/INFRASTRUCTURE.md`): rebase z konfliktem AA na `experiments/test20..22` (stare id), rozstrzygnięty `--theirs`;
+lokalne przebiegi lab-PC nie były wcześniej w git. Skutek (sprawdzony na plikach i `git show --stat c196a76`) [Z]. Tabela używa **starych** identyfikatorów
+z `c196a76`; po renumeracji 2026-12-15: `test19` → `test19` + `test20`, `test20` → `test21` + `test24`, `test21` → `test22` + `test25`, `test22` → `test23` + `test26`,
+`test23` → `test27`, `test24` → `test28`, `series_test20-test20.md` → `series_test21-test21.md`:
 
-| Katalog | Nowe pliki (lab PC, RTX 3060, 2026-10) | Pozostałe stare pliki (P100 lub płaski snapshot) |
+| Katalog w `c196a76` (stary id) | Nowe pliki (lab PC, RTX 3060, 2026-10) | Pozostałe stare pliki (P100 lub płaski snapshot) |
 |---|---|---|
 | `test19` | `config.yaml`, `experiment.log`, `metrics.yaml` (0,7125 / 0,8220), `metrics.png`, `predictions.png`, `failures/`, `git.txt` (commit `861adc6`), `requirements.txt`, `splits/`, `src/`, `attention_maps/*_block{0..15}.png` | Snapshot płaskiego pipeline z przebiegu 2026-06-18 (commit `0851b69`): `config.py`, `main.py`, `train.py`, `eval.py`, `README.md`, `plan.md`, `Dokumentacja.md` …, `attention_maps/*_stage*.png` + `GT_OVERLAY/GT_MASK` |
 | `test20` | `config.yaml` (RETFound LoRA 80 ep), `experiment.log`, `metrics.yaml` (0,6744 / 0,7936), `metrics.png`, `predictions.png`, `failures/`, `git.txt`, `src/` | `attention_maps/` (z SAM, P100), `requirements.txt`, `splits/` |
@@ -280,39 +291,40 @@ lokalne przebiegi lab-PC nie były wcześniej w git. Skutek (sprawdzony na plika
 | `test22` | `config.yaml` (RETFound **frozen**), `experiment.log` (**crash** po epoce 1), `git.txt`, `src/` | `metrics.yaml` (0,7233 — hybryda), `predictions.png`, `expert/`, `expert_config.yaml`, `sweep/`, `sweep.yaml`, `splits/` |
 | `series_test20-test20.md` | test20 ok; test21, test22 **FAILED** | — |
 
-Stare wersje test20–22 są odzyskiwalne: `git show c196a76^:experiments/<test>/<plik>` [Z: wykonane]. `test23`, `test24`, `benchmarks/` — nienaruszone.
-Przyczyna crashu test21/22: pełny dysk C: podczas `torch.save` (notatki zueps) — log pokazuje `RuntimeError: … inline_container.cc:672 unexpected pos …`.
+**Rozwiązanie (2026-12-15):** lab-runy przeniesiono (`git mv`) do `test20`–`test23`, przebiegi czerwcowy i P100 odtworzono z `c196a76^` jako `test19`, `test24`–`test26`
+(zawartość plików niezmieniona), P100 `test23`/`test24` → `test27`/`test28`; pełne mapowanie: `docs/results/test_numbering.csv`.
+Przyczyna crashu test22/23 (dawniej test21/22 na lab PC): pełny dysk C: podczas `torch.save` (notatki zueps) — log pokazuje `RuntimeError: … inline_container.cc:672 unexpected pos …`.
 
 ### 5.1 Lista
 
 | ID | Gdzie | Niespójność | Dowód | Korekta | Prior. |
 |---|---|---|---|---|---|
-| I-01 | `experiments/test19–22` | Kolizja numeracji między hostami (lab PC i P100 numerowały niezależnie); katalogi zmieszane (5.0) | j.w. | Zdecydować: przywrócić P100 z `c196a76^` pod nowymi nazwami albo oznaczyć lab-runy (np. `rtx3060-…`); numeracja z jednego hosta. Zaktualizować CSV (`scripts/build_results_csv.py`) | P0 |
-| I-02 | `EXP:8,34-37,74,100`; `README.md:24-26`; `AGENTS.md:14,43`; `METHODS.md:58`; `ROADMAP.md` | Indeks i sekcje test19–22 opisują stare przebiegi (test19 czerwiec, test20 SAM, test21 ASAM, test22 hybryda); „Only test19 and legacy_root are tracked” nieaktualne (śledzone: test19–24, benchmarks); `METHODS.md:58` wskazuje `experiments/test19/config.py` jako migawkę raportowanego przebiegu (plik stary, obok nowego `config.yaml`); ROADMAP nie zna nieudanych ablacji ani 80-epokowego RETFound | `EXP:34-37`; zawartość katalogów | Przepisać indeks z kolumną `host/maszyna` i `record_state`; dodać errata | P0 |
-| I-03 | `EXP:114-115`; `CHANGELOG` (test20) | „Beats test19 (0.6967/0.8212; SRF), (0.6111/0.7586; PED)”, „mHD95 75.31 → 73.58, mASD 27.24 → 25.42” — baza „test19” z **trzecim** zestawem liczb; sekcja test19 (EXP:74-98) ma 0,6981/0,8222, 0,6082/0,7564, 73,75, 25,62; nowy test19 ma 0,7065/0,8280, 0,6426/0,7824, 72,63, 25,35. Źródło trzeciego zestawu: **NIEZNANE** | `experiments/test19/metrics.yaml`; log czerwcowy (`git show c196a76^:experiments/test19/experiment.log`) | Usunąć lub oznaczyć źródło | P1 |
-| I-04 | `EXP:108` | Progi test20 „IRF 0.35, SRF 0.50, PED 0.40” vs `config.yaml` tego przebiegu: 0,30/0,80/0,80, `MIN_REGION_SIZE 80` (CSV `thr_*` zgodne z configiem) | `git show c196a76^:experiments/test20/config.yaml` | Poprawić EXP | P1 |
-| I-05 | Tab. 5.1 | Wiersze mieszają post-processing (test18/19-czerwiec: 0,30/0,40/0,40, 50 px; test20/19-nowy: 0,30/0,80/0,80, 80 px; test21: 0,25/0,80/0,80, regiony {20,80,80}), sprzęt (RTX 3060 vs P100) i efektywny batch (32 vs 30). Wniosek [W]: baseline o tym samym post-processingu dla test20/21 to **nowy test19 (0,7125 / 0,8220)** (inny sprzęt i batch); względem niego test20 −0,0090 mIoU, test21 −0,0120, a hybryda test22 +0,0108 (zysk pochodzi z eksperta IRF). Claim „SAM poprawia” nie ma współmiernego baseline’u | CSV; `git show c196a76^:experiments/test2{0,1}/config.yaml` | Kolumna „proweniencja” (data, maszyna, post-proc., batch) + re-ewaluacja (R-16) | P0 |
-| I-06 | Tab. 5.1 „Skalibrowany Test 22”; EXP:test22-calibrated | Wynik nagłówkowy 0,7239 / 0,8310 bez `metrics.yaml`/`calibration.yaml`; średnia z podanych IoU klas (0,9757; 0,5786; 0,7225; 0,6174) = 0,7236 ≠ 0,7239 [obliczenie]; EXP wskazuje `experiments/test20/best_model.pth` (nie istnieje w repo; `*.pth` nie są commitowane) | CSV (`notes`), `experiments/test22` | R-17 | P0 |
+| I-01 | `experiments/test19–22` (stare id) | Kolizja numeracji między hostami (lab PC i P100 numerowały niezależnie); katalogi zmieszane (5.0) | j.w. | **ROZWIĄZANE 2026-12-15:** numeracja chronologiczna niezależna od hosta (`docs/results/test_numbering.csv`): lab-runy w `test20`–`test23`, P100 w `test24`–`test28`; CSV przebudowane (`scripts/build_results_csv.py`) | zamknięte |
+| I-02 | `EXP:8,34-37,74,100`; `README.md:24-26`; `AGENTS.md:14,43`; `METHODS.md:58`; `ROADMAP.md` | Indeks i sekcje test19–22 (stan sprzed renumeracji, stare id) opisują stare przebiegi (test19 czerwiec, test20 SAM, test21 ASAM, test22 hybryda); „Only test19 and legacy_root are tracked” nieaktualne (wtedy śledzone: test19–24, benchmarks); `METHODS.md:58` wskazuje `experiments/test19/config.py` jako migawkę raportowanego przebiegu (plik stary, obok nowego `config.yaml`); ROADMAP nie zna nieudanych ablacji ani 80-epokowego RETFound | `EXP:34-37`; zawartość katalogów | **ROZWIĄZANE 2026-12-15:** indeks `EXPERIMENTS.md` i CSV przepisane na numerację chronologiczną (kolumna `record_state` zbędna — każdy id jest unikalny; host/maszyna w `test_numbering.csv`); AGENTS/README/METHODS/ROADMAP zaktualizowane | zamknięte |
+| I-03 | `EXP:114-115`; `CHANGELOG` (test24) | „Beats test19 (0.6967/0.8212; SRF), (0.6111/0.7586; PED)”, „mHD95 75.31 → 73.58, mASD 27.24 → 25.42” — baza „test19” z **trzecim** zestawem liczb; sekcja test19 (EXP:74-98) ma 0,6981/0,8222, 0,6082/0,7564, 73,75, 25,62; test20 ma 0,7065/0,8280, 0,6426/0,7824, 72,63, 25,35. Źródło trzeciego zestawu: **NIEZNANE** | `experiments/test20/metrics.yaml`; log czerwcowy (`experiments/test19/experiment.log`) | Usunąć lub oznaczyć źródło | P1 |
+| I-04 | `EXP:108` | Progi test24 „IRF 0.35, SRF 0.50, PED 0.40” vs `config.yaml` tego przebiegu: 0,30/0,80/0,80, `MIN_REGION_SIZE 80` (CSV `thr_*` zgodne z configiem) | `experiments/test24/config.yaml` | Poprawić EXP (sekcja test24) | P1 |
+| I-05 | Tab. 5.1 | Wiersze mieszają post-processing (test18/test19: 0,30/0,40/0,40, 50 px; test20/test24: 0,30/0,80/0,80, 80 px; test25: 0,25/0,80/0,80, regiony {20,80,80}), sprzęt (RTX 3060 vs P100) i efektywny batch (32 vs 30). Wniosek [W]: baseline o tym samym post-processingu dla SAM/ASAM (test24/25) to **test20 (0,7125 / 0,8220)** (inny sprzęt i batch); względem niego test24 −0,0090 mIoU, test25 −0,0120, a hybryda test26 +0,0108 (zysk pochodzi z eksperta IRF). Claim „SAM poprawia” nie ma współmiernego baseline’u | CSV; `experiments/test2{4,5}/config.yaml` | Kolumna „proweniencja” (data, maszyna, post-proc., batch) + re-ewaluacja (R-16) | P0 |
+| I-06 | Tab. 5.1 „Skalibrowany Test 26”; EXP:test26-calibrated | Wynik nagłówkowy 0,7239 / 0,8310 bez `metrics.yaml`/`calibration.yaml`; średnia z podanych IoU klas (0,9757; 0,5786; 0,7225; 0,6174) = 0,7236 ≠ 0,7239 [obliczenie]; EXP wskazywał `experiments/test20/best_model.pth` (poprawiono na lokalizacje z `test_numbering.csv`; `*.pth` nie są commitowane). **Uzupełnienie 2026-12-15:** na P100 jest niezatwierdzony `outputs/runs/calibrated_test22_eval/metrics.yaml` (mIoU 0,7239 / mDice 0,8310, ale mHD95 72,69, HD95 IRF 58,05 / PED 74,80 — inne niż w pracy: 71,21 / 52,60 / 75,63) | CSV (`notes`), `experiments/test26`, P100 `outputs/runs/calibrated_test22_eval/` | R-17 | P0 |
 | I-07 | TEX:332 i Tab. 5.2 („mHD95 [px]”) vs TEX:403, 497, 603 („mm”); EXP, CHANGELOG | HD95/ASD w px i mm jednocześnie. Kod: `medpy.hd95` bez `voxelspacing` (`octseg/metrics.py:97`) → **piksele na przekroju 512×512 po przeskalowaniu** | `octseg/metrics.py:97` | „mm” → „px” w pracy, EXP, CHANGELOG; zaznaczyć brak skali fizycznej (po przeskalowaniu do 512×512 piksel ma inny rozmiar fizyczny dla każdego urządzenia) | P0 |
-| I-08 | TEX:326-330 (równ. 5.2, C=3) vs kod | `mIoU`/`mDice` = średnia z 4 klas z tłem. Sprawdzone: test19 (nowy) 0,7125 = (0,9725 + 0,5284 + 0,7065 + 0,6426)/4; średnia z 3 klas płynu to 0,6258; mDice 0,8220 vs 0,7673 (Aneks A) | `octseg/metrics.py` (`compute`), CSV | Raportować obie (mIoU3/mDSC3 i 4-klasowe) lub zmienić równanie; ustalić definicję u Eryka | P0 |
+| I-08 | TEX:326-330 (równ. 5.2, C=3) vs kod | `mIoU`/`mDice` = średnia z 4 klas z tłem. Sprawdzone: test20 0,7125 = (0,9725 + 0,5284 + 0,7065 + 0,6426)/4; średnia z 3 klas płynu to 0,6258; mDice 0,8220 vs 0,7673 (Aneks A). **Dane Eryka są; definicje identyczne (4 klasy z tłem), brak prowenancji Tab. 5.1 (CLAHE/TTA/1024 px/nnU-Net) i `tabela_wyniki.xlsx`.** | `octseg/metrics.py` (`compute`), CSV, `cnn_vs_transformer.md` §2 | Raportować obie (mIoU3/mDSC3 obok 4-klasowych); poprawić równanie 5.2 | P0 |
 | I-09 | TEX:297-299 vs TEX:473-474 | §4.5.2: IRF 0,30, SRF/PED 0,40, region < 50 px; §5.3.2: IRF 0,30, SRF 0,80, PED 0,80, 20–80 px. Bieżący `base.yaml`: 0,30/0,80/0,80, 80 px | `ROADMAP.md` („the thesis must state the values that produced its numbers”) | Jedna spójna tabela parametrów per przebieg | P0 |
 | I-10 | TEX:212 | „Reprezentacja wielomodalna: mapy krawędzi + obrazy odszumione” — w kodzie `if USE_25D … elif USE_MULTIMODAL` (`octseg/dataset.py`), a wszystkie wiersze transformerowe Tab. 5.1 poza Testem 14 mają `USE_25D: true` (CSV `use_25d`) → dla nich gałąź wielomodalna **nie jest używana** | `octseg/dataset.py`; configi | Usunąć/zawęzić do Testu 14 (`USE_25D = False`) | P0 |
 | I-11 | TEX:275 | „zanikanie wielomianowe” vs kod: cosinus z rozgrzewką (`octseg/train.py:136`, `METHODS.md:26`); plan: poly | j.w. | Poprawić; dodać „80 epok”, „bez early stopping (nowy pipeline)”, „wcześniejsze testy z early stopping” | P0 |
 | I-12 | CSV `epochs_logged` vs PLAN „min. 80 epok” | Test11-gold (Tab. 5.1, „model optymalny”) trenowany 40 epok (early stopping, najlepsza walidacja w epoce 30); testy 3–15 wcześnie zatrzymane | CSV | Odnotować; ewentualnie powtórzyć (≈ 11,4 h) | P1 |
 | I-13 | TEX:118, 267, 594 | SwinUNETR: w zakresie / „poza ramy niniejszego raportu” (relikt słownictwa raportu czerwcowego) / „wstępna walidacja”. Brak jakiegokolwiek przebiegu (`METHODS.md:160`). Ponadto `c3e351b:docs/archive/plan.md` (l. 39-40): „SwinUNETR Review … overfitting (Test 10)” — test10 to **SegFormer-B3** | `git grep -i swin`, CSV | Po R-1: wyniki; do tego czasu usunąć „wstępną walidację” | P0 |
 | I-14 | TEX:362, 484 (mDice 0,8521 „model optymalny”) vs TEX:603 („najwyższa jakość w projekcie: 0,7239 / 0,8310”) | Dwa różne „najlepsze” modele w jednej pracy; Tab. 5.1: Test 11-gold 0,7529 / 0,8521 > 0,7239 / 0,8310. EXP: „definitive empirical record” | Tab. 5.1 | Jedna kwalifikowana definicja („najlepszy powtarzalny w bieżącym pipeline” vs „najlepszy ogółem”) | P0 |
-| I-15 | TEX:359 | „spadek metryk na zbiorze walidacyjnym o ponad 5 %” (B3 vs B2): CSV: najlepsza walidacja test10 (B3) 0,7453 vs test9 0,7497, test11-gold 0,743 — brak spadku; spadek 0,057–0,069 mIoU dotyczy **testu**. Najlepszy B3 (test17-standalone, 80 epok): 0,7109 / 0,8224, DSC 0,7461 / 0,7788 / 0,7770 ≈ B2 (nowy test19 0,7125 / 0,8220); mDSC3 obu = 0,7673 (Aneks A) | CSV | Przeformułować; R-7 | P1 |
+| I-15 | TEX:359 | „spadek metryk na zbiorze walidacyjnym o ponad 5 %” (B3 vs B2): CSV: najlepsza walidacja test10 (B3) 0,7453 vs test9 0,7497, test11-gold 0,743 — brak spadku; spadek 0,057–0,069 mIoU dotyczy **testu**. Najlepszy B3 (test17-standalone, 80 epok): 0,7109 / 0,8224, DSC 0,7461 / 0,7788 / 0,7770 ≈ B2 (test20 0,7125 / 0,8220); mDSC3 obu = 0,7673 (Aneks A) | CSV | Przeformułować; R-7 | P1 |
 | I-16 | Tab. 5.1 „Single-slice Baseline (Test 9)”; TEX:493 „2.5D w Teście 12”; TEX:600 | Test9 ma `USE_25D = True` (`git show 4657305:experiments/test9/config.py` l. 16); 2.5D było już w test7 (l. 16) i w PODS z 22.05. Brak ablacji izolującej 2.5D (w Tab. 5.1 jedyny wiersz bez 2.5D to test14 `USE_25D = False`, różniący się też stratą i augmentacjami) | git `4657305`; PODS s. 1 | Poprawić etykietę/opis; R-11 | P0 |
-| I-17 | TEX:610 | „Pełna ocena wymaga dłuższego treningu (25 z planowanych 80 epok)” vs nowy test20 (80 epok): 0,6744 < 0,6868 (25 epok). Wybór checkpointu: val 0,7151 (ep. 56) vs test 0,6744; val liczone potokiem `argmax` (`METHODS.md` §2), test — TTA + progi, więc luka val–test nie jest czystą miarą generalizacji | CSV; `experiments/test20` | Zaktualizować wniosek | P0 |
+| I-17 | TEX:610 | „Pełna ocena wymaga dłuższego treningu (25 z planowanych 80 epok)” vs test21 (80 epok): 0,6744 < 0,6868 (test27, 25 epok). Wybór checkpointu: val 0,7151 (ep. 56) vs test 0,6744; val liczone potokiem `argmax` (`METHODS.md` §2), test — TTA + progi, więc luka val–test nie jest czystą miarą generalizacji | CSV; `experiments/test21` | Zaktualizować wniosek | P0 |
 | I-18 | TEX:456 vs TEX:478 | Tab. 5.3 (stopka): CPU 1068,39 / 6338,71 / 7676,00 ms (pomiar 2026-11-13); §5.3.3: 8,11 s / 29,96 s / 38,09 s i „25–80 minut” (pomiar 2026-11-03 pod obciążeniem) | `benchmarks.csv` | Jedne liczby; wolumen ≈ 5–16 min [obliczenie] | P0 |
 | I-19 | Tab. 5.3 (TEX:433-457) | „Hybryda”: 51,16 ms, 336,13 ms, 7676,00 ms i VRAM 931,3 MB to sumy/kopie pomiarów B2 i B0 (39,89 + 11,27; 262,00 + 74,13; 6338,71 + 1337,28), nie pomiar hybrydy. Jedyny pomiar hybrydy: 2026-11-03 (pod obciążeniem): 890,43 ms GPU, 38 088 ms CPU | `benchmarks.csv` | R-10 (mierzyć) | P0 |
 | I-20 | TEX:480 | „RTX 3060/4060 (≥ 6 GB): wolumen < 45 s” — brak pomiaru na tych GPU; wynik z ekstrapolacji P100 | `benchmarks.csv` (tylko P100/CPU) | R-10 | P0 |
 | I-21 | TEX:505 i 4.6 vs podpisy rysunków | Tekst: „na etapach 6 i 7” / „indeksy 6 lub 7”; podpisy poprawnie „Blok” (indeksy bloków enkodera 0–15) | `METHODS.md` §5 | „etapach” → „blokach” | P1 |
 | I-22 | Tab. 5.3 | Znacznik `‡` w stopce bez odnośnika w tabeli; kolumna FPS = 1000/forward (nie potok), w tekście FPS potoku (2,98; 0,86) | TEX:433-457 | Opisać definicję FPS, naprawić przypis | P2 |
 | I-23 | `bibliografia.bib` | `foret2021sam`, `kwon2021asam` niecytowane, choć SAM/ASAM są w Tab. 5.1; Vaswani 2017 i Tang 2022 (lista PLAN) brak; `ronneberger2015unet`: „Philipp arms Fischer”; wpis `hatamizadeh2022swinunetr` ma tytuł „Swin UNETR…” i dane WACV 2022 s. 574–584 — [W] to dane UNETR, zweryfikować; źródła rysunków 2.1/2.2/4.1: Medium i dokumentacja HF; Rys. 2.2 i 4.1 to ten sam plik `segformer-schema.png` | `bibliografia.bib`; analiza `\cite` (13 kluczy użytych) | Uzupełnić/poprawić; dodać opis SAM/ASAM w rozdz. 4 | P1 |
-| I-24 | PLAN, `c3e351b:docs/archive/plan.md`, PODS | Daty 2025 w treści planu vs metadane/commity 2026; `plan.md`: „Deadline 15.06.2025”, „29.05.2025”; PODS i repo: 2026 | 1.3 | Potwierdzić z promotorem | P0 |
+| I-24 | PLAN, `c3e351b:docs/archive/plan.md`, PODS | Daty 2025 w treści planu vs metadane/commity 2026; `plan.md`: „Deadline 15.06.2025”, „29.05.2025”; PODS i repo: 2026 | 1.3 | **ROZWIĄZANE 2026-12-15:** obowiązuje 2026 (termin: grudzień 2026); daty „2025” w planie i `plan.md` to przeoczenia — odnotować w errata (P2-07) | zamknięte |
 | I-25 | `c3e351b:docs/archive/plan.md` (l. 15-16) | „Test 16 … 0.7621 mIoU (epoch 37)” (val) vs indeks 0,7037 / standalone 0,7122; „Test 17 ACTIVE” (zakończony; ewaluacja zakończona błędem `UnboundLocalError`, standalone 0,7109); „Finalize comparison table” niezaznaczone od maja | CSV | Zarchiwizowane — dopisać adnotację w ROADMAP | P2 |
-| I-26 | `ROADMAP.md` „Vacation plan status” (l. 11-19) | „Test19 IRF expert + hybrid — pending”, „RETFound no-detail/frozen — pending”: brak informacji o wykonanych hybrydach P100 (baza SAM), o nieudanych ablacjach i o przebiegu 80 epok RETFound; „okres wakacyjny” nie występuje już w `Maksymilian.tex` (usunięte w `dcd2bf3`) | `git log -S"okres wakacyjny"` | Zaktualizować po I-01 | P1 |
+| I-26 | `ROADMAP.md` „Vacation plan status” (l. 11-19) | „Test19 IRF expert + hybrid — pending”, „RETFound no-detail/frozen — pending”: brak informacji o wykonanych hybrydach P100 (baza SAM), o nieudanych ablacjach i o przebiegu 80 epok RETFound; „okres wakacyjny” nie występuje już w `Maksymilian.tex` (usunięte w `dcd2bf3`) | `git log -S"okres wakacyjny"` | **ZROBIONE 2026-12-15:** ROADMAP przepisany (nieudane ablacje test22/test23, RETFound 80 ep. = test21) | zamknięte |
 | I-27 | Rozdz. 4/5 vs niezmienniki projektu | Brak w pracy: polityki HD95 (`skip` w tabelach vs `penalty100` w walidacji), jawnego „Boundary Loss pominięty z powodu niestabilności”, wygładzania Laplace’a i capu tła 0,2, liczby epok (80) | `METHODS.md:53`, `config`; TEX | Dopisać do §4.5.1/§5.1 | P0 |
 | I-28 | Tab. 5.1 (wiersze CNN) i Tab. 5.3 | Liczby CNN (0,7446, 0,7141 itd.; 24,44 i 31,17 mln par.) bez źródła w repo; nie wiadomo, czy zbiór testowy i definicja metryk są te same | `grep` 0,7141/0,7446 → tylko TEX | R-2 | P0 |
 | I-29 | PODS vs indeks | PODS: „Test 8: B2 + Tversky + CLAHE”, a B3 „spadek do 0,7080”; indeks: test8 = MiT-B3, 0,7080 | EXP:23; CSV | Odnotować w errata | P2 |
@@ -320,76 +332,102 @@ Przyczyna crashu test21/22: pełny dysk C: podczas `torch.save` (notatki zueps) 
 
 ### 5.2 Co nowe przebiegi z zueps zmieniają w narracji pracy
 
-* **SAM/ASAM:** przy tym samym post-processingu (0,30/0,80/0,80, 80 px) nowy test19 (0,7125 / 0,8220) jest wyższy niż test20-SAM (0,7035 / 0,8142)
-  i test21-ASAM (0,7005 / 0,8127). Zysk SAM/ASAM względem baseline’u o tym samym post-processingu nie jest potwierdzony [Z: CSV]. Stary test19 (0,7029)
+* **SAM/ASAM:** przy tym samym post-processingu (0,30/0,80/0,80, 80 px) test20 (0,7125 / 0,8220) jest wyższy niż test24-SAM (0,7035 / 0,8142)
+  i test25-ASAM (0,7005 / 0,8127). Zysk SAM/ASAM względem baseline’u o tym samym post-processingu nie jest potwierdzony [Z: CSV]. test19 (0,7029)
   miał inny post-processing (0,30/0,40/0,40, 50 px), więc dotychczasowe „SAM poprawia” opierało się na niewspółmiernym baseline’ie. Zastrzeżenie [W]:
-  nowy test19 był liczony na RTX 3060 (batch 8 × 4 = 32), SAM/ASAM na P100 (10 × 3 = 30), więc porównanie nadal nie jest idealne.
-* **Hybryda z ekspertem IRF:** względem nowego test19 daje +0,0108 mIoU (test22 0,7233) i IRF Dice 0,6914 → 0,7331, ale wykorzystuje bazę SAM z P100;
-  na nowej bazie nie była przetestowana (R-9).
-* **RETFound:** pełny przebieg 80 epok (0,6744 / 0,7936) jest gorszy niż przerwany po 25 epokach (0,6868 / 0,8023) — teza „dłuższy trening pomoże”
+  test20 był liczony na RTX 3060 (batch 8 × 4 = 32), SAM/ASAM na P100 (10 × 3 = 30), więc porównanie nadal nie jest idealne.
+* **Hybryda z ekspertem IRF:** względem test20 daje +0,0108 mIoU (test26 0,7233) i IRF Dice 0,6914 → 0,7331, ale wykorzystuje bazę SAM (test24) z P100;
+  na bazie test19 jeszcze nie oceniona (R-9, w toku).
+* **RETFound:** pełny przebieg 80 epok (0,6744 / 0,7936) jest gorszy niż przerwany po 25 epokach (test21 vs test27: 0,6868 / 0,8023) — teza „dłuższy trening pomoże”
   (TEX:610) nie ma poparcia w tej konfiguracji; jedyna pozostała dźwignia to ablacje (R-8).
 * **Rozrzut:** różnice między przebiegami rzędu ≤ 0,01 mIoU (SAM, ASAM, RETFound 25 vs 80 ep., B2 vs B3) nie są odróżnialne od szumu przy jednym ziarnie
   i 7 pacjentach testowych; wnioski w pracy powinny być sformułowane ostrożnie albo poparte R-5/R-6.
 
 ---
 
-## 6. Priorytetyzowana lista TODO
+## 6. Priorytetyzowana lista TODO (horyzont ≈ 2 tygodnie: 2026-12-15 → ok. 2026-12-29)
 
 Estymaty wysiłku (dni robocze) są moje [W]; czasy GPU pochodzą z logów (Aneks B). „Agent” = szablony z `.omp/agents/`;
 maszyna treningowa = **zueps (RTX 3060)**, dostęp `ssh student@zueps` (Tailscale, klucz).
 
-### P0 — blokujące lub krytyczne dla wiarygodności
+**Przeliczenie po potwierdzeniu terminu (2026-12-15).** Termin oddania: grudzień 2026 (P0-01 w zakresie daty zamknięte). Przy jednej karcie
+(jeden przebieg naraz, 12 GB) wąskim gardłem jest pisanie pracy (K5: ≥ 50 stron, dziś 37), a nie czas GPU. Podział: **P0** — musi się zmieścić w horyzoncie;
+**P1** — w podanej kolejności, jeśli starczy czasu i GPU; **P2** — poza zakresem horyzontu: opisać w pracy jako ograniczenie (albo opcja po obronie).
+Dane CNN od Eryka dotarły (2026-12-15; `docs/results/cnn_vs_transformer.md`, `docs/results/cnn_eryk_experiments.csv`, `docs/source/eryk_experiments/`);
+brakuje proweniencji wierszy CNN w Tab. 5.1 (patrz §7 „Do zapytania Eryka”) — wiersze CNN w Tab. 5.1 zostają z adnotacją o braku proweniencji. Przeniesione między poziomami: P1-03 → P0-10, P1-07 → P0-12, P1-09 → P0-11, P2-06 → P0-13; P1-06 i P1-12 → P2 (poza zakresem).
+
+### Kolejka GPU na zueps (jeden przebieg naraz)
+
+| Krok | Zadanie | Czas GPU | Uwagi |
+|---|---|---|---|
+| 0 | `test19-expert`, 60 ep. × ≈ 8 min — **w toku** od 2026-12-15 16:46 (`outputs\eval\expert.log`) | ≈ 8 h [Z], koniec ≈ 2026-12-16 00:50 | nie przerywać; nie uruchamiać nic równolegle na GPU |
+| 1 | Sweep 14 wariantów na val + jedna ewaluacja testowa (P0-10) → wynik jako `test29` | ≈ 0,5–1 h [W] | zaraz po kroku 0 |
+| 2 | Benchmark RTX 3060 na bezczynnym GPU, z pomiarem hybrydy (P0-08) | ≈ 2–3 h | przed każdym długim treningiem |
+| 3 | SwinUNETR 3D: smoke 2 epoki → czas/epokę → pełny przebieg z limitem epok (P0-04) | **[N]**; proponowany limit ≈ 48 h [W] | limit epok opisać w pracy jako skrócony harmonogram |
+| 4 | Artefakty test26-calibrated na checkpointach z `outputs\p100_models\` (P0-03b) | < 1 h | między długimi przebiegami |
+| 5 | Cross-device Spectralis → Cirrus (P1-01) | ≈ 3 h | po zmianie kodu (konfigurowalny split) |
+| 6 | Ablacje RETFound: nodetail + frozen (+ powtórka LoRA 25 ep.) (P1-04) | ≈ 18,3 h | z `E:\python\oct-project` (dysk C: był pełny) |
+| 7 | Ablacja 2D vs 2.5D (P1-05) | ≈ 11,4 h | |
+| – | B3 w finalnym pipeline, dodatkowe ziarna, reprodukcja test11-gold (P1-06, P1-12, P2-08) | ≈ 61 h | **poza zakresem** — opisać jako ograniczenia |
+
+### P0 — musi się zmieścić w horyzoncie (blokujące lub krytyczne)
 
 | ID | Zadanie | Powód | Wysiłek | Kto / gdzie | Zależności |
 |---|---|---|---|---|---|
-| P0-01 | Potwierdzić z promotorem: termin(y) i rok, jedna vs dwie prace, liczenie 50 stron, status raportu czerwcowego, RETFound ≙ MedSAM2, AROI/cross-device obowiązkowe?, wymóg W&B i struktury repo, kod statystyk IRF/SRF (PLAN §10) | 1.3; T1–T8; N5, N7 | 1 h + oczekiwanie | Maksymilian (lista pytań w §7) | — |
-| P0-02 | Inwentaryzacja zueps: `best_model.pth` (test19 `2026-10-08_21-54-27`, test20 `2026-10-14_15-33-33`, starsze runy) — po przeniesieniu repo z C: na E: sprawdzić, gdzie leży `outputs/`; wolne miejsce; katalogi `denoised_images`/`edge_map_images`; `pip freeze > requirements-lab-freeze.txt`; model CPU; kopia checkpointów poza labem | Odblokowuje R-1, R-4, R-8…R-11 | 0,25 d | `ml-training-engineer` (SSH) | — |
-| P0-03 | Naprawa dowodów: rozwiązać kolizję test19–22 (I-01), przepisać indeks EXP/README/AGENTS/ROADMAP/CSV (I-02, I-26), dodać artefakty lub źródło dla test22-calibrated (I-06/R-17), usunąć „trzeci test19” (I-03) | Integralność wyników pracy | 0,5 d | Main + `repo-organizer` (poza moim zakresem: `experiments/` read-only) | P0-02 |
-| P0-04 | **SwinUNETR**: pobrać wagi, smoke 2 epoki, zmierzyć czas epoki, pełny trening, `evaluate3d`, benchmark; rozdz. 4.3.2/5/6 | PLAN Etap IV, §9 K3; I-13 | 0,5 d zaangażowania + czas GPU **[N]** do pomiaru | `ml-training-engineer`; zueps (alt. P100) | P0-02 |
-| P0-05 | Dane od Eryka (R-2) i integracja: tabela zbiorcza, ujednolicona definicja metryk | PLAN §9 K1, K2, K4; I-08, I-28 | 0,5 h + 0,5 d | Maksymilian ↔ Eryk; `segmentation-eval-specialist` | — |
-| P0-06 | Ujednolicić metryki: raportować mIoU3/mDSC3 obok 4-klasowych; poprawić równ. 5.2 lub kod; opisać HD95 (px, `skip`), zdefiniować ASD | I-07, I-08, I-27 | 0,5 d | `segmentation-eval-specialist` + `thesis-and-docs-specialist` | P0-05 (definicja CNN) |
-| P0-07 | Naprawić twierdzenia i liczby w pracy: I-07…I-21, I-27 (jednostki, progi, wielomodalność, LR/epoki, SwinUNETR, „najlepszy model”, Test 9/2.5D, RETFound 80 ep., CPU, hybryda, RTX 3060/4060) | Wiarygodność wniosków | 1–1,5 d | `thesis-and-docs-specialist` | P0-03, P0-06 |
-| P0-08 | Benchmark RTX 3060 jako główny + P100 uzupełniający; zmierzona hybryda; Tab. 5.3 do przebudowy | Decyzja Main; I-18…I-20 | 0,5 d + 2–3 h GPU | `ml-training-engineer`; zueps | P0-02 (i P0-04 dla Swin) |
+| P0-01 | **ZAMKNIĘTE 2026-12-15:** termin oddania = grudzień 2026 (potwierdzone przez użytkownika). Pozostałe pytania do promotora → P1-13 | 1.3; T2; I-24 | — | — | — |
+| P0-02 | Inwentaryzacja zueps: checkpointy P100 są już w `outputs\p100_models\` (test24, test25, ekspert test26, test27). Do sprawdzenia: `best_model.pth` przebiegów lab (test20 `2026-10-08_21-54-27`, test21 `2026-10-14_15-33-33`), baza test19 `experiments\test19\best_model.pth`; wolne miejsce na `E:`; katalogi `denoised_images`/`edge_map_images`; `pip freeze > requirements-lab-freeze.txt`; model CPU; kopia checkpointów poza labem | Odblokowuje R-1, R-4, R-8…R-11, R-16 | 0,25 d | `ml-training-engineer` (SSH) | — |
+| P0-03 | **ZROBIONE 2026-12-15:** naprawa dowodów — kolizja test19–22 rozwiązana (renumeracja chronologiczna, `test_numbering.csv`), indeks EXP/README/AGENTS/METHODS/ROADMAP/CSV przepisane (I-01, I-02, I-26). Zostaje „trzeci test19” (I-03, P1) i P0-03b | Integralność wyników pracy | — | Main (wykonane) | — |
+| P0-03b | Artefakty dla test26-calibrated (I-06/R-17): ponowna kalibracja/ewaluacja na checkpointach z `outputs\p100_models\` albo zamiana wyniku nagłówkowego na hybrydę z P0-10; wyjaśnić rozbieżność mHD95 (72,69 na P100 vs 71,21 w pracy) | Integralność wyniku nagłówkowego | 0,25 d + < 1 h GPU | `ml-training-engineer`; zueps | P0-02 |
+| P0-04 | **SwinUNETR**: pobrać wagi, smoke 2 epoki, zmierzyć czas epoki, ustalić limit epok (budżet ≈ 48 h GPU [W]), pełny trening, `evaluate3d`, benchmark; rozdz. 4.3.2/5/6. Jeśli smoke nie mieści się w 11 GB (ROI/`feature_size` wg `ROADMAP.md`) albo czas epoki przekracza budżet → skrócony harmonogram opisany w pracy; brak wyniku = jawne ograniczenie, nie „wstępna walidacja” | PLAN Etap IV, §9 K3; I-13 | 0,5 d zaangażowania + czas GPU **[N]** do pomiaru | `ml-training-engineer`; zueps | P0-02, P0-10, P0-08 (GPU: benchmark przed treningiem) |
+| P0-05 | Dane od Eryka (R-2) i integracja: tabela zbiorcza, ujednolicona definicja metryk. **Dane są (2026-12-15); brak prowenancji Tab. 5.1 (CLAHE/TTA/1024 px/nnU-Net) i `tabela_wyniki.xlsx` — pytania w §7** | PLAN §9 K1, K2, K4; I-08, I-28 | 0,5 h + 0,5 d (po dostawie) | Maksymilian ↔ Eryk (przez użytkownika); `segmentation-eval-specialist` | — |
+| P0-06 | Ujednolicić metryki (dane są; brak prowenancji Tab. 5.1): raportować mIoU3/mDSC3 obok 4-klasowych; poprawić równ. 5.2 lub kod; opisać HD95 (px, `skip`), zdefiniować ASD | I-07, I-08, I-27 | 0,5 d | `segmentation-eval-specialist` + `thesis-and-docs-specialist` | definicja CNN potwierdzona (4 klasy z tłem, HD95/ASD 2D w px); brak prowenancji Tab. 5.1 (P0-05) |
+| P0-07 | Naprawić twierdzenia i liczby w pracy: I-07…I-21, I-27 (jednostki, progi, wielomodalność, LR/epoki, SwinUNETR, „najlepszy model”, Test 9/2.5D, RETFound 80 ep. = test21, CPU, hybryda, RTX 3060/4060). Numery testów w pracy przenumerowano mechanicznie 2026-12-15 | Wiarygodność wniosków | 1–1,5 d | `thesis-and-docs-specialist` | P0-06 |
+| P0-08 | Benchmark RTX 3060 jako główny + P100 uzupełniający; zmierzona hybryda (po P0-10); Tab. 5.3 do przebudowy. Uruchomić na **bezczynnym GPU** zaraz po P0-10, przed długimi treningami | Decyzja Main; I-18…I-20 | 0,5 d + 2–3 h GPU | `ml-training-engineer`; zueps | P0-02, P0-10 |
 | P0-09 | Bezpieczeństwo: odwołać/przenieść do credential helpera token GitHub (PAT) w URL `origin` na zueps (notatki zueps) | Sekret w plaintext | 0,1 d | Maksymilian | — |
+| P0-10 | Ekspert IRF + hybryda na bazie test19 (dawniej P1-03; R-9): `test19-expert` trenuje (koniec ≈ 2026-12-16 00:50) → sweep 14 wariantów na val → jedna ewaluacja testowa (`pipeline_hybrid --base-weights experiments\test19\best_model.pth --expert-weights outputs\runs\2026-12-15_16-46-09_test19-expert\best_model.pth --promote`) → wynik jako `test29`; decyzję wpisać do `configs/hybrid.yaml` (`HYBRID_*`) i ROADMAP | Porównywalność z hybrydą na bazie SAM (test26) | 0,5 d + ≈ 0,5–1 h GPU [W] | `ml-training-engineer`; zueps | koniec treningu eksperta |
+| P0-11 | Rozbudowa pracy do ≥ 50 stron (dawniej P1-09): przegląd literatury, SegFormer/Swin/MAE/LoRA/SAM w rozdz. 2–4, środowisko i implementacja, ograniczenia (w tym pozycje „poza zakresem” z P2), załączniki (konfiguracje, polecenia, `test_numbering.csv`), streszczenie. **Ścieżka krytyczna pisania** — pisać równolegle z przebiegami GPU | PLAN §9; §3; K5 | 4–6 d (rozłożone) | `thesis-and-docs-specialist`, `ml-research-scout` (literatura) | P0-07 |
+| P0-12 | Analiza błędów + rysunki predykcji (B-scan, GT, predykcja) + „kiedy transformer wygrywa/przegrywa” (dawniej P1-07; R-13, C7, E4) z `predictions.png`/`failures/` istniejących przebiegów; porównanie z nnUNet po dostawie danych (P0-05) | PLAN §9 K4; `plan_projektu` 5.2.1, 6.1, 6.2 | 2 d | `interpretability-and-viz-specialist` + `thesis-and-docs-specialist` | P0-05 (tylko część porównawcza) |
+| P0-13 | Wymogi formalne wydziału: streszczenie PL/EN, oświadczenia, szablon, format (dawniej P2-06) [N] — blokują złożenie; wymagania poda użytkownik | Złożenie pracy | 0,5–1 d | Maksymilian | — |
 
-**Kolejność wykonania:** (1) P0-01, P0-02 i P0-09 równolegle (godziny); (2) P0-03 i P0-05; (3) uruchomić w tle na zueps P0-04 (smoke → pełny
-trening), a w tym czasie robić prace bez GPU (P0-06, P0-07); (4) P0-08 dopiero na **bezczynnym GPU** — nie równolegle z treningiem
-(pomiar z 2026-11-03 miał zawyżone czasy przez kontener działający na tym samym GPU, patrz przypis ‡ w Tab. 5.3 i CHANGELOG „Idle-GPU Benchmark Refresh”) [Z].
+Suma wysiłku P0 ≈ 11–12 dni roboczych [W] przy ≈ 10 dniach roboczych w horyzoncie: część pracy idzie równolegle do przebiegów GPU i agentów, ale to P0-11 jest
+ścieżką krytyczną; jeśli się nie mieści, ciąć zakres P0-12 i P0-04 (skrócony harmonogram), nie P0-06/P0-07.
 
-### P1 — wymagane do kompletności pracy względem planu
+### P1 — w kolejności, jeśli starczy czasu i GPU
 
 | ID | Zadanie | Powód | Wysiłek | Kto / gdzie | Zależności |
 |---|---|---|---|---|---|
 | P1-01 | Cross-device Spectralis → Cirrus (R-3) | PLAN Etap IV | 1 d kod/analiza + ≈ 3 h GPU | `ml-training-engineer` + `segmentation-eval-specialist`; zueps | P0-02 |
 | P1-02 | Ewaluacja per urządzenie + bootstrap CI + testy (R-4, R-5), nowy skrypt zapisujący statystyki per przekrój | PLAN §9 K1; rygor | 1,5 d + minuty GPU | `segmentation-eval-specialist`; zueps | P0-02 |
-| P1-03 | Ekspert IRF + hybryda na nowej bazie test19 (R-9) | ROADMAP „next run”; porównywalność | 0,5 d + ≈ 3–4 h GPU (P100-proxy) | `ml-training-engineer`; zueps | P0-02 |
-| P1-04 | Ablacje RETFound (R-8), z `E:` | Zamknięcie planu EXP | 0,25 d + ≈ 18,3 h GPU | `ml-training-engineer`; zueps | P0-02 |
-| P1-05 | Ablacja 2D vs 2.5D (R-11) | Teza §7.2 pkt 1 | 0,25 d + ≈ 11,4 h GPU | `ml-training-engineer`; zueps | P0-02 |
-| P1-06 | SegFormer-B3 w finalnym pipeline (R-7) | PLAN Model 2; I-15 | 0,25 d + ≈ 27 h GPU | `ml-training-engineer`; zueps | P0-02 |
-| P1-07 | Analiza błędów + wizualizacje predykcji + „kiedy transformer wygrywa/przegrywa” (R-13, C7, E4) | PLAN §9 K4; `plan_projektu` 5.2.1, 6.1, 6.2 | 2 d | `interpretability-and-viz-specialist` + `thesis-and-docs-specialist` | P0-05 |
-| P1-08 | Attention: analiza ilościowa + feature maps CNN (R-12) | PLAN Etap III–IV | 1–2 d | `interpretability-and-viz-specialist` | P0-05 |
-| P1-09 | Rozbudowa pracy do ≥ 50 stron: przegląd literatury, SegFormer/Swin/MAE/LoRA/SAM w rozdz. 2–4, środowisko i implementacja, ograniczenia, załączniki (konfiguracje, polecenia), streszczenie | PLAN §9; §3 | 4–6 d (rozłożone) | `thesis-and-docs-specialist`, `ml-research-scout` (literatura) | P0-07 |
+| P1-04 | Ablacje RETFound (R-8), z `E:` — rerun test22/test23 | Zamknięcie planu EXP | 0,25 d + ≈ 18,3 h GPU | `ml-training-engineer`; zueps | P0-04 (GPU) |
+| P1-05 | Ablacja 2D vs 2.5D (R-11); jeśli się nie zmieści: usunąć tezę §7.2 pkt 1 lub oznaczyć jako hipotezę | Teza §7.2 pkt 1 | 0,25 d + ≈ 11,4 h GPU | `ml-training-engineer`; zueps | P1-04 |
+| P1-08 | Attention: analiza ilościowa + feature maps CNN (R-12); część CNN po dostawie danych | PLAN Etap III–IV | 1–2 d | `interpretability-and-viz-specialist` | P0-05 |
 | P1-10 | Bibliografia (I-23): Vaswani, Tang 2022, cytowania SAM/ASAM, przegląd RETOUCH/Lee 2022; poprawić wpisy | PLAN §6 Etap I | 0,5 d | `ml-research-scout` | — |
-| P1-11 | Prezentacja 15–20 slajdów + scenariusz dema (attention maps) | PLAN §6 Etap VI | 1–1,5 d | `thesis-and-docs-specialist` | P1-07, P1-08 |
-| P1-12 | Wariancja: ≥ 2 dodatkowe ziarna lub deklaracja ograniczenia (R-6) | Rygor | 0,25 d + ≈ 22,8 h GPU | `ml-training-engineer`; zueps | P0-02 |
+| P1-11 | Prezentacja 15–20 slajdów + scenariusz dema (attention maps) | PLAN §6 Etap VI | 1–1,5 d | `thesis-and-docs-specialist` | P0-12, P1-08 |
+| P1-13 | Pytania do promotora (jedna vs dwie prace, liczenie 50 stron, status raportu czerwcowego, RETFound ≙ MedSAM2, AROI/cross-device obowiązkowe?, W&B i struktura repo, kod statystyk IRF/SRF z PLAN §10, dokładny dzień złożenia i obrony); **wysłać dziś, odpowiedź nie blokuje prac** | 1.3; T1–T8; N5, N7 | 1 h + oczekiwanie | Maksymilian (lista w §7) | — |
 
-### P2 — opcjonalne / kosmetyczne
+### P2 — poza zakresem horyzontu: opisać jako ograniczenie (lub opcja po obronie)
 
-| ID | Zadanie | Wysiłek | Kto |
+| ID | Zadanie | Decyzja / sposób opisu w pracy | Wysiłek |
 |---|---|---|---|
-| P2-01 | Ensemble CNN + Transformer (R-14) | 1 d + minuty GPU | `ml-training-engineer` (po danych Eryka) |
-| P2-02 | AROI, multi-task, MedSAM2 (R-15) — tylko za zgodą promotora | kilka dni każda | `ml-strategy-architect` (decyzja) |
-| P2-03 | W&B/TensorBoard lub uzasadnienie odstępstwa w pracy (N5) | 0,5 d | `ml-training-engineer` |
-| P2-04 | Skrypt/opis konwersji .mhd → PNG „cropped” + statystyki klas per wolumen (D3, D10) | 0,5–1 d | `segmentation-eval-specialist` |
-| P2-05 | Mapowanie struktury repo na §8 PLAN w README/załączniku (N7) | 2 h | `thesis-and-docs-specialist` |
-| P2-06 | Wymogi formalne wydziału (streszczenie, oświadczenia, format) [N] | 0,5–1 d | Maksymilian |
-| P2-07 | Errata PODS/plan.md, literówki, kolory klas, przypisy tabel (I-22, I-25, I-29, I-30) | 0,5 d | `thesis-and-docs-specialist` |
-| P2-08 | Reprodukcja test11-gold na bieżącym kodzie (jeśli ma zostać wynikiem nagłówkowym) | ≈ 11,4 h GPU | `ml-training-engineer` |
-| P2-09 | Dodać `docs/source/` do git (źródło wymagań) | 5 min | Main |
+| P1-06 | SegFormer-B3 w finalnym pipeline (R-7) | **poza zakresem – opisać jako ograniczenie:** B3 tylko ze starego pipeline'u (test10; test17-standalone 0,7109 / 0,8224), bez czasu/VRAM i bez DSC/HD95/ASD z obecnego kodu | ≈ 27 h GPU |
+| P1-12 | Dodatkowe ziarna (R-6) | **poza zakresem – opisać jako ograniczenie:** jedno ziarno, 7 pacjentów testowych; przedziały ufności po pacjentach (P1-02) łagodzą, ale nie zastępują wariancji między ziarnami | ≈ 22,8 h GPU |
+| P2-01 | Ensemble CNN + Transformer (R-14) | **poza zakresem:** wymaga checkpointu CNN od Eryka; opisać jako kierunek rozwoju | 1 d + minuty GPU |
+| P2-02 | AROI, multi-task, MedSAM2 (R-15) | **poza zakresem:** opisać RETFound-OCT jako model fundamentalny w miejsce opcjonalnego MedSAM2 (do potwierdzenia: P1-13) | kilka dni każda |
+| P2-03 | W&B/TensorBoard (N5) | **poza zakresem – opisać odstępstwo:** logi `experiment.log`, `metrics.yaml`, powiadomienia Discord | 0,5 d |
+| P2-04 | Skrypt konwersji .mhd → PNG „cropped” + statystyki klas per wolumen (D3, D10) | **poza zakresem – opisać pochodzenie PNG** i brak skryptu konwersji w „Ograniczeniach” | 0,5–1 d |
+| P2-05 | Mapowanie struktury repo na §8 PLAN w README/załączniku (N7) | opcjonalne, tanie — jeśli starczy czasu | 2 h |
+| P2-07 | Errata PODS/plan.md, literówki, kolory klas, przypisy tabel (I-22, I-25, I-29, I-30) | tylko krytyczne literówki w pracy; reszta poza zakresem | 0,5 d |
+| P2-08 | Reprodukcja test11-gold na bieżącym kodzie | **poza zakresem – opisać:** Test 11-gold to wynik ze starego pipeline'u, niepowtarzalny na obecnym kodzie (I-14) | ≈ 11,4 h GPU |
+| P2-09 | Dodać `docs/source/` do git (źródło wymagań) | zrobić od ręki (Main) | 5 min |
 
-**Budżet GPU na zueps (RTX 3060)**, tylko pozycje z pomiarem: P0-08 ≈ 2–3 h; P1-01 ≈ 3 h; P1-03 ≈ 3–4 h (proxy P100); P1-04 ≈ 18,3 h;
-P1-05 ≈ 11,4 h → **≈ 38–40 h bez B3 i ziaren**; P1-06 ≈ 27 h, P1-12 ≈ 22,8 h dodatkowo; SwinUNETR (P0-04) **[N]** do pomiaru.
-Przebiegi są sekwencyjne (12 GB VRAM).
+**Budżet GPU na zueps (RTX 3060)** w horyzoncie (jeden przebieg naraz): ekspert ≈ 8 h (w toku); P0-10 ≈ 0,5–1 h [W]; P0-08 ≈ 2–3 h; P0-03b < 1 h; P0-04 SwinUNETR **[N]**
+(do zmierzenia w smoke runie; proponowany limit ≈ 48 h [W]); P1-01 ≈ 3 h; P1-04 ≈ 18,3 h; P1-05 ≈ 11,4 h → **≈ 94 h ≈ 4 doby** pracy GPU w 14 dobach, czyli zapas na
+awarie (pełny dysk C:, „GPU is lost”, `scripts\recover_gpu.bat`). Pozycje poza zakresem (P1-06 ≈ 27 h, P1-12 ≈ 22,8 h, P2-08 ≈ 11,4 h) to dodatkowe ≈ 61 h.
+
+**Kolejność wykonania:** (1) dziś: P0-02, P0-09, P1-13 (wysłać pytania); (2) po zakończeniu eksperta (≈ 2026-12-16 00:50): P0-10 → P0-08 (bezczynny GPU) → P0-04
+(smoke, potem pełny przebieg w tle); w tym czasie, bez GPU: P0-06, P0-07, P0-11, P0-12, P0-13; (3) między długimi przebiegami: P0-03b; potem P1 w podanej kolejności
+(P1-01 … P1-05); (4) gdy użytkownik dostarczy dane Eryka: P0-05, uzupełnienie Tab. 5.1, P0-12 (część porównawcza), P1-08. Pomiar z 2026-11-03 miał zawyżone czasy przez kontener
+na tym samym GPU (przypis ‡ w Tab. 5.3, CHANGELOG „Idle-GPU Benchmark Refresh”) — stąd P0-08 tylko na bezczynnym GPU [Z].
 
 ---
 
@@ -397,7 +435,7 @@ Przebiegi są sekwencyjne (12 GB VRAM).
 
 **Do promotora (dr inż. A. Stankiewicz):**
 
-1. Obowiązujący rok i data złożenia pracy oraz obrony (PLAN mówi „Grudzień 2025”, metadane pliku: 2026). Czy raport z 15.06 został złożony i przyjęty?
+1. ~~Obowiązujący rok~~ — rozstrzygnięte 2026-12-15: grudzień 2026. Do podania: dokładny dzień złożenia pracy i obrony oraz czy raport z 15.06 został złożony i przyjęty.
 2. Jedna wspólna praca dwóch autorów czy dwie osobne (PLAN §3 „unikalne rozdziały”)? Kto pisze rozdziały wspólne (1, 2, 3, 6)?
 3. Jak liczone jest „min. 50 stron” (z spisami, bibliografią, załącznikami)?
 4. Czy natywny 3D SwinUNETR spełnia wymóg (PLAN: „img_size=(96,96) lub pełny B-scan”, opcjonalnie 3D)? Czy RETFound zastępuje opcjonalny MedSAM2?
@@ -405,21 +443,41 @@ Przebiegi są sekwencyjne (12 GB VRAM).
 6. Czy wymagany jest wspólny projekt W&B/TensorBoard i struktura repo z §8? Prośba o „Kod do statystyki zmian IRF/SRF” (§10).
 7. Wymogi formalne wydziału (streszczenie, oświadczenia, szablon).
 
-**Do Eryka:**
+**Do Eryka — odpowiedzi z paczki** (dane dotarły 2026-12-15; źródło: `docs/results/cnn_vs_transformer.md`, `docs/results/cnn_eryk_experiments.csv`, logi w `docs/source/eryk_experiments/`):
 
-1. nnUNet 2D: wersja, konfiguracja, `fold all` czy 5-fold, czy trening/ocena na dokładnie `splits/{train,val,test}_patients.txt` (56/7/7), wejście (PNG 512×512 czy oryginał).
-2. Definicja mIoU/mDice (z tłem?), DSC/IoU per klasa, HD95/ASD (2D px czy 3D), polityka brakujących klas; czy liczby w Tab. 5.1 to test czy val.
-3. Pliki: wyniki w formacie `metrics.yaml`, maski predykcji dla 674 przekrojów, logi, checkpointy (U-Net ResNet34), czasy inferencji GPU/CPU i sprzęt, liczba parametrów.
-4. Który wiersz CNN jest finalny; kto utrzymuje rozdziały CNN i wspólną tabelę.
+1. **Podział:** ten sam co `splits/test_patients.txt` (7 pacjentów; lista identyczna, ten sam kod i seed 42, `Train=56, Val=7, Test=7`).
+2. **Definicje metryk identyczne:** mIoU/mDice = średnia z 4 klas z tłem; HD95/ASD 2D w pikselach.
+3. **16 przebiegów** (nie 17). Najlepszy: A01 U-Net ResNet34 2D, test mIoU₄ 0,7556 / mDice₄ 0,8536, DSC IRF/SRF/PED 0,752 / 0,868 / 0,804. A01 i A02 mają identyczną konfigurację, a różnią się o 0,021 → ziarno nie jest ustawione. Najlepszy SegFormer-B2 (test11-gold, 0,7529 / 0,8521) to praktycznie remis. Parametry m.in. 24,43 M.
+4. **Sprzęt:** trening na RTX 5070. Benchmark ONNX wyłącznie dla A02: CPU 72,4 ms, GPU 5,8 ms; sprzęt nienazwany w pliku.
+5. **nnU-Net nie ma w paczce** (żadnej konfiguracji, logu ani wyniku).
+
+**Do zapytania Eryka** (otwarte po paczce):
+
+1. Etykiety w `tabela_wyniki.xlsx` (plik nie dotarł; w szczególności etykieta straty A14–A16).
+2. Które przebiegi stoją za Tab. 5.1 w pracy (CLAHE, TTA, MRS 0/20, wejście 1024 px).
+3. Konfiguracja i logi nnU-Net.
+4. Maski predykcji dla 674 przekrojów testowych.
+5. Wersje `segmentation_models_pytorch`, `torch`, `timm`.
+6. Czasy PyTorch GPU + VRAM oraz nazwy sprzętu dla pomiarów PyTorch i ONNX.
+7. Kod/konfiguracje przebiegów A08–A13 i A16 (brak w paczce).
+8. Ziarna / powtórzenia oraz czy `cropped_images` są identyczne z naszymi.
+9. Który wiersz CNN jest finalny i kto utrzymuje rozdziały CNN.
+
+**Poprawki w pracy wynikające z danych Eryka:**
+
+* Tab. 5.1: wiersze CNN nie mają oparcia w paczce (brak proweniencji: CLAHE, TTA, 1024 px, nnU-Net) — oznaczyć albo zastąpić liczbami z `cnn_eryk_experiments.csv`.
+* Tab. 5.3: liczba parametrów 24,44 M odpowiada wariantowi z 3 kanałami wejściowymi (paczka: 24,43 M) — wskazać wariant.
+* „mm” → „px” dla HD95/ASD (I-07).
+* Raportować mIoU₃/mDSC₃ obok mIoU₄/mDice₄ (I-08).
 
 **Do zueps / labu:**
 
-1. Gdzie fizycznie leżą checkpointy test19 (nowy), test20 (nowy) i starsze (test11-gold: `experiments\run_2026-05-29_13-59-49\` [N]) po przeniesieniu repo na `E:`; czy dostępne są katalogi `denoised_images`/`edge_map_images`.
+1. Gdzie fizycznie leżą checkpointy test19 (`experiments\test19\best_model.pth`), test20 i test21 (`outputs\runs\2026-10-08_21-54-27_test19`, `2026-10-14_15-33-33_test20`) i starsze (test11-gold: `experiments\run_2026-05-29_13-59-49\` [N]) po przeniesieniu repo na `E:`; czy dostępne są katalogi `denoised_images`/`edge_map_images`.
 2. Czy `model_swinvit.pt` jest pobrany; faktyczne wersje bibliotek; model CPU (dziś w pracy: „Intel Core i5-8600”, artefakty benchmarków zapisują tylko `CPU`) i na której maszynie mierzono CPU.
-3. Czy checkpointy z P100 (baza SAM test20, ekspert test22, test23) są dostępne dla zueps.
+3. ~~Czy checkpointy z P100 są dostępne dla zueps~~ — rozstrzygnięte: tak, `outputs\p100_models\` na zueps (`p100_test20_base.pth` = test24, `p100_test21_base.pth` = test25, `p100_test22_irf_expert.pth` = ekspert test26, `p100_test23_retfound.pth` = test27).
 
-**Nieznane w repo (do ustalenia przez odpowiedzi powyżej):** termin, status raportu czerwcowego, wspólny/oddzielny charakter pracy,
-źródło „trzeciego” test19 (I-03), czy `mit_b3_sam.yaml` był uruchomiony, proweniencja i definicje liczb CNN.
+**Nieznane w repo (do ustalenia przez odpowiedzi powyżej):** status raportu czerwcowego, dokładny dzień złożenia/obrony, wspólny/oddzielny charakter pracy,
+źródło „trzeciego” test19 (I-03), czy `mit_b3_sam.yaml` był uruchomiony, proweniencja liczb CNN w Tab. 5.1 (definicje metryk potwierdzone).
 
 ---
 
@@ -432,15 +490,15 @@ Obliczenia własne z kolumn per klasa `docs/results/all_experiments.csv`. W kodz
 | test10 (B3, 34 ep.) | 0,6844 | 0,5883 | 0,8014 | 0,7398 |
 | test11-gold (B2) | 0,7529 | 0,6777 | 0,8521 | 0,8064 |
 | test17-standalone (B3, 80 ep.) | 0,7109 | 0,6227 | 0,8224 | 0,7673 |
-| test19 czerwiec (`0851b69`) | 0,7029 | 0,6133 | 0,8150 | 0,7581 |
-| test19 październik (RTX 3060, `experiments/test19`) | 0,7125 | 0,6258 | 0,8220 | 0,7673 |
-| test20 SAM (P100, `c196a76^`) | 0,7035 | 0,6142 | 0,8142 | 0,7572 |
-| test20 RETFound LoRA 80 ep. (RTX 3060, `experiments/test20`) | 0,6744 | 0,5764 | 0,7936 | 0,7302 |
-| test21 ASAM (P100, `c196a76^`) | 0,7005 | 0,6094 | 0,8127 | 0,7547 |
-| test22 hybryda (P100, `c196a76^`) | 0,7233 | 0,6392 | 0,8306 | 0,7783 |
-| test22-calibrated (EXP) | 0,7239 | 0,6395 | 0,8310 | 0,7783 |
-| test23 RETFound (P100, 25 ep.) | 0,6868 | 0,5931 | 0,8023 | 0,7418 |
-| test24 RETFound + ekspert (P100) | 0,7096 | 0,6217 | 0,8211 | 0,7660 |
+| test19 (czerwiec, `0851b69`) | 0,7029 | 0,6133 | 0,8150 | 0,7581 |
+| test20 (październik, RTX 3060) | 0,7125 | 0,6258 | 0,8220 | 0,7673 |
+| test21 RETFound LoRA 80 ep. (RTX 3060) | 0,6744 | 0,5764 | 0,7936 | 0,7302 |
+| test24 SAM (P100) | 0,7035 | 0,6142 | 0,8142 | 0,7572 |
+| test25 ASAM (P100) | 0,7005 | 0,6094 | 0,8127 | 0,7547 |
+| test26 hybryda (P100) | 0,7233 | 0,6392 | 0,8306 | 0,7783 |
+| test26-calibrated (EXP) | 0,7239 | 0,6395 | 0,8310 | 0,7783 |
+| test27 RETFound (P100, 25 ep.) | 0,6868 | 0,5931 | 0,8023 | 0,7418 |
+| test28 RETFound + ekspert (P100) | 0,7096 | 0,6217 | 0,8211 | 0,7660 |
 
 Dla porównania z CNN (nnU-Net 0,7141 / 0,8332; U-Net ResNet34 0,7446 / 0,8459) potrzebna jest definicja po stronie Eryka [N].
 
@@ -448,12 +506,12 @@ Dla porównania z CNN (nnU-Net 0,7141 / 0,8332; U-Net ResNet34 0,7446 / 0,8459) 
 
 | Przebieg | GPU | Czas | Źródło |
 |---|---|---|---|
-| B2, 80 ep. (nowy test19, 2026-10-08/09) | RTX 3060 | 11 h 24 min trening (21:54 → 09:18) + 2 min 52 s ewaluacja; peak VRAM 9374 MB | `experiments/test19/experiment.log` |
+| B2, 80 ep. (test20, 2026-10-08/09) | RTX 3060 | 11 h 24 min trening (21:54 → 09:18) + 2 min 52 s ewaluacja; peak VRAM 9374 MB | `experiments/test20/experiment.log` |
 | B3, 80 ep. (test17, 2026-06-06/08) | RTX 3060 | 27 h 07 min; 19,5–20 min/epokę | `git show 4657305:experiments/test17/experiment.log` |
 | B2, 80 ep. (test18, 2026-06-08) | RTX 3060 | 11 h 34 min; ≈ 8,8 min/epokę | `git show 4657305:experiments/test18/experiment.log` |
-| RETFound LoRA + detail, 80 ep. (nowy test20, 2026-10-14/15) | RTX 3060 | ≈ 24 h (18 min/epokę) + 11 min ewaluacja; peak VRAM 5868 MB | `experiments/test20/experiment.log` |
-| RETFound nodetail (test21, nieudany) | RTX 3060 | 17,2 min na epokę 1 → ≈ 7,2 h / 25 ep. | `experiments/test21/experiment.log` |
-| RETFound frozen (test22, nieudany) | RTX 3060 | 7,2 min na epokę 1 → ≈ 3 h / 25 ep. | `experiments/test22/experiment.log` |
-| B2 + SAM, 80 ep. (stary test20) | P100 | 31 h 09 min; ≈ 23,3 min/epokę | `git show c196a76^:experiments/test20/experiment.log` |
-| Ekspert B0 60 ep. + sweep + ewaluacja (stary test22) | P100 | 3 h 32 min; ≈ 3,3 min/epokę | `git show c196a76^:experiments/test22/experiment.log` |
-| RETFound LoRA, 25 ep. (test23) | P100 | ≈ 1 h/epokę | `EXP` (test23) |
+| RETFound LoRA + detail, 80 ep. (test21, 2026-10-14/15) | RTX 3060 | ≈ 24 h (18 min/epokę) + 11 min ewaluacja; peak VRAM 5868 MB | `experiments/test21/experiment.log` |
+| RETFound nodetail (test22, nieudany) | RTX 3060 | 17,2 min na epokę 1 → ≈ 7,2 h / 25 ep. | `experiments/test22/experiment.log` |
+| RETFound frozen (test23, nieudany) | RTX 3060 | 7,2 min na epokę 1 → ≈ 3 h / 25 ep. | `experiments/test23/experiment.log` |
+| B2 + SAM, 80 ep. (test24) | P100 | 31 h 09 min; ≈ 23,3 min/epokę | `experiments/test24/experiment.log` |
+| Ekspert B0 60 ep. + sweep + ewaluacja (test26) | P100 | 3 h 32 min; ≈ 3,3 min/epokę | `experiments/test26/experiment.log` |
+| RETFound LoRA, 25 ep. (test27) | P100 | ≈ 1 h/epokę | `EXP` (test27) |

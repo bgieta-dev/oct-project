@@ -3,8 +3,10 @@ from typing import Tuple
 import numpy as np
 import torch
 import torch.nn.functional as F
+from transformers import SegformerImageProcessor
+
 from octseg.config import Config
-from octseg.model import build_processor, load_2d_model, load_segformer
+from octseg.model import load_segformer
 from octseg.postprocess import apply_thresholds, clean_regions, predict_logits, sharpen_ped
 
 ENSEMBLE_MODES = ("soft", "hard", "replace")
@@ -52,9 +54,9 @@ class HybridInference:
         self.irf_min_region_size = cfg.HYBRID_IRF_MIN_REGION_SIZE if irf_min_region_size is None else irf_min_region_size
         self.irf_override = cfg.HYBRID_IRF_OVERRIDE if irf_override is None else irf_override
 
-        self.base_model = load_2d_model(cfg, base_model_path)
+        self.base_model = load_segformer(cfg, base_model_path)
         self.expert_model = load_segformer(expert_cfg, expert_model_path)
-        self.processor = build_processor(cfg)
+        self.processor = SegformerImageProcessor.from_pretrained(cfg.MODEL_NAME)
 
     def _merge(self, base_probs, expert_irf_prob):
         """Merges class probabilities [C,H,W] with the expert IRF map [H,W] into a label mask."""
@@ -142,19 +144,16 @@ class HybridInference:
 
         Args:
             image_np: [H, W, 3] image from OCTDataset (``orig_img``).
-            return_attention: also return the base model's encoder-block-5 attention map (SegFormer bases only).
+            return_attention: also return the base model's encoder-block-5 attention map.
 
         Returns:
             Mask [H, W] (0=BG, 1=IRF, 2=SRF, 3=PED); with `return_attention`, ``(mask, attention_map)``.
-            ``attention_map`` is None when the base model is not SegFormer (``cfg.ARCH != "segformer"``).
         """
         base_probs, expert_irf_prob = self.probabilities(image_np)
         mask = self.postprocess(base_probs, expert_irf_prob)
 
         if not return_attention:
             return mask
-        if self.cfg.ARCH != "segformer":
-            return mask, None
         pixel_values = self.processor(images=image_np, return_tensors="pt").pixel_values.to(self.device)
         att = self.base_model(pixel_values=pixel_values, output_attentions=True).attentions[5]
         spatial_att = torch.mean(torch.mean(att, dim=1), dim=1)

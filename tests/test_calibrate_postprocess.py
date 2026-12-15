@@ -353,7 +353,7 @@ def test_calibrate_postprocess_full_flow(tmp_path):
         assert "val_baseline" in results
         assert "val_calibrated" in results
         assert "grid_rows" in results
-        assert "test_baseline_test22" in results
+        assert "test_baseline_test26" in results
         assert "test_uncalibrated" in results
         assert "test_calibrated" in results
         assert "comparison" in results

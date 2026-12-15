@@ -1,6 +1,6 @@
 # torch must be installed per platform (this host: 2.11.0+rocm7.2; lab machine: CUDA build).
 # See https://pytorch.org/get-started/locally/
-torch>=2.6.0
+torch==2.11.0
 transformers==5.7.0
 albumentations==2.0.8
 numpy==2.4.3
@@ -15,5 +15,3 @@ python-dotenv==1.2.2
 requests==2.33.1
 monai==1.6.1
 einops==0.8.2
-timm==1.0.30
-peft==0.21.2

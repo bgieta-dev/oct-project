@@ -45,7 +45,7 @@ octseg/            importable package (run modules with `python -m octseg.<modul
   pipeline_hybrid.py turnkey: train expert -> val sweep -> test eval [-> experiments/testN]
   run_series.py      several configs as consecutive testN experiments
   train_expert.py    binary IRF expert
-configs/           base.yaml, sam_adamw.yaml, test21.yaml, irf_expert.yaml, hybrid.yaml, swin_unetr_3d.yaml,
+configs/           base.yaml, sam_adamw.yaml, test25.yaml, irf_expert.yaml, hybrid.yaml, swin_unetr_3d.yaml,
                    retfound_lora.yaml, retfound_lora_nodetail.yaml, retfound_frozen.yaml
 splits/            train/val/test patient lists (frozen, seed 42)
 tests/             pytest (synthetic data, CPU, seconds)
@@ -54,7 +54,7 @@ scripts/           run.sh / run.bat (pipeline + auto-promotion), run_hybrid_p100
                    run_remote_calibrate.sh / .bat, run_retfound_ablation.sh / .bat,
                    run_p100.sh, run_remote_p100.sh / .bat, git_update.sh / .bat,
                    recover_gpu.ps1 / .bat (wrappers of the root scripts)
-run.sh / run.bat   root local launcher (runs configs/test21.yaml by default, auto-promotes, calls git_update)
+run.sh / run.bat   root local launcher (runs configs/test25.yaml by default, auto-promotes, calls git_update)
 run_hybrid_p100.sh / .bat  dedicated P100 hybrid runner (frees container VRAM, auto-promotes, syncs to git)
 run_calibrate_p100.sh / .bat P100 post-processing calibration runner (frees container VRAM, runs sweep)
 run_remote_p100.sh / .bat  remote P100 launcher (SSH connects to 192.168.1.131, pulls git, launches/attaches tmux)
@@ -63,7 +63,7 @@ run_remote_calibrate.sh / .bat remote calibration launcher (SSH connects to 192.
 git_update.sh/.bat git add + commit + pull --rebase + push
 recover_gpu.ps1/.bat  Windows: recover an NVIDIA GPU reported as "GPU is lost" without a reboot (admin)
 docs/              documentation (see "Documentation" below); thesis/ holds the LaTeX sources
-experiments/       frozen history: test19..test24, benchmarks/, legacy_root/ (test2..test18 in git history, commit 4657305)
+experiments/       frozen history: test19..test28 (numbered by run date), benchmarks/, legacy_root/ (test2..test18 in git history, commit 4657305)
 outputs/           gitignored: new runs, evaluations, sweeps, benchmarks, checkpoints
 data_folder/       gitignored: dataset
 analysis/          gitignored: unrelated code from another project (kept for reference)
@@ -138,8 +138,8 @@ reported runs live on the lab machine (see [docs/EXPERIMENTS.md](docs/EXPERIMENT
 | [docs/ROADMAP.md](docs/ROADMAP.md) | current status and next runs |
 | [docs/GAP_ANALYSIS.md](docs/GAP_ANALYSIS.md) | what is still missing for the thesis (Polish, requirement matrix, P0/P1/P2 list) |
 | [docs/INFRASTRUCTURE.md](docs/INFRASTRUCTURE.md) | hosts (zueps primary, P100 supplementary), access, disk rules, run procedure (Polish) |
-| [docs/results/](docs/results/) | `all_experiments.csv`, `benchmarks.csv` |
-| [docs/source/](docs/source/) | supervisor's thesis plan (`plan_pracy_OCT_segmentacja.docx`) |
+| [docs/results/](docs/results/) | `all_experiments.csv`, `benchmarks.csv`, `test_numbering.csv` (old id -> chronological id, run times, hosts, checkpoint locations), `cnn_eryk_experiments.csv`, `cnn_vs_transformer.md` |
+| [docs/source/](docs/source/) | supervisor's thesis plan (`plan_pracy_OCT_segmentacja.docx`), `eryk_experiments/` (CNN logs, code, ONNX benchmark) |
 | [docs/archive/reports/](docs/archive/reports/) | original two-week progress report |
 | [docs/guardrails/SOURCES.md](docs/guardrails/SOURCES.md) | provenance of the tooling guardrails |
 | `CHANGELOG.md` | changes per release |

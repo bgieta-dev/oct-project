@@ -95,8 +95,8 @@ def _format_metrics_line(label: str, row: Dict[str, Any]) -> str:
 
 def sweep_hybrid(base_weights: str, expert_weights: str, output_dir: str, cfg: Config, expert_cfg: Config, split: str = "val") -> Dict[str, Any]:
     """Sweeps hybrid ensemble hyperparameter combinations on the given split."""
-    if cfg.ARCH not in ("segformer", "retfound") or expert_cfg.ARCH != "segformer":
-        raise ValueError("Hybrid sweep requires base ARCH in ('segformer', 'retfound') and expert ARCH='segformer'")
+    if cfg.ARCH != "segformer" or expert_cfg.ARCH != "segformer":
+        raise ValueError("Hybrid sweep requires ARCH=segformer")
 
     os.makedirs(output_dir, exist_ok=True)
     log.info(f"--- STARTING HYBRID SWEEP (split={split}) ---")

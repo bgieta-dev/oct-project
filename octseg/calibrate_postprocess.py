@@ -32,7 +32,7 @@ PED_SHARPEN_FACTORS = [0.0, 0.3, 0.7, 1.0]
 VOLUMETRIC_FILTER_OPTIONS = [False, True]
 MIN_SLICES = 2
 
-TEST22_BASELINE: Dict[str, Any] = {
+TEST26_BASELINE: Dict[str, Any] = {
     "mIoU": 0.7233,
     "mDice": 0.8306,
     "mHD95": 73.82,
@@ -459,19 +459,19 @@ def calibrate_postprocess(
             "mDice": float(test_calibrated["mDice"] - test_uncalibrated["mDice"]),
             "mHD95": float(test_calibrated["mHD95"] - test_uncalibrated["mHD95"]),
         }
-        delta_vs_t22 = {
-            "mIoU": float(test_calibrated["mIoU"] - TEST22_BASELINE["mIoU"]),
-            "mDice": float(test_calibrated["mDice"] - TEST22_BASELINE["mDice"]),
-            "mHD95": float(test_calibrated["mHD95"] - TEST22_BASELINE["mHD95"]),
+        delta_vs_t26 = {
+            "mIoU": float(test_calibrated["mIoU"] - TEST26_BASELINE["mIoU"]),
+            "mDice": float(test_calibrated["mDice"] - TEST26_BASELINE["mDice"]),
+            "mHD95": float(test_calibrated["mHD95"] - TEST26_BASELINE["mHD95"]),
         }
 
         log.info("=" * 70)
-        log.info("TEST SPLIT COMPARISON: CALIBRATED vs UNCALIBRATED BASE vs TEST22")
+        log.info("TEST SPLIT COMPARISON: CALIBRATED vs UNCALIBRATED BASE vs TEST26")
         log.info("=" * 70)
         log.info(
-            f"test22 Milestone : mIoU: {TEST22_BASELINE['mIoU']:.4f} | "
-            f"mDice: {TEST22_BASELINE['mDice']:.4f} | "
-            f"mHD95: {TEST22_BASELINE['mHD95']:.2f} mm"
+            f"test26 Milestone : mIoU: {TEST26_BASELINE['mIoU']:.4f} | "
+            f"mDice: {TEST26_BASELINE['mDice']:.4f} | "
+            f"mHD95: {TEST26_BASELINE['mHD95']:.2f} mm"
         )
         log.info(
             f"Uncalibrated Base: mIoU: {test_uncalibrated['mIoU']:.4f} | "
@@ -489,9 +489,9 @@ def calibrate_postprocess(
             f"Delta mHD95: {delta_vs_uncal['mHD95']:+.2f} mm"
         )
         log.info(
-            f"Delta vs test22       : Delta mIoU: {delta_vs_t22['mIoU']:+.4f} | "
-            f"Delta mDice: {delta_vs_t22['mDice']:+.4f} | "
-            f"Delta mHD95: {delta_vs_t22['mHD95']:+.2f} mm"
+            f"Delta vs test26       : Delta mIoU: {delta_vs_t26['mIoU']:+.4f} | "
+            f"Delta mDice: {delta_vs_t26['mDice']:+.4f} | "
+            f"Delta mHD95: {delta_vs_t26['mHD95']:+.2f} mm"
         )
 
         for c in range(1, cfg.NUM_LABELS):
@@ -499,18 +499,18 @@ def calibrate_postprocess(
             log.info(
                 f"Class {c} ({c_name}): "
                 f"IoU {test_uncalibrated['class_ious'][c]:.4f} -> {test_calibrated['class_ious'][c]:.4f} "
-                f"(test22: {TEST22_BASELINE['class_ious'].get(c, 0.0):.4f}) | "
+                f"(test26: {TEST26_BASELINE['class_ious'].get(c, 0.0):.4f}) | "
                 f"Dice {test_uncalibrated['class_dices'][c]:.4f} -> {test_calibrated['class_dices'][c]:.4f} "
-                f"(test22: {TEST22_BASELINE['class_dices'].get(c, 0.0):.4f}) | "
+                f"(test26: {TEST26_BASELINE['class_dices'].get(c, 0.0):.4f}) | "
                 f"HD95 {test_uncalibrated['class_hd95'][c]:.2f} -> {test_calibrated['class_hd95'][c]:.2f} mm"
             )
 
-        results["test_baseline_test22"] = TEST22_BASELINE
+        results["test_baseline_test26"] = TEST26_BASELINE
         results["test_uncalibrated"] = test_uncalibrated
         results["test_calibrated"] = test_calibrated
         results["comparison"] = {
             "delta_vs_uncalibrated": delta_vs_uncal,
-            "delta_vs_test22": delta_vs_t22,
+            "delta_vs_test26": delta_vs_t26,
         }
 
     results_yaml_path = os.path.join(output_dir, "calibration_results.yaml")
