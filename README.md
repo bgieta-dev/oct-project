@@ -22,8 +22,8 @@ maps for interpretability. Methods are described in [docs/METHODS.md](docs/METHO
 
 Test 18 trades overlap for sensitivity (Tversky 0.1/0.9, IRF threshold 0.30). The full run history is in
 [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md). Test 19 retrained the SegFormer-B2 base (mIoU 0.7029, mDice 0.8150,
-IRF / SRF / PED Dice 0.6958 / 0.8222 / 0.7564); its IRF expert and hybrid have not been run yet, see
-[docs/ROADMAP.md](docs/ROADMAP.md). Reported numbers were produced on the Windows lab machine with the code of the
+IRF / SRF / PED Dice 0.6958 / 0.8222 / 0.7564; recheck with this package: mIoU 0.7058); its IRF expert is being
+trained and the hybrid has not been evaluated yet, see [docs/ROADMAP.md](docs/ROADMAP.md). Reported numbers were produced on the Windows lab machine with the code of the
 corresponding `experiments/test*/` snapshot, not with this refactored package.
 
 ## Layout
@@ -62,8 +62,8 @@ run_remote_hybrid.sh / .bat remote hybrid launcher (SSH connects to 192.168.1.13
 run_remote_calibrate.sh / .bat remote calibration launcher (SSH connects to 192.168.1.131, runs oct_calibrate tmux session)
 git_update.sh/.bat git add + commit + pull --rebase + push
 recover_gpu.ps1/.bat  Windows: recover an NVIDIA GPU reported as "GPU is lost" without a reboot (admin)
-docs/              METHODS.md, EXPERIMENTS.md, ROADMAP.md, archive/, thesis/ (LaTeX sources)
-experiments/       frozen history: test19 + legacy_root/ (test2..test18 in git history, commit 4657305)
+docs/              documentation (see "Documentation" below); thesis/ holds the LaTeX sources
+experiments/       frozen history: test19..test24, benchmarks/, legacy_root/ (test2..test18 in git history, commit 4657305)
 outputs/           gitignored: new runs, evaluations, sweeps, benchmarks, checkpoints
 data_folder/       gitignored: dataset
 analysis/          gitignored: unrelated code from another project (kept for reference)
@@ -126,6 +126,29 @@ checkpoint. Missing or mismatching checkpoints raise an error instead of silentl
 
 `*.pth` files are never committed. No SegFormer checkpoint is stored in this repository; the checkpoints of the
 reported runs live on the lab machine (see [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md)).
+
+## Documentation
+
+| file | content |
+| :--- | :--- |
+| `README.md` | this overview, setup, usage |
+| `AGENTS.md` | repository conventions and invariants for coding agents |
+| [docs/METHODS.md](docs/METHODS.md) | methods as implemented in `octseg/` (Polish) |
+| [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md) | run history, index of `experiments/`, promotion procedure |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | current status and next runs |
+| [docs/GAP_ANALYSIS.md](docs/GAP_ANALYSIS.md) | what is still missing for the thesis (Polish, requirement matrix, P0/P1/P2 list) |
+| [docs/INFRASTRUCTURE.md](docs/INFRASTRUCTURE.md) | hosts (zueps primary, P100 supplementary), access, disk rules, run procedure (Polish) |
+| [docs/results/](docs/results/) | `all_experiments.csv`, `benchmarks.csv` |
+| [docs/source/](docs/source/) | supervisor's thesis plan (`plan_pracy_OCT_segmentacja.docx`) |
+| [docs/archive/reports/](docs/archive/reports/) | original two-week progress report |
+| [docs/guardrails/SOURCES.md](docs/guardrails/SOURCES.md) | provenance of the tooling guardrails |
+| `CHANGELOG.md` | changes per release |
+
+Regenerate the results sheets after editing `docs/EXPERIMENTS.md` or promoting runs:
+
+```bash
+python scripts/build_results_csv.py
+```
 
 ## Thesis
 

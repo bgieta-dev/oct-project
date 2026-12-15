@@ -1,7 +1,8 @@
 # Metodologia
 
-Opis metod zgodny z kodem w `octseg/` (wersja po reorganizacji). Zastępuje `Dokumentacja.md` i `summary.md`
-(oryginały w `docs/archive/`); niezgodności z kodem zostały poprawione (patrz "Różnice względem starych opisów").
+Opis metod zgodny z kodem w `octseg/` (wersja po reorganizacji). Zastępuje dawne `Dokumentacja.md` i `summary.md`
+(usunięte; wersje historyczne: `git show c3e351b:docs/archive/<plik>`); niezgodności z kodem zostały poprawione
+(patrz "Różnice względem starych opisów").
 
 ## 1. Zadanie i dane
 
@@ -20,7 +21,10 @@ nabłonka barwnikowego).
 
 * SegFormer **MiT-B2** (`nvidia/mit-b2`, wagi ImageNet), 4 klasy; dropout 0,2 (hidden/attention/classifier).
   Mniejsze modele (B0) i większe (B3) wybiera się w YAML-u; rozmiar batcha wynika z backbone'u
-  (B2/B3: 8 × 4 akumulacje, B0/B1: 16 × 2; efektywny batch = 32).
+  (B2/B3: 8 × 4 akumulacje, B0/B1: 16 × 2; efektywny batch = 32). B2 jest kompromisem dla małej kohorty
+  (56 pacjentów treningowych): MiT-B3 (44 M parametrów) nie przewyższył B2 na zbiorze testowym (podejrzenie
+  zapamiętywania szumu plamkowego); szczegóły w `docs/EXPERIMENTS.md` (test10, test17), porównanie ilościowe — zadanie R-7
+  w `docs/GAP_ANALYSIS.md`.
 * Optymalizator **AdamW**, `lr = 5e-5`, `weight_decay = 5e-2`, przycinanie gradientu do normy 1,0, AMP.
 * Opcjonalna regularyzacja geometrii funkcji straty: **SAM (Sharpness-Aware Minimization)** (Foret et al., 2021) oraz **ASAM (Adaptive SAM)** (Kwon et al., 2021) z bazowym optymalizatorem AdamW (`configs/sam_adamw.yaml`, `configs/test21.yaml`, `USE_SAM: true`). SAM minimalizuje jednocześnie wartość funkcji straty oraz jej lokalną ostrość: $\min_w \max_{\|\epsilon\|_2 \le \rho} \mathcal{L}(w + \epsilon)$. W wariancie adaptacyjnym (`SAM_ADAPTIVE: true`, $\rho = 0{,}5$, $\eta = 0{,}01$) perturbacja jest niezmiennicza względem skali wag: $T_w = |w| + \eta$, $e_w = \rho \frac{T_w^2 \odot \nabla_w \mathcal{L}}{\| T_w \odot \nabla_w \mathcal{L} \|_2}$, co chroni drobne filtry mikrotorbieli (IRF) w początkowych blokach MiT przed nadmiernym wygładzeniem gradientowym przy zachowaniu silnej regularyzacji dużych macierzy projekcji. W pełni kompatybilny z AMP GradScaler i wielokrotną akumulacją gradientów (`octseg/optim.py`).
 * Harmonogram: **cosinusowy z rozgrzewką** (`get_cosine_schedule_with_warmup`, 15 epok rozgrzewki, krok po epoce),
@@ -40,6 +44,7 @@ nabłonka barwnikowego).
 Potok wnioskowania dla jednego przekroju:
 
 1. **TTA**: skale 0,8 / 1,0 / 1,2 × (oryginał + odbicie poziome), uśrednienie logitów (`predict_logits`).
+   Wieloskalowość ma zrównoważyć różną skalę mikrometr/piksel urządzeń (Cirrus, Spectralis, Topcon).
 2. softmax → **wyostrzenie PED** (filtr 3×3 `[[0,-1,0],[-1,5,-1],[0,-1,0]]` na mapie prawdopodobieństwa klasy 3).
 3. **Progi kliniczne zamiast argmax** (odwrotny priorytet — IRF zapisywany jako ostatni):
    IRF 0,30, SRF 0,80, PED 0,80 (`apply_thresholds`).
@@ -68,7 +73,7 @@ Tversky α = 0,3 / β = 0,7, wagi klas [1; 8]). Oba modele dostają ten sam obra
   `min`, `confidence`; waga eksperta 0,4), potem wyostrzenie PED, progi (IRF 0,25) i czyszczenie
   (minimalny region IRF 12 px, SRF/PED 80 px). Domyślnie IRF nie nadpisuje SRF/PED (`irf_override: false`);
 * tryb **hard**: maska bazowa + dodanie IRF tam, gdzie ekspert przekracza próg, wyłącznie nad tłem/IRF;
-* tryb **replace** (logika z `IRF_EXPERT_PLAN.md`): z maski bazowej (progi bez nadpisywania przez IRF) zostają SRF
+* tryb **replace** (pierwotny plan eksperta IRF): z maski bazowej (progi bez nadpisywania przez IRF) zostają SRF
   i PED, IRF bazy jest usuwany, a IRF eksperta (prawdopodobieństwo > progu eksperta, 0,25 w
   `configs/irf_expert.yaml`) jest wpisywany tylko na tło. Planowany krok "OR przy pewności eksperta > 0,7" nie
   wymaga osobnego kodu — próg 0,25 obejmuje już każdy piksel powyżej 0,7.

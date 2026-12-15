@@ -1,7 +1,7 @@
 # AGENTS.md
 
 ## Purpose
-OCT retinal fluid segmentation (IRF / SRF / PED) on the RETOUCH dataset: SegFormer (MiT) 2.5D baseline, plus a pure-transformer RETFound-OCT + LoRA model (`ARCH: retfound`) and a native 3D SwinUNETR (`ARCH: swin_unetr_3d`). Part of an engineering thesis at Poznan University of Technology (this repo = Maksymilian's transformer part). Details: `README.md`, `docs/METHODS.md` (Polish), `docs/EXPERIMENTS.md`, `docs/ROADMAP.md`.
+OCT retinal fluid segmentation (IRF / SRF / PED) on the RETOUCH dataset: SegFormer (MiT) 2.5D baseline, plus a pure-transformer RETFound-OCT + LoRA model (`ARCH: retfound`) and a native 3D SwinUNETR (`ARCH: swin_unetr_3d`). Part of an engineering thesis at Poznan University of Technology (this repo = Maksymilian's transformer part). Details: `README.md` (docs map), `docs/METHODS.md` (Polish), `docs/EXPERIMENTS.md`, `docs/ROADMAP.md`, `docs/GAP_ANALYSIS.md` (what is missing for the thesis), `docs/INFRASTRUCTURE.md` (hosts: zueps primary, P100 supplementary).
 
 ## Layout
 - `octseg/` importable package; run modules via `python -m octseg.<module>` (config, dataset, splits, losses, metrics, postprocess, model, train, train_expert, evaluate, evaluate_hybrid, hybrid_inference, sweep_hybrid, benchmark, volume_data, train3d, evaluate3d, attention_visualizer, pipeline, run_series, viz, runs).
@@ -10,8 +10,8 @@ OCT retinal fluid segmentation (IRF / SRF / PED) on the RETOUCH dataset: SegForm
 - `tests/` pytest, synthetic data, CPU.
 - `scripts/` `run.sh` / `run.bat` (pipeline with `--promote`), `run_retfound_ablation.sh` / `.bat` (three RETFound configs via `run_series`), `git_update.sh` / `.bat` and `recover_gpu.ps1` / `.bat` (wrappers of the root scripts).
 - Root: `git_update.sh` / `.bat` (add, commit, `pull --rebase`, push), `recover_gpu.ps1` / `.bat` (Windows, admin: recover an NVIDIA GPU after `nvidia-smi` "GPU is lost").
-- `docs/` METHODS, EXPERIMENTS, ROADMAP, `archive/`, `thesis/` (LaTeX).
-- `experiments/` frozen history — do not edit. Tracked: `test19`, `legacy_root/`; `test2`..`test18` were removed from the working tree in commit `0851b69` and live in commit `4657305`. Index of all runs: `docs/EXPERIMENTS.md`.
+- `docs/` METHODS, EXPERIMENTS, ROADMAP, GAP_ANALYSIS, INFRASTRUCTURE, `results/` (CSV sheets, regenerate with `python scripts/build_results_csv.py`), `source/` (supervisor's plan), `archive/reports/` (student report), `guardrails/SOURCES.md`, `thesis/` (LaTeX).
+- `experiments/` frozen history — do not edit. Tracked: `test19`..`test24`, `benchmarks/`, `legacy_root/` (`test19`..`test22` mix files of two runs, see the note in `docs/EXPERIMENTS.md`); `test2`..`test18` were removed from the working tree in commit `0851b69` and live in commit `4657305`. Index of all runs: `docs/EXPERIMENTS.md`.
 - Gitignored: `outputs/` (runs, checkpoints), `data_folder/` (dataset), `analysis/` (unrelated code from another project).
 - `.omp/agents/` domain-specific ML and thesis specialists (generic roles route to global OMP / ECC archetypes).
 
@@ -41,7 +41,7 @@ Data: `data_folder/cropped_images/` + `data_folder/cropped_masks/`, names `{devi
 - Model code paths dispatch on `cfg.ARCH` (`segformer` | `retfound` | `swin_unetr_3d`), never on `MODEL_NAME`. Expert, hybrid, sweep and attention maps are SegFormer-only and raise otherwise.
 - Ruff excludes `experiments`, `docs/thesis`, `analysis`, `venv` (see `pyproject.toml`); pytest `testpaths = ["tests"]`.
 - Reported results come from the old `experiments/test*/` snapshots on the lab machine (test2..test19), not this refactored package.
-- Docs: `CHANGELOG.md` and `ORGANIZATION_PLAN.md` exist at repo root.
+- Docs: `CHANGELOG.md` at repo root; no planning/notes files outside `docs/`.
 
 ## Guardrails
 - Tooling: Python 3.13 (`.python-version`). `uv` preferred: `uv venv --python 3.13 venv && uv pip install -r requirements.txt -r requirements-dev.txt`.

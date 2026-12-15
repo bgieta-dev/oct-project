@@ -5,7 +5,27 @@ root-level leftovers). Those snapshots are evidence: their code uses the old fla
 refactored**. They are excluded from ruff/pytest (`pyproject.toml`). Commit `0851b69` ("test19") removed
 `experiments/test2` … `test18` from the working tree; the last committed version of all of them is in commit
 `4657305` (`git show 4657305:experiments/test18/experiment.log`, `git checkout 4657305 -- experiments/test18`).
-Only `test19` and `legacy_root/` are currently tracked.
+Tracked now: `test19` … `test24`, `benchmarks/`, `legacy_root/` and the `series_*.md` summaries.
+
+> **Note — numbering collision `test19` … `test22` (unresolved; added 2026-12-15, history rows below unchanged).**
+> The lab PC (zueps, RTX 3060) and the P100 numbered runs independently. Commit `c196a76`
+> ("experiments_sync_test19-22_from_lab_pc") synced the lab PC runs into the same directories, so
+> `experiments/test19` … `test22` now mix files of two different runs. The index rows and the `test19` … `test22`
+> sections below describe the **older** runs (test19: SegFormer-B2 base of 2026-06-18; test20: SAM-AdamW, P100;
+> test21: ASAM, P100; test22: hybrid, P100). The newer files in the directories belong to:
+>
+> * `test19`: re-run of 2026-10-08 on the RTX 3060 (`metrics.yaml` 0.7125 / 0.8220, `config.yaml`, `git.txt`,
+>   attention maps `*_block{0..15}.png`); the flat June snapshot (`config.py`, `main.py`, …) is the older run;
+> * `test20`: RETFound-OCT + LoRA, 80 epochs (`config.yaml`, `metrics.yaml` 0.6744 / 0.7936, `experiment.log`);
+> * `test21`: RETFound `nodetail` ablation (`config.yaml`, `experiment.log`) — **FAILED** after epoch 1
+>   (`torch.save` crash, full `C:` disk); `metrics.yaml` 0.7005 in that directory belongs to the old ASAM run;
+> * `test22`: RETFound `frozen` ablation (`config.yaml`, `experiment.log`) — **FAILED** the same way; `metrics.yaml`
+>   0.7233 belongs to the old hybrid run.
+>
+> Older file versions: `git show c196a76^:experiments/<testN>/<file>`. Per-record provenance, status and source of
+> every number: `docs/results/all_experiments.csv` (regenerate with `python scripts/build_results_csv.py`). Until the
+> collision is resolved, quote a result together with its host/date, not by the directory name alone. `test23`,
+> `test24` and `benchmarks/` are unaffected; the next free number is `test25`.
 
 ## Index
 
