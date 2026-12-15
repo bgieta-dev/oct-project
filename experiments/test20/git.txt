@@ -1,4 +1,61 @@
-commit: ad703cf83acf6041312f9d52b42bd8fcead73532
+commit: 0fb89aaa1527e528f82b28203d66770577549429
 
 status (porcelain):
-?? train.log
+ M experiments/test19/experiment.log
+ M experiments/test19/metrics.png
+ M experiments/test19/predictions.png
+ M experiments/test19/requirements.txt
+?? experiments/test19/attention_maps/att_idx283_SRF_block0.png
+?? experiments/test19/attention_maps/att_idx283_SRF_block1.png
+?? experiments/test19/attention_maps/att_idx283_SRF_block10.png
+?? experiments/test19/attention_maps/att_idx283_SRF_block11.png
+?? experiments/test19/attention_maps/att_idx283_SRF_block12.png
+?? experiments/test19/attention_maps/att_idx283_SRF_block13.png
+?? experiments/test19/attention_maps/att_idx283_SRF_block14.png
+?? experiments/test19/attention_maps/att_idx283_SRF_block15.png
+?? experiments/test19/attention_maps/att_idx283_SRF_block2.png
+?? experiments/test19/attention_maps/att_idx283_SRF_block3.png
+?? experiments/test19/attention_maps/att_idx283_SRF_block4.png
+?? experiments/test19/attention_maps/att_idx283_SRF_block5.png
+?? experiments/test19/attention_maps/att_idx283_SRF_block6.png
+?? experiments/test19/attention_maps/att_idx283_SRF_block7.png
+?? experiments/test19/attention_maps/att_idx283_SRF_block8.png
+?? experiments/test19/attention_maps/att_idx283_SRF_block9.png
+?? experiments/test19/attention_maps/att_idx331_IRF_block0.png
+?? experiments/test19/attention_maps/att_idx331_IRF_block1.png
+?? experiments/test19/attention_maps/att_idx331_IRF_block10.png
+?? experiments/test19/attention_maps/att_idx331_IRF_block11.png
+?? experiments/test19/attention_maps/att_idx331_IRF_block12.png
+?? experiments/test19/attention_maps/att_idx331_IRF_block13.png
+?? experiments/test19/attention_maps/att_idx331_IRF_block14.png
+?? experiments/test19/attention_maps/att_idx331_IRF_block15.png
+?? experiments/test19/attention_maps/att_idx331_IRF_block2.png
+?? experiments/test19/attention_maps/att_idx331_IRF_block3.png
+?? experiments/test19/attention_maps/att_idx331_IRF_block4.png
+?? experiments/test19/attention_maps/att_idx331_IRF_block5.png
+?? experiments/test19/attention_maps/att_idx331_IRF_block6.png
+?? experiments/test19/attention_maps/att_idx331_IRF_block7.png
+?? experiments/test19/attention_maps/att_idx331_IRF_block8.png
+?? experiments/test19/attention_maps/att_idx331_IRF_block9.png
+?? experiments/test19/attention_maps/att_idx556_PED_block0.png
+?? experiments/test19/attention_maps/att_idx556_PED_block1.png
+?? experiments/test19/attention_maps/att_idx556_PED_block10.png
+?? experiments/test19/attention_maps/att_idx556_PED_block11.png
+?? experiments/test19/attention_maps/att_idx556_PED_block12.png
+?? experiments/test19/attention_maps/att_idx556_PED_block13.png
+?? experiments/test19/attention_maps/att_idx556_PED_block14.png
+?? experiments/test19/attention_maps/att_idx556_PED_block15.png
+?? experiments/test19/attention_maps/att_idx556_PED_block2.png
+?? experiments/test19/attention_maps/att_idx556_PED_block3.png
+?? experiments/test19/attention_maps/att_idx556_PED_block4.png
+?? experiments/test19/attention_maps/att_idx556_PED_block5.png
+?? experiments/test19/attention_maps/att_idx556_PED_block6.png
+?? experiments/test19/attention_maps/att_idx556_PED_block7.png
+?? experiments/test19/attention_maps/att_idx556_PED_block8.png
+?? experiments/test19/attention_maps/att_idx556_PED_block9.png
+?? experiments/test19/config.yaml
+?? experiments/test19/failures/
+?? experiments/test19/git.txt
+?? experiments/test19/metrics.yaml
+?? experiments/test19/splits/
+?? experiments/test19/src/
