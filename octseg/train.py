@@ -76,7 +76,7 @@ def validate(model, val_loader, cfg):
             labels_np = labels_batch.cpu().numpy()
 
             min_sizes = cfg.CLASS_MIN_REGION_SIZES or cfg.MIN_REGION_SIZE
-            irf_open = getattr(cfg, "IRF_OPEN", False)
+            irf_open = cfg.IRF_OPEN
             if cfg.MIN_REGION_SIZE > 0 or cfg.CLASS_MIN_REGION_SIZES:
                 preds = np.array([clean_regions(p, min_sizes, irf_open=irf_open) for p in preds])
 

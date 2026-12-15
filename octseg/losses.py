@@ -5,11 +5,14 @@ from scipy.ndimage import distance_transform_edt
 
 
 class BoundaryLoss(torch.nn.Module):
+    """Penalises probability assigned outside the ground-truth regions, weighted by distance to them."""
+
     def __init__(self, num_classes):
         super(BoundaryLoss, self).__init__()
         self.num_classes = num_classes
 
     def compute_sdf(self, img_gt, out_shape):
+        """Signed distance map per class: negative inside the region, distance to the region outside it."""
         img_gt = img_gt.astype(np.uint8)
         sdf = np.zeros(out_shape)
         for b in range(out_shape[0]):
@@ -23,6 +26,7 @@ class BoundaryLoss(torch.nn.Module):
         return sdf
 
     def forward(self, probs, gt):
+        """Mean probability mass outside the ground-truth regions, weighted by distance."""
         with torch.no_grad():
             gt_numpy = gt.cpu().numpy()
             sdf_numpy = self.compute_sdf(gt_numpy, probs.shape)
@@ -38,6 +42,7 @@ class FocalLoss(torch.nn.Module):
         self.reduction = reduction
 
     def forward(self, inputs, targets, mask=None):
+        """Focal cross-entropy with optional per-class weights and pixel mask."""
         ce_loss = torch.nn.functional.cross_entropy(inputs, targets, weight=None, reduction='none')
         pt = torch.exp(-ce_loss)
         focal_loss = (1 - pt)**self.gamma * ce_loss
@@ -64,6 +69,7 @@ class TverskyLoss(torch.nn.Module):
         self.include_background = include_background
 
     def forward(self, pred, target, mask=None):
+        """Tversky index loss over softmax class predictions."""
         pred = torch.softmax(pred, dim=1)
         target_long = target.long()
         target_one_hot = torch.nn.functional.one_hot(target_long, self.num_classes)

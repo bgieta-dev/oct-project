@@ -1,6 +1,6 @@
 # Base model config + hybrid-ensemble defaults for octseg.evaluate_hybrid.
 base: base.yaml
-HYBRID_ENSEMBLE_MODE: soft
+HYBRID_ENSEMBLE_MODE: replace
 HYBRID_EXPERT_WEIGHT: 0.4
 HYBRID_BLEND_STRATEGY: linear
 HYBRID_IRF_THRESHOLD: 0.25

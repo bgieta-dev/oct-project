@@ -1,0 +1,18 @@
+device: cpu
+device_name: CPU
+torch_threads: 6
+arch: segformer
+params_m: 27.35
+modes:
+  forward:
+    mean_ms: 1068.389844254125
+    median_ms: 1065.2732659946196
+    p95_ms: 1115.8498097443953
+    n: 50
+    peak_vram_mb: null
+  pipeline:
+    mean_ms: 6338.710681740195
+    median_ms: 6178.153135988396
+    p95_ms: 6879.812788311391
+    n: 50
+    peak_vram_mb: null

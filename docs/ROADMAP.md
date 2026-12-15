@@ -13,7 +13,7 @@ RTX 3060 machine.
 | Shared groundwork: `split_files`, `ARCH` / `DEVICE_OVERRIDE` / `WEIGHT_DECAY`, N-D Tversky, `slice_mean_iou`, `Peak training VRAM` log | done | — |
 | Test19 base (SegFormer-B2) | done (old flat pipeline) | done: test mIoU 0.7029 (`experiments/test19`); recheck with the new package pending |
 | Test19 IRF expert + hybrid (`replace` mode, `sweep_hybrid` selection on val) | done | pending |
-| Inference time / VRAM benchmark (`octseg.benchmark`) | done | pending |
+| Inference time / VRAM benchmark (`octseg.benchmark`) | done | done: 10 runs on P100 + CPU (`experiments/benchmarks/`; table under "Benchmark and thesis") |
 | Native 3D SwinUNETR (`configs/swin_unetr_3d.yaml`) | done | pending |
 | RETFound-OCT + LoRA (test23) and foundation hybrid (test24) | done | done: test23 mIoU 0.6868, test24 mIoU 0.7096 (`experiments/test23`, `experiments/test24`); no-detail and frozen ablations still pending |
 | More training data (`Maksymilian.tex`) | out of scope | — |
@@ -60,7 +60,8 @@ is on the lab machine (`experiments\run_2026-06-18_22-22-31\`, unverified — lo
 
 ## Lab runs after test19
 
-* **Benchmark** (`outputs/benchmark/`, copy the `benchmark.yaml` files to `experiments/benchmarks/`):
+* **Benchmark** (done — 10 runs promoted to `experiments/benchmarks/`, results under "Benchmark and thesis";
+  commands kept for re-runs):
   `python -m octseg.benchmark --config configs/base.yaml --model <base> --device cuda --name bench-segformer-gpu`,
   the same with `--device cpu --slices 20`, with `--config configs/hybrid.yaml --expert-config configs/irf_expert.yaml
   --expert-weights <expert>` for the hybrid, and with `--config configs/swin_unetr_3d.yaml --volumes 3` for 3D.
@@ -74,6 +75,25 @@ is on the lab machine (`experiments\run_2026-06-18_22-22-31\`, unverified — lo
 * Push results with `scripts\git_update.bat "<message>"`.
 
 ## Benchmark and thesis
+
+### Inference time / VRAM (done — runs in `experiments/benchmarks/`)
+
+Forward = model forward pass, pipeline = full inference pipeline, hybrid = base + expert ensemble.
+Peak VRAM is the maximum over the run's modes; CPU runs report none. The 2026-11-03 runs used the
+pre-dedup code (the only source of hybrid timings); the 2026-11-13 runs used the current package.
+
+| Model | Params | Device | Run | Forward | Pipeline | Hybrid | Peak VRAM |
+|---|---|---|---|---|---|---|---|
+| SegFormer mit-b0 | 3.71M | P100 | 2026-11-03 | 26.4 ms | 175.2 ms | — | 289 MB |
+| SegFormer mit-b0 | 3.71M | P100 | 2026-11-13 | 11.3 ms | 74.1 ms | — | 407 MB |
+| SegFormer mit-b0 | 3.71M | CPU | 2026-11-13 | 216.7 ms | 1337.3 ms | — | — |
+| SegFormer mit-b2 | 27.35M | P100 | 2026-11-03 | 97.5 ms | 613.2 ms | 890.4 ms | 935 MB |
+| SegFormer mit-b2 | 27.35M | P100 | 2026-11-13 | 39.9 ms | 262.0 ms | — | 931 MB |
+| SegFormer mit-b2 | 27.35M | CPU | 2026-11-03 | 8113.3 ms | 29962.9 ms | 38088.3 ms | — |
+| SegFormer mit-b2 | 27.35M | CPU | 2026-11-13 | 1068.4 ms | 6338.7 ms | — | — |
+| RETFound | 308.4M | P100 | 2026-11-03 | 467.8 ms | 2840.5 ms | — | 1610 MB |
+| RETFound | 308.4M | P100 | 2026-11-13 | 175.8 ms | 1157.8 ms | — | 1729 MB |
+| RETFound | 308.4M | CPU | 2026-11-13 | 2860.2 ms | 17638.4 ms | — | — |
 
 * Comparison table: nnUNet (Eryk) vs SegFormer-B2 vs SwinUNETR 3D (re-added as `ARCH: swin_unetr_3d`) vs
   RETFound + LoRA, plus inference time / VRAM per model.

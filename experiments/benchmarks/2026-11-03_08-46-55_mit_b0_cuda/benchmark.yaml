@@ -1,0 +1,18 @@
+device: cuda
+device_name: Tesla P100-PCIE-16GB
+torch_threads: 6
+arch: segformer
+params_m: 3.71
+modes:
+  forward:
+    mean_ms: 26.397592609282583
+    median_ms: 26.08667896129191
+    p95_ms: 28.17446865374222
+    n: 10
+    peak_vram_mb: 201.2958984375
+  pipeline:
+    mean_ms: 175.2046006033197
+    median_ms: 175.38434150628746
+    p95_ms: 176.94129690062255
+    n: 10
+    peak_vram_mb: 289.06201171875

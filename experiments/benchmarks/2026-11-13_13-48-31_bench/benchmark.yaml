@@ -1,0 +1,18 @@
+device: cpu
+device_name: CPU
+torch_threads: 6
+arch: retfound
+params_m: 308.4
+modes:
+  forward:
+    mean_ms: 2860.193506486248
+    median_ms: 2797.858964011539
+    p95_ms: 3268.7177690793756
+    n: 50
+    peak_vram_mb: null
+  pipeline:
+    mean_ms: 17638.383530898718
+    median_ms: 17286.5743644943
+    p95_ms: 19162.660319296992
+    n: 50
+    peak_vram_mb: null
