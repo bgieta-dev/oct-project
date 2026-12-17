@@ -1,0 +1,18 @@
+device: cuda
+device_name: NVIDIA GeForce RTX 3060
+torch_threads: 6
+arch: segformer
+params_m: 3.71
+modes:
+  forward:
+    mean_ms: 11.444786000647582
+    median_ms: 11.23304999055108
+    p95_ms: 12.639340002351673
+    n: 50
+    peak_vram_mb: 321.20166015625
+  pipeline:
+    mean_ms: 70.73029999970458
+    median_ms: 67.91164999594912
+    p95_ms: 83.58478999871295
+    n: 50
+    peak_vram_mb: 408.291015625

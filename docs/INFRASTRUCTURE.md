@@ -1,6 +1,6 @@
 # Infrastruktura obliczeniowa
 
-Stan na 2026-12-15. Żadnych haseł ani tokenów w tym pliku (sekrety wyłącznie w `.env`, patrz `.env.example`).
+Stan na 2026-12-17. Żadnych haseł ani tokenów w tym pliku (sekrety wyłącznie w `.env`, patrz `.env.example`).
 
 | host | rola | GPU | system | repozytorium |
 |---|---|---|---|---|
@@ -71,6 +71,23 @@ Numeracja `testN` jest chronologiczna (od 2026-12-15; `docs/EXPERIMENTS.md` sekc
 Katalogi `outputs/runs/<ts>_testN` i `outputs/series/` na zuepsie i P100 zachowują stare nazwy; tłumaczenie: kolumna
 `host_run_dir` w `test_numbering.csv`. Lokalne `experiments\test19..22` (zueps) i `experiments/test19..24` (P100)
 różnią się od repo do czasu `git pull`.
+
+### Znane problemy zueps
+* **Niestabilność (2026-12-16..17):** nieoczekiwane restarty i zrywanie połączenia sieciowego (uruchomienie systemu 06:03
+  w dniu 2026-12-16 i 08:44 w dniu 2026-12-17); SSH jest osiągalny tylko okresowo, AnyDesk działa. Przyczyna restartów
+  nie jest ustalona. Z tego powodu trening jest wznawialny (`--resume`, punkt 5 procedury powyżej).
+* **Benchmark CPU modelu RETFound (ViT-L) nie został zmierzony:** przebieg wystartował 08:43:57, a zueps zrestartował się
+  08:44:41; ponowna próba (10 przekrojów) ponownie odcięła zueps od sieci i nie dała wyniku. Zapis: *niezmierzone;
+  benchmark CPU RETFound zawiesza/restartuje komputer laboratoryjny (podejrzenie wyczerpania pamięci; niezweryfikowane)*.
+  Nie uruchamiać go ponownie bez monitorowania pamięci.
+* **SwinUNETR 3D:** brak wytrenowanego checkpointu i wag pretrenowanych na zuepsie (`outputs\pretrained` nie istnieje),
+  więc benchmark 3D nie został wykonany.
+* **Tailscale musi działać bez zalogowanego użytkownika (tryb `unattended`):** przygotowane polecenia:
+  `tailscale set --unattended`, `sshd` z typem uruchamiania `Automatic` (`sc config sshd start= auto`) i profil zapory
+  `Any` dla reguły SSH. **Zastosowanie niepotwierdzone** — sprawdzić po następnym restarcie (`tailscale status`,
+  `Get-Service sshd`).
+* **CI:** `.github/workflows/ci.yml` przypina `torch==2.11.0` (najnowszy niepinowany torch zepsuł import MONAI przez
+  `torch.jit.interface`).
 
 ## P100 (uzupełniający)
 * Dostęp: `ssh bgieta@192.168.1.131` (zmienna `P100_HOST`), repozytorium `/home/bgieta/oct-project`.

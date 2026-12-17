@@ -472,7 +472,51 @@ Artifacts committed in `experiments/test29/`: `metrics.yaml`, `predictions.png`,
 `metrics.png`), `src/` snapshot, `splits/`, `git.txt`, `requirements.txt` (`best_model.pth` excluded).
 
 
-## Formal Hardware Benchmark: Inference Latency, Throughput (FPS) & Peak VRAM
+## Benchmarki RTX 3060 (primary, 2026-12-17)
+
+Measured on zueps (NVIDIA GeForce RTX 3060 12 GB, 6 torch threads) with `octseg.benchmark` on an idle GPU: 50 measured
+repetitions after 5 warm-up iterations, mean latency per B-scan. Sources: `experiments/benchmarks/2026-12-17_*`,
+sheet `docs/results/benchmarks.csv` (`machine = rtx3060`, `role = primary`). Peak VRAM is the maximum of the run.
+
+| Model | Params | Forward [ms] | Pipeline [ms] | Hybrid mode [ms] | Peak VRAM [MB] |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| SegFormer MiT-B2 (base) | 27.35 M | 29.52 | 201.71 | — | 932.1 |
+| SegFormer MiT-B0 (IRF expert) | 3.71 M | 11.44 | 70.73 | — | 408.3 |
+| Hybrid (B2 + B0, measured) | 27.35 M + 3.71 M | 30.02 (base only) | 201.65 (base only) | 277.53 | 1057.3 |
+| RETFound-OCT ViT-L | 308.40 M | 150.55 | 956.34 | — | 1730.2 |
+
+The hybrid is measured directly (`hybrid` mode: both networks with TTA, merge and post-processing), not summed from the
+single-model rows. CPU (zueps CPU, 6 threads, 20 slices, 5 warm-up; the CPU model name is not recorded by
+`benchmark.yaml`), supplementary: SegFormer MiT-B2 forward 675.63 ms, pipeline 4559.50 ms
+(`2026-12-17_08-30-53_bench-segformer-cpu`); in the hybrid run forward 787.33 ms, pipeline 4538.87 ms, hybrid
+5630.87 ms (`2026-12-17_08-33-38_bench-hybrid-cpu`). The forward times of the two CPU runs differ although the model is the
+same; both are quoted as measured.
+
+Not measured: the RETFound CPU benchmark (the CPU benchmark of RETFound crashes/restarts the lab PC; suspected memory
+exhaustion, unverified: the first run started at 08:43:57 and zueps rebooted at 08:44:41, the rerun with 10 slices dropped
+the machine off the network again, no result) and the SwinUNETR 3D benchmark (no trained checkpoint and no pretrained
+weights on zueps, `outputs\pretrained` is missing). The tables below (P100, earlier CPU runs) are supplementary.
+
+## Reprodukcja na RTX 3060
+
+The checkpoints of the P100 hybrids (`outputs\p100_models`) were re-evaluated on the RTX 3060 with the unchanged code,
+splits and post-processing; artifacts (`metrics.yaml`, configs, logs) in `experiments/reproduction_rtx3060/{test26,test28,test29}/`.
+`test29` was originally evaluated on the same RTX 3060, so its re-evaluation is a repeat on the same machine.
+
+| Run | Source | mIoU | mDice | mHD95 [px] | mASD [px] | IRF / SRF / PED Dice |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| test26 | P100 (`experiments/test26`) | 0.7233 | 0.8306 | 73.82 | 24.24 | — |
+| test26 | RTX 3060 (reproduction) | 0.7233 | 0.8306 | 73.83 | 24.24 | 0.7331 / 0.8383 / 0.7634 |
+| test28 | P100 (`experiments/test28`) | 0.7096 | 0.8211 | 72.16 | 23.39 | 0.7324 / 0.8058 / 0.7597 |
+| test28 | RTX 3060 (reproduction) | 0.7096 | 0.8211 | 72.18 | 23.39 | 0.7324 / 0.8058 / 0.7597 |
+| test29 | RTX 3060 (`experiments/test29`) | 0.7142 | 0.8238 | 74.55 | 24.22 | 0.7224 / 0.8318 / 0.7537 |
+| test29 | RTX 3060 (re-evaluation) | 0.7142 | 0.8238 | 74.55 | 24.22 | 0.7224 / 0.8318 / 0.7537 |
+
+mIoU, mDice and the per-class Dice are identical to four decimals; mHD95 differs by at most 0.03 px (test28) and the
+test29 re-evaluation equals the first one to the last stored digit. The results reproduce across P100 and RTX 3060: the
+training hardware does not change the evaluation numbers. HD95 policy `skip` as everywhere in the thesis tables.
+
+## Formal Hardware Benchmark: Inference Latency, Throughput (FPS) & Peak VRAM (supplementary: P100 and earlier CPU runs)
 
 Benchmark harness: `octseg.benchmark` with CUDA synchronization (`torch.cuda.synchronize()`), FP16 mixed precision,
 10 warm-up iterations, and 10 measured repetitions.

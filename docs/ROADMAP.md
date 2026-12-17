@@ -21,8 +21,9 @@ The P100 checkpoints are on zueps in `outputs\p100_models\` (`p100_test20_base` 
 | Test19 base (SegFormer-B2) | done | done; recheck with the current package on zueps (test split): **mIoU 0.7058**, mDice 0.8169, mHD95 72.517, mASD 24.826 (reported 0.7029; accepted, within ±0.005, no retraining) |
 | Test19 IRF expert (`octseg.train_expert --name test19-expert`, 60 epochs) | done | **done** on zueps 2026-12-15 (16:46 – 22:04, about 5.3 h), best val mIoU 0.7440; checkpoint on zueps only |
 | Hybrid merge selection (`octseg.sweep_hybrid`, val) and single test evaluation | done | **done** (`test29`): sweep selected `replace` (val IRF Dice 0.6099 → 0.6424); test mIoU 0.7142 / mDice 0.8238, IRF Dice 0.7224 |
-| Inference time / VRAM benchmark (`octseg.benchmark`) | done | P100 + CPU done (10 runs, supplementary, `docs/results/benchmarks.csv`); **RTX 3060 (primary) to be rerun** on an idle GPU, including a measured hybrid |
-| Native 3D SwinUNETR (`configs/swin_unetr_3d.yaml`) | done | smoke (2 epochs) + full run pending; no result exists yet |
+| Inference time / VRAM benchmark (`octseg.benchmark`) | done | **RTX 3060 (primary) done 2026-12-17** (SegFormer-B2 forward 29.5 ms / pipeline 201.7 ms / 932 MB; expert MiT-B0 11.4 / 70.7 ms; measured hybrid 277.5 ms; RETFound 150.5 / 956.3 ms / 1730 MB); CPU SegFormer + hybrid done; P100 and earlier CPU runs supplementary (`docs/results/benchmarks.csv`, `docs/EXPERIMENTS.md`). **Open:** RETFound CPU benchmark (crashes/restarts zueps; suspected memory exhaustion, unverified), SwinUNETR 3D benchmark (no checkpoint) |
+| Reproduction of P100 hybrids on the RTX 3060 (`experiments/reproduction_rtx3060/`) | done | **done 2026-12-17**: test26 (mIoU 0.7233 / mDice 0.8306), test28 (0.7096 / 0.8211), test29 re-evaluation (0.7142 / 0.8238) identical to the earlier records |
+| Native 3D SwinUNETR (`configs/swin_unetr_3d.yaml`) | done | smoke (2 epochs) + full run pending; no result exists yet; no trained checkpoint and no pretrained weights on zueps (`outputs\pretrained` missing) |
 | RETFound-OCT + LoRA (test21 lab 80 ep., test27 P100 25 ep.) and foundation hybrid (test28) | done | done: test21 mIoU 0.6744, test27 mIoU 0.6868, test28 mIoU 0.7096 |
 | RETFound ablations `retfound_lora_nodetail.yaml`, `retfound_frozen.yaml` | done | first attempt (test22, test23) failed on zueps (C: disk full during `torch.save`); **rerun pending** from `E:` |
 | More training data (`Maksymilian.tex`) | out of scope | — |
@@ -34,7 +35,7 @@ The P100 checkpoints are on zueps in `outputs\p100_models\` (`p100_test20_base` 
 2. **Done:** merge variant selected on **val** (`octseg.sweep_hybrid`, 2026-12-16): `replace`.
 3. **Done:** the logged `evaluate_hybrid` command ran once on test; `configs/hybrid.yaml` carries
    `HYBRID_ENSEMBLE_MODE: replace`; decision under "Decisions recorded"; promoted as `test29` (`docs/EXPERIMENTS.md`).
-4. Benchmarks on the RTX 3060 (idle GPU, nothing training), same commands as before:
+4. **Done 2026-12-17 except RETFound on CPU and SwinUNETR 3D (open).** Benchmarks on the RTX 3060 (idle GPU, nothing training), same commands as before:
    `python -m octseg.benchmark --config configs/base.yaml --model <base> --device cuda --name bench-segformer-gpu`,
    with `--config configs/hybrid.yaml --expert-config configs/irf_expert.yaml --expert-weights <expert>` for the
    hybrid, `--device cpu --slices 20` for the CPU, `--config configs/swin_unetr_3d.yaml --volumes 3` for 3D. Keep the
@@ -59,8 +60,9 @@ The P100 checkpoints are on zueps in `outputs\p100_models\` (`p100_test20_base` 
   `pip freeze > requirements-lab-freeze.txt`; off-lab copy.
 * P0-03 repair the evidence: **done** (chronological numbering, index/CSV provenance). P0-03b: artifacts or source for
   `test26-calibrated` (the P100 host holds an uncommitted `metrics.yaml` with a different mHD95).
-* P0-04 SwinUNETR results (step 5 above); P0-08 RTX 3060 benchmark with a measured hybrid (step 4); P0-10 IRF expert and
-  hybrid on the test19 base: **done** (steps 1-3, `test29`).
+* P0-04 SwinUNETR results (step 5 above, open); P0-08 RTX 3060 benchmark with a measured hybrid: **done 2026-12-17**
+  (step 4; RETFound CPU and SwinUNETR 3D not measured); P0-10 IRF expert and hybrid on the test19 base: **done** (steps 1-3,
+  `test29`). Reproduction of test26/test28 on the RTX 3060: **done** (identical numbers).
 * P0-05 / P0-06 CNN numbers from Eryk: **data present** (`docs/results/cnn_vs_transformer.md`), **provenance missing**
   (thesis Tab. 5.1 runs: CLAHE/TTA/1024 px/nnU-Net; `tabela_wyniki.xlsx`); metric definitions confirmed identical; one metric definition (3-class and
   4-class mIoU/mDice, HD95 in px with policy `skip`).
