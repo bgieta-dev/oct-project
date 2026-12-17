@@ -1,6 +1,6 @@
 # Roadmap
 
-State of 2026-12-15. What is still missing for the thesis (requirement matrix, inconsistencies, effort estimates):
+State of 2026-12-17. What is still missing for the thesis (requirement matrix, inconsistencies, effort estimates):
 `docs/GAP_ANALYSIS.md`. Hosts, access and the Windows run procedure: `docs/INFRASTRUCTURE.md`. Past runs and results:
 `docs/EXPERIMENTS.md`, `docs/results/*.csv`.
 
@@ -18,9 +18,9 @@ The P100 checkpoints are on zueps in `outputs\p100_models\` (`p100_test20_base` 
 | item | code | lab run |
 |---|---|---|
 | Shared groundwork: `split_files`, `ARCH` / `DEVICE_OVERRIDE` / `WEIGHT_DECAY`, N-D Tversky, `slice_mean_iou`, `Peak training VRAM` log | done | — |
-| Test19 base (SegFormer-B2) | done | done; recheck with the current package on zueps: **mIoU 0.7058** (reported 0.7029; accepted, within ±0.005, no retraining) |
-| Test19 IRF expert (`octseg.train_expert --name test19-expert`, 60 epochs) | done | **in progress on zueps**, ~8 min / epoch (~8 h) |
-| Hybrid merge selection (`octseg.sweep_hybrid`, val) and single test evaluation | done | next, after the expert |
+| Test19 base (SegFormer-B2) | done | done; recheck with the current package on zueps (test split): **mIoU 0.7058**, mDice 0.8169, mHD95 72.517, mASD 24.826 (reported 0.7029; accepted, within ±0.005, no retraining) |
+| Test19 IRF expert (`octseg.train_expert --name test19-expert`, 60 epochs) | done | **done** on zueps 2026-12-15 (16:46 – 22:04, about 5.3 h), best val mIoU 0.7440; checkpoint on zueps only |
+| Hybrid merge selection (`octseg.sweep_hybrid`, val) and single test evaluation | done | **done** (`test29`): sweep selected `replace` (val IRF Dice 0.6099 → 0.6424); test mIoU 0.7142 / mDice 0.8238, IRF Dice 0.7224 |
 | Inference time / VRAM benchmark (`octseg.benchmark`) | done | P100 + CPU done (10 runs, supplementary, `docs/results/benchmarks.csv`); **RTX 3060 (primary) to be rerun** on an idle GPU, including a measured hybrid |
 | Native 3D SwinUNETR (`configs/swin_unetr_3d.yaml`) | done | smoke (2 epochs) + full run pending; no result exists yet |
 | RETFound-OCT + LoRA (test21 lab 80 ep., test27 P100 25 ep.) and foundation hybrid (test28) | done | done: test21 mIoU 0.6744, test27 mIoU 0.6868, test28 mIoU 0.7096 |
@@ -29,14 +29,11 @@ The P100 checkpoints are on zueps in `outputs\p100_models\` (`p100_test20_base` 
 
 ## Next steps on zueps
 
-1. Let `test19-expert` finish (60 epochs, expected about 2026-12-16 00:50). Base: `experiments\test19\best_model.pth`
-   (`--base-weights`); expert: `outputs\runs\2026-12-15_16-46-09_test19-expert\best_model.pth`.
-2. Select the merge variant on **val**:
-   `python -m octseg.sweep_hybrid --base-weights <base> --expert-weights <expert> --split val --name test19-sweep`.
-3. If the sweep logs a best variant, run its logged `evaluate_hybrid` command **once** on test with
-   `--output outputs/hybrid_eval/test19-hybrid`. If it logs "hybrid not adopted", the reported model is the base.
-   Write the chosen values into `configs/hybrid.yaml` (`HYBRID_*`), record the decision under "Decisions recorded",
-   promote the runs (`docs/EXPERIMENTS.md`; the evaluated hybrid becomes `test29`).
+1. **Done:** `test19-expert` finished 2026-12-15 (60 epochs, best val mIoU 0.7440). Base: `experiments\test19\best_model.pth`
+   (`--base-weights`); expert: `outputs\runs\2026-12-15_16-46-09_test19-expert\best_model.pth` (zueps only).
+2. **Done:** merge variant selected on **val** (`octseg.sweep_hybrid`, 2026-12-16): `replace`.
+3. **Done:** the logged `evaluate_hybrid` command ran once on test; `configs/hybrid.yaml` carries
+   `HYBRID_ENSEMBLE_MODE: replace`; decision under "Decisions recorded"; promoted as `test29` (`docs/EXPERIMENTS.md`).
 4. Benchmarks on the RTX 3060 (idle GPU, nothing training), same commands as before:
    `python -m octseg.benchmark --config configs/base.yaml --model <base> --device cuda --name bench-segformer-gpu`,
    with `--config configs/hybrid.yaml --expert-config configs/irf_expert.yaml --expert-weights <expert>` for the
@@ -63,7 +60,7 @@ The P100 checkpoints are on zueps in `outputs\p100_models\` (`p100_test20_base` 
 * P0-03 repair the evidence: **done** (chronological numbering, index/CSV provenance). P0-03b: artifacts or source for
   `test26-calibrated` (the P100 host holds an uncommitted `metrics.yaml` with a different mHD95).
 * P0-04 SwinUNETR results (step 5 above); P0-08 RTX 3060 benchmark with a measured hybrid (step 4); P0-10 IRF expert and
-  hybrid on the test19 base (steps 1-3).
+  hybrid on the test19 base: **done** (steps 1-3, `test29`).
 * P0-05 / P0-06 CNN numbers from Eryk: **data present** (`docs/results/cnn_vs_transformer.md`), **provenance missing**
   (thesis Tab. 5.1 runs: CLAHE/TTA/1024 px/nnU-Net; `tabela_wyniki.xlsx`); metric definitions confirmed identical; one metric definition (3-class and
   4-class mIoU/mDice, HD95 in px with policy `skip`).
@@ -92,14 +89,20 @@ Details and effort estimates: `docs/GAP_ANALYSIS.md` §6.
   "OR at expert confidence > 0.7" needs no code, because the expert threshold 0.25 already includes every pixel above
   0.7. The variant is chosen on the validation split by `octseg.sweep_hybrid` among 14 candidates (soft
   linear/confidence/max, hard, replace): highest IRF Dice among the variants that beat the base IRF Dice and keep
-  SRF/PED Dice within 0.01 of the base. **Open:** the sweep for the new expert has not run; record the chosen variant
-  and its val/test numbers here after step 3.
+  SRF/PED Dice within 0.01 of the base. **Decided (test19 base + `test19-expert`, 2026-12-16):** `replace` (val IRF
+  Dice 0.6424 vs base 0.6099, SRF/PED Dice unchanged; best soft variant `linear` 0.6 / 0.35 reaches 0.6340). Single test
+  evaluation (`test29`): mIoU 0.7142, mDice 0.8238, mHD95 74.55, mASD 24.22, IRF IoU 0.5655 / Dice 0.7224. The hybrid
+  is adopted for the test19 base (IRF Dice +0.027 vs the reported test19 base 0.6958; against the base recheck mIoU
+  0.7058 / mDice 0.8169: +0.0084 / +0.0069) but stays below the targets below and below test26 (0.7233 / 0.8306).
 * **Boundary Loss** stays off (destabilised training in tests 13/15; +3.0 mHD95 in the test16 trial).
 
 ### Targets
 
 * IRF IoU > 0.65 (test19 base: 0.5335), IRF Dice > 0.73 (0.6958), mHD95 < 68 (73.75).
-* Predicted IRF region count approaching GT (test19 base: 4.5 predicted vs 8.9 GT per slice).
+  Status with the test29 hybrid: IRF IoU 0.5655 **not met**, IRF Dice 0.7224 **not met** (close), mHD95 74.55 **not met**
+  (worse than the base recheck 72.517 and than test19 73.75). The thesis states the targets as not reached.
+* Predicted IRF region count approaching GT (test19 base: 4.5 predicted vs 8.9 GT per slice; test29: 5.6, closer but
+  not equal).
 * CPU inference < 500 ms per B-scan (base), < 1 s per slice for the hybrid (measure with `octseg.benchmark`).
 
 ## Benchmark and thesis
@@ -116,6 +119,18 @@ Details and effort estimates: `docs/GAP_ANALYSIS.md` §6.
 * Figure captions "Stage 6/11" in `docs/thesis/Maksymilian.tex` must read "blok 6/11" (encoder block indices, see
   `docs/METHODS.md` §5).
 * Thesis chapters still open: see `docs/GAP_ANALYSIS.md` §3.
+
+## Eksperci binarni SRF/PED (zaplanowane)
+
+Kolejność: dopiero PO lukach planu (SwinUNETR smoke + pełny przebieg, powtórzenia ablacji RETFound test30/test31, benchmarki RTX 3060). Decyzje (ADR, Polish): [docs/decisions/](decisions/README.md).
+
+* Cel i hipoteza: ekspert binarny vs model wieloklasowy per klasa ([0001](decisions/0001-cel-eksperci-binarni.md)); priorytet ([0002](decisions/0002-priorytet-luki-planu.md)).
+* Referencje: test26/test28 ponownie ewaluowane na RTX 3060 z istniejących checkpointów, test29 obok ([0003](decisions/0003-przebiegi-referencyjne.md)); baza nowych ekspertów = test24 ([0004](decisions/0004-baza-test24.md)).
+* Eksperci SRF/PED: mit-b0, 2.5D, Dice+BCE; IRF bez zmian ([0005](decisions/0005-konfiguracja-ekspertow.md)).
+* Scalanie: argmax + jedna para kalibracyjna na eksperta, zamrożona przed testem ([0006](decisions/0006-scalanie-argmax-kalibracja.md)).
+* Statystyka: Dice per pacjent (7), bootstrap sparowany; sukces iff zysk >= 0.01 i CI wyklucza 0 ([0007](decisions/0007-statystyka-kryterium-sukcesu.md)).
+* Kontrola mit-b2: tylko warunkowo, gdy zostanie budżet GPU; ograniczenie mit-b0 vs mit-b2 ([0008](decisions/0008-grupa-kontrolna.md)).
+* Wznawialny trening ([0009](decisions/0009-wznawialny-trening.md)); dokumentacja ([0010](decisions/0010-dokumentacja-decyzji.md)).
 
 ## Post-thesis ideas
 

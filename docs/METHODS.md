@@ -91,6 +91,15 @@ przewyższają Dice IRF modelu bazowego i utrzymują Dice SRF oraz PED nie niże
 `evaluate_hybrid` do **jednorazowej** oceny na zbiorze testowym. Jeśli żaden wariant nie spełnia reguły,
 hybryda nie jest przyjmowana i raportowany jest model bazowy.
 
+**Decyzja dla bazy test19 i eksperta `test19-expert` (test29, 2026-12-16):** na zbiorze walidacyjnym (659 przekrojów)
+wybrany został wariant `replace` (Dice IRF 0,6424 wobec 0,6099 dla bazy; Dice SRF 0,8235 i PED 0,8788 bez zmian);
+najlepszy wariant `soft` to `linear` z wagą eksperta 0,6 i progiem IRF 0,35 (Dice IRF 0,6340). Jednorazowa ocena na
+zbiorze testowym (674 przekroje, polityka HD95 `skip`): mIoU 0,7142, mDice 0,8238, mHD95 74,55, mASD 24,22; IRF: IoU
+0,5655, Dice 0,7224, regiony przewidziane / GT 5,6 / 8,9. Model bazowy (ponowna ocena bieżącym pakietem): mIoU 0,7058,
+mDice 0,8169, mHD95 72,517, mASD 24,826. Hybryda jest przyjęta (poprawa mIoU i mDice oraz Dice IRF o 0,027 względem
+raportowanego test19), ale nie osiąga celów z `docs/ROADMAP.md` (IRF IoU > 0,65, IRF Dice > 0,73, mHD95 < 68) i pogarsza
+mHD95 względem bazy; wartości domyślne w `configs/hybrid.yaml` (`HYBRID_ENSEMBLE_MODE: replace`) są zgodne z tą decyzją.
+
 ## 5. Interpretowalność (`octseg/attention_visualizer.py`)
 
 Mapy uwagi to uśrednione po głowach i zapytaniach macierze samouwagi **kolejnych bloków enkodera** (plik

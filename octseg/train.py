@@ -11,13 +11,14 @@ from torch.utils.data import DataLoader
 from tqdm import tqdm
 from transformers import get_cosine_schedule_with_warmup
 
-from octseg.config import Config, load_config, save_config
+from octseg.config import Config
 from octseg.dataset import OCTDataset
 from octseg.losses import BoundaryLoss, FocalLoss, TverskyLoss
 from octseg.metrics import SegmentationMetrics
 from octseg.model import build_2d_model, build_processor
 from octseg.optim import build_optimizer
 from octseg.postprocess import clean_regions
+from octseg.resume import apply_state, load_state, save_state
 from octseg.splits import split_files
 from octseg.viz import plot_history
 
@@ -86,17 +87,26 @@ def validate(model, val_loader, cfg):
     return result["mIoU"], result["mHD95"]
 
 
-def train_model(output_dir, cfg: Config, epochs=None, save_path=None):
+def train_model(output_dir, cfg: Config, epochs=None, save_path=None, resume=False):
     """Trains a 2D model (SegFormer or RETFound) and keeps the checkpoint with the best validation mIoU.
 
+    After every epoch the full training state is written atomically to ``<output_dir>/last_state.pth``
+    (see `octseg.resume`); ``best_model.pth`` stays a plain ``state_dict``.
+
     Args:
-        output_dir: run directory (receives metrics.png and, by default, best_model.pth).
+        output_dir: run directory (receives metrics.png, last_state.pth and, by default, best_model.pth).
         cfg: configuration object.
         epochs: overrides cfg.EPOCHS.
         save_path: checkpoint path (default: <output_dir>/best_model.pth).
+        resume: continue the interrupted run in `output_dir` from its last completed epoch.
+
+    Raises:
+        octseg.resume.ResumeError: `resume` is set but last_state.pth is missing, unreadable, belongs to a
+            different configuration, or the run already finished. Never falls back to training from scratch.
     """
     epochs = cfg.EPOCHS if epochs is None else epochs
     save_path = os.path.join(output_dir, "best_model.pth") if save_path is None else save_path
+    resume_state = load_state(output_dir, cfg, epochs) if resume else None
     seed_everything(cfg.SEED)
 
     train_imgs, train_masks = split_files(cfg, "train")
@@ -144,8 +154,13 @@ def train_model(output_dir, cfg: Config, epochs=None, save_path=None):
 
     best_miou = 0.0
     history = {"loss": [], "miou": [], "mhd95": []}
+    start_epoch = 0
+    if resume_state is not None:
+        start_epoch, best_miou, history = apply_state(resume_state, model, optimizer, scheduler, scaler, generator)
+        del resume_state
+        log.info(f"Resuming {output_dir} after epoch {start_epoch}/{epochs} (best mIoU so far: {best_miou:.4f})")
 
-    for epoch in range(epochs):
+    for epoch in range(start_epoch, epochs):
         model.train()
         epoch_loss = 0
         optimizer.zero_grad()
@@ -230,6 +245,8 @@ def train_model(output_dir, cfg: Config, epochs=None, save_path=None):
                 torch.save(model.state_dict(), save_path)
                 log.info(f"New best model saved! (mIoU: {best_miou:.4f})")
 
+        save_state(output_dir, cfg, epochs, epoch + 1, best_miou, history, model, optimizer, scheduler, scaler,
+                   generator)
         plot_history(history, os.path.join(output_dir, "metrics.png"))
     if torch.cuda.is_available():
         log.info(f"Peak training VRAM: {torch.cuda.max_memory_allocated() / 2**20:.0f} MB")
@@ -238,22 +255,20 @@ def train_model(output_dir, cfg: Config, epochs=None, save_path=None):
 def main():
     """Training only (no evaluation); `python -m octseg.pipeline` runs the full train/eval/attention pipeline."""
     import argparse
-    from octseg.runs import make_run_dir, setup_logging
+    from octseg.runs import add_resume_argument, start_run
     parser = argparse.ArgumentParser(description="Train a segmentation model (training only)")
     parser.add_argument("--config", default=None, help="YAML config (default: configs/base.yaml)")
     parser.add_argument("--output", default=None, help="Run directory (default: outputs/runs/<timestamp>_<name>)")
     parser.add_argument("--name", default="train", help="Run name suffix")
     parser.add_argument("--epochs", type=int, default=None, help="Override the number of epochs")
+    add_resume_argument(parser)
     args = parser.parse_args()
-    cfg = load_config(args.config)
-    run_dir = str(make_run_dir("runs", args.name, args.output))
-    setup_logging(run_dir)
-    save_config(cfg, os.path.join(run_dir, "config.yaml"))
+    run_dir, cfg = start_run(args, parser)
     if cfg.ARCH == "swin_unetr_3d":
         from octseg.train3d import train_model_3d
-        train_model_3d(run_dir, cfg, epochs=args.epochs)
+        train_model_3d(str(run_dir), cfg, epochs=args.epochs)
     else:
-        train_model(run_dir, cfg, epochs=args.epochs)
+        train_model(str(run_dir), cfg, epochs=args.epochs, resume=bool(args.resume))
 
 
 if __name__ == "__main__":

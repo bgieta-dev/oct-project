@@ -57,13 +57,17 @@ zadanie harmonogramu Windows uruchamiające plik `.bat`:
    `outputs\runs\<katalog>\experiment.log`).
 4. Zatrzymanie: `schtasks /end /tn oct_<nazwa>`; sprzątanie: `schtasks /delete /tn oct_<nazwa> /f`.
 5. Jeśli `nvidia-smi` zgłasza „GPU is lost”: `scripts\recover_gpu.bat` (administrator) albo restart.
+   Po nieoczekiwanym restarcie zuepsa wznowić przerwany trening poleceniem
+   `python -m octseg.train_expert --resume outputs\runs\<katalog>` (analogicznie `octseg.train` / `octseg.pipeline`):
+   stan z końca ostatniej epoki leży w `last_state.pth`, log jest dopisywany do `experiment.log`; zakończonego przebiegu
+   nie da się wznowić.
 6. Przed startem: wolne miejsce na `E:` i brak innego procesu na GPU (12 GB VRAM — przebiegi sekwencyjne).
    Benchmarki czasu uruchamiać na bezczynnym GPU.
 
 `scripts\run.bat` / `scripts\run.sh` kończą się `git_update` (commit, `pull --rebase`, push).
 
 Numeracja `testN` jest chronologiczna (od 2026-12-15; `docs/EXPERIMENTS.md` sekcja Numbering,
-`docs/results/test_numbering.csv`). Nowe przebiegi uruchamiać dopiero po `git pull` (następny numer: `test29`).
+`docs/results/test_numbering.csv`). Nowe przebiegi uruchamiać dopiero po `git pull` (następny numer: `test30`).
 Katalogi `outputs/runs/<ts>_testN` i `outputs/series/` na zuepsie i P100 zachowują stare nazwy; tłumaczenie: kolumna
 `host_run_dir` w `test_numbering.csv`. Lokalne `experiments\test19..22` (zueps) i `experiments/test19..24` (P100)
 różnią się od repo do czasu `git pull`.

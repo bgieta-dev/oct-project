@@ -11,7 +11,7 @@ OCT retinal fluid segmentation (IRF / SRF / PED) on the RETOUCH dataset: SegForm
 - `scripts/` `run.sh` / `run.bat` (pipeline with `--promote`), `run_retfound_ablation.sh` / `.bat` (three RETFound configs via `run_series`), `git_update.sh` / `.bat` and `recover_gpu.ps1` / `.bat` (wrappers of the root scripts).
 - Root: `git_update.sh` / `.bat` (add, commit, `pull --rebase`, push), `recover_gpu.ps1` / `.bat` (Windows, admin: recover an NVIDIA GPU after `nvidia-smi` "GPU is lost").
 - `docs/` METHODS, EXPERIMENTS, ROADMAP, GAP_ANALYSIS, INFRASTRUCTURE, `results/` (CSV sheets, regenerate with `python scripts/build_results_csv.py`), `source/` (supervisor's plan), `archive/reports/` (student report), `guardrails/SOURCES.md`, `thesis/` (LaTeX).
-- `experiments/` frozen history — do not edit. Tracked: `test19`..`test28` (ids follow the run start date, host-independent; the former per-host ids are mapped in `docs/results/test_numbering.csv`), `benchmarks/`, `legacy_root/`; `test2`..`test18` were removed from the working tree in commit `0851b69` and live in commit `4657305`. Index of all runs: `docs/EXPERIMENTS.md`.
+- `experiments/` frozen history — do not edit. Tracked: `test19`..`test29` (ids follow the run start date, host-independent; the former per-host ids are mapped in `docs/results/test_numbering.csv`), `benchmarks/`, `legacy_root/`; `test2`..`test18` were removed from the working tree in commit `0851b69` and live in commit `4657305`. Index of all runs: `docs/EXPERIMENTS.md`.
 - Gitignored: `outputs/` (runs, checkpoints), `data_folder/` (dataset), `analysis/` (unrelated code from another project).
 - `.omp/agents/` domain-specific ML and thesis specialists (generic roles route to global OMP / ECC archetypes).
 

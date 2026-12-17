@@ -189,6 +189,11 @@ EXTRA_NOTES = {
         "stops after epoch 25 without a Final line)"
     ),
     "test28": "expert reused from the test26 hybrid run, not retrained",
+    "test29": (
+        "expert trained by train_expert (expert/experiment.log), val sweep and "
+        "test evaluation run separately (sweep/sweep.log, hybrid_eval.log); GPU "
+        "RTX 3060 is not in the logs (docs/EXPERIMENTS.md)"
+    ),
     CALIBRATION_ID: (
         "metrics taken from the EXPERIMENTS.md section (no metrics.yaml or "
         "calibration.yaml is committed); mASD, SRF/PED ASD and bg HD95 not "
@@ -338,7 +343,7 @@ CLASS_RE = re.compile(
 )
 PARAMS_RE = re.compile(r"Model Parameters: ([\d.]+)M")
 EPOCH_RE = re.compile(r"Epoch (\d+) \| Loss: [\d.]+ \| mIoU: ([\d.]+)")
-EVAL_N_RE = re.compile(r"Evaluating on (\d+) (?:slices|images)")
+EVAL_N_RE = re.compile(r"(?:Evaluating|Testing) on (\d+) (?:slices|images)")
 DEVICE_RE = re.compile(r"Device: (.+?)\s*$", re.M)
 VRAM_RE = re.compile(r"Peak training VRAM: (\d+) MB")
 DICT_RE = re.compile(r"^\{'params'.*\}$", re.M)
@@ -558,13 +563,24 @@ class RunLoader:
         record.update(metric_cells(metrics))
         params = metrics.get("params")
         record["params_m"] = params
-        first = FIRST_DATE_RE.search(log)
+        train_log = eval_log = log
+        if hybrid and not log:
+            train_log = src.text(f"{base}/expert/experiment.log") or ""
+            eval_log = src.text(f"{base}/hybrid_eval.log") or ""
+            epochs, best_val, best_epoch = parse_epochs(train_log)
+            for rel, text in (
+                (f"{base}/expert/experiment.log", train_log),
+                (f"{base}/hybrid_eval.log", eval_log),
+            ):
+                if text:
+                    sources.append(src.label(rel))
+        first = FIRST_DATE_RE.search(train_log)
         record["date"] = first.group(1) if first else None
-        device = DEVICE_RE.search(log)
+        device = DEVICE_RE.search(train_log)
         record["gpu"] = device.group(1) if device else None
-        n_eval = EVAL_N_RE.search(log)
+        n_eval = EVAL_N_RE.search(eval_log)
         record["n_test_slices"] = n_eval.group(1) if n_eval else None
-        vram = VRAM_RE.search(log)
+        vram = VRAM_RE.search(train_log)
         if hybrid:
             record["epochs_logged"] = None
             record["expert_epochs_logged"] = epochs

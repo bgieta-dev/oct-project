@@ -63,7 +63,7 @@ run_remote_calibrate.sh / .bat remote calibration launcher (SSH connects to 192.
 git_update.sh/.bat git add + commit + pull --rebase + push
 recover_gpu.ps1/.bat  Windows: recover an NVIDIA GPU reported as "GPU is lost" without a reboot (admin)
 docs/              documentation (see "Documentation" below); thesis/ holds the LaTeX sources
-experiments/       frozen history: test19..test28 (numbered by run date), benchmarks/, legacy_root/ (test2..test18 in git history, commit 4657305)
+experiments/       frozen history: test19..test29 (numbered by run date), benchmarks/, legacy_root/ (test2..test18 in git history, commit 4657305)
 outputs/           gitignored: new runs, evaluations, sweeps, benchmarks, checkpoints
 data_folder/       gitignored: dataset
 analysis/          gitignored: unrelated code from another project (kept for reference)
@@ -136,6 +136,7 @@ reported runs live on the lab machine (see [docs/EXPERIMENTS.md](docs/EXPERIMENT
 | [docs/METHODS.md](docs/METHODS.md) | methods as implemented in `octseg/` (Polish) |
 | [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md) | run history, index of `experiments/`, promotion procedure |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | current status and next runs |
+| [docs/decisions/](docs/decisions/README.md) | decision records (ADR, Polish): binary SRF/PED experts plan |
 | [docs/GAP_ANALYSIS.md](docs/GAP_ANALYSIS.md) | what is still missing for the thesis (Polish, requirement matrix, P0/P1/P2 list) |
 | [docs/INFRASTRUCTURE.md](docs/INFRASTRUCTURE.md) | hosts (zueps primary, P100 supplementary), access, disk rules, run procedure (Polish) |
 | [docs/results/](docs/results/) | `all_experiments.csv`, `benchmarks.csv`, `test_numbering.csv` (old id -> chronological id, run times, hosts, checkpoint locations), `cnn_eryk_experiments.csv`, `cnn_vs_transformer.md` |

@@ -13,6 +13,8 @@ import requests
 import torch
 from dotenv import load_dotenv
 
+from octseg.config import load_config, save_config
+
 ROOT = Path(__file__).resolve().parents[1]
 log = logging.getLogger(__name__)
 
@@ -26,6 +28,42 @@ def make_run_dir(kind, name="run", output=None):
     run_dir = Path(output).resolve() if output else ROOT / "outputs" / kind / f"{timestamp}_{name}"
     run_dir.mkdir(parents=True, exist_ok=True)
     return run_dir
+
+
+def add_resume_argument(parser):
+    """Adds the shared ``--resume RUN_DIR`` flag of the training CLIs."""
+    parser.add_argument(
+        "--resume", default=None, metavar="RUN_DIR",
+        help="Continue an interrupted run from RUN_DIR/last_state.pth (same directory, config.yaml of that run; "
+             "cannot be combined with --config/--output)",
+    )
+
+
+def start_run(args, parser, default_config=None, kind="runs"):
+    """Resolves (run_dir, cfg) of a training CLI and configures logging.
+
+    New run: loads ``args.config`` (else `default_config`), creates the run directory, writes ``config.yaml``.
+    ``--resume``: reuses the existing run directory and its ``config.yaml``; ``experiment.log`` is appended to.
+    Misuse of ``--resume`` exits via ``parser.error``.
+    """
+    if not args.resume:
+        cfg = load_config(args.config or default_config)
+        run_dir = make_run_dir(kind, args.name, args.output)
+        setup_logging(run_dir)
+        save_config(cfg, run_dir / "config.yaml")
+        return run_dir, cfg
+    if args.config or args.output:
+        parser.error("--resume reuses the run directory and its config.yaml; do not combine it with --config/--output")
+    run_dir = Path(args.resume).resolve()
+    config_path = run_dir / "config.yaml"
+    if not config_path.is_file():
+        parser.error(f"--resume {run_dir}: no config.yaml in that directory (not a run directory?)")
+    cfg = load_config(config_path)
+    if cfg.ARCH == "swin_unetr_3d":
+        parser.error("--resume is not supported for ARCH=swin_unetr_3d")
+    setup_logging(run_dir)
+    log.info(f"Resuming run in {run_dir}")
+    return run_dir, cfg
 
 
 def send_discord_notification(message):

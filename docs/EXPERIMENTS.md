@@ -1,11 +1,11 @@
 # Experiments
 
-Frozen history of the SegFormer / RETFound runs: `test2` … `test18` and `test19` … `test28` (plus
+Frozen history of the SegFormer / RETFound runs: `test2` … `test18` and `test19` … `test29` (plus
 `experiments/legacy_root/` with old root-level leftovers). Those snapshots are evidence: the older ones use the old
 flat imports and are **never edited or refactored**. They are excluded from ruff/pytest (`pyproject.toml`). Commit
 `0851b69` ("test19") removed `experiments/test2` … `test18` from the working tree; the last committed version of all of
 them is in commit `4657305` (`git show 4657305:experiments/test18/experiment.log`,
-`git checkout 4657305 -- experiments/test18`). Tracked now: `test19` … `test28`, `benchmarks/`, `legacy_root/` and the
+`git checkout 4657305 -- experiments/test18`). Tracked now: `test19` … `test29`, `benchmarks/`, `legacy_root/` and the
 `series_*.md` summaries.
 
 ## Numbering (chronological, since 2026-12-15)
@@ -14,7 +14,7 @@ Ids are assigned by the **start date of the run**, independent of the host: a hi
 Until 2026-12-15 the lab PC (zueps, RTX 3060) and the Tesla P100 numbered their runs independently, so `test19` …
 `test22` existed twice, and commit `c196a76` ("experiments_sync_test19-22_from_lab_pc") merged the lab runs into the
 directories of the P100 runs. The runs were separated and renumbered by date (`git mv` of the lab files, the P100 and
-June files restored from `c196a76^`; file contents were not edited; the next free id is `test29`):
+June files restored from `c196a76^`; file contents were not edited; the next free id is `test30`):
 
 | id | was | run | started | host | mIoU / mDice |
 |---|---|---|---|---|---|
@@ -28,6 +28,7 @@ June files restored from `c196a76^`; file contents were not edited; the next fre
 | test26 | test22 (P100) | Hybrid: base test24 + IRF expert | 2026-11-01 | P100 | 0.7233 / 0.8306 |
 | test27 | test23 (P100) | RETFound + LoRA, 25 epochs | 2026-11-03 | P100 | 0.6868 / 0.8023 |
 | test28 | test24 (P100) | Foundation hybrid: base test27 + IRF expert of test26 | 2026-11-04 | P100 | 0.7096 / 0.8211 |
+| test29 | — (new) | Hybrid: base test19 + new IRF expert (`test19-expert`), replace | 2026-12-15 | lab PC | 0.7142 / 0.8238 |
 
 `test26-calibrated` (2026-11-02) is a post-processing calibration of test26 and has no id of its own. The full mapping
 (commits, run times, host run directories, checkpoint locations, notes) is `docs/results/test_numbering.csv`; per-record
@@ -41,15 +42,16 @@ provenance and the source of every number: `docs/results/all_experiments.csv` (r
 * **Start new runs only after `git pull`.** `get_next_experiment_name()` counts the `experiments/testN` directories and
   the index below; a host that has not pulled still has the old directories and would promote into a wrong id.
 * Failed runs keep their id (test22, test23). Runs that were never promoted have no id: the 80-epoch SegFormer-B2 run
-  `outputs\runs\2026-10-03_15-38-25_run` (zueps, 2026-10-03, mIoU 0.7169 / mDice 0.8255, commit `784f4a9`) and the IRF
-  expert `outputs\runs\2026-12-15_16-46-09_test19-expert` (running; it belongs to the test19 base, so its name is
-  unchanged; the hybrid evaluation built on it gets `test29`).
+  `outputs\runs\2026-10-03_15-38-25_run` (zueps, 2026-10-03, mIoU 0.7169 / mDice 0.8255, commit `784f4a9`). The IRF
+  expert `outputs\runs\2026-12-15_16-46-09_test19-expert` keeps its host name (it belongs to the test19 base) but is part
+  of `test29`, the hybrid built on it.
 
 
 ## Index
 
 Final numbers come from the `experiment.log` of each run (the first log line names the original run directory and the
-GPU: the Windows lab machine for `test2` … `test23`, the Tesla P100 for `test24` … `test28`). Column "original run" is
+GPU: the Windows lab machine for `test2` … `test23`, the Tesla P100 for `test24` … `test28`, zueps RTX 3060 for
+`test29`). Column "original run" is
 that run directory on the host (before the renumbering of 2026-12-15 its `_testN` suffix was the old id).
 
 | dir | original run | backbone | final mIoU / mDice |
@@ -71,7 +73,7 @@ that run directory on the host (before the renumbering of 2026-12-15 its `_testN
 | test16 | run_2026-06-06_07-58-47 | mit-b2 | 0.7037 / 0.8169 (first "Final" line) |
 | test17 | run_2026-06-06_21-26-47 | mit-b3 | — (no "Final mIoU" line) |
 | test18 | run_2026-06-08_10-31-03 | mit-b2 | 0.6990 / 0.8118 |
-| test19 | run_2026-06-18_22-22-31 | mit-b2 | 0.7029 / 0.8150 (base only; expert/hybrid pending) |
+| test19 | run_2026-06-18_22-22-31 | mit-b2 | 0.7029 / 0.8150 (base only; its hybrid is test29) |
 | test20 | 2026-10-08_21-54-27_test19 | mit-b2 (refactored package, `configs/base.yaml`) | 0.7125 / 0.8220 |
 | test21 | 2026-10-14_15-33-33_test20 | RETFound-OCT ViT-L/16 + LoRA r=16 (MiT-B0 detail branch), 80 epochs | 0.6744 / 0.7936 |
 | test22 | 2026-10-15_15-44-20_test21 | RETFound LoRA without detail branch — FAILED after epoch 1 (disk full) | — |
@@ -82,6 +84,7 @@ that run directory on the host (before the renumbering of 2026-12-15 its `_testN
 | test26-calib | 2026-11-01_15-44-27_test22 | Hybrid test26 + 3D Volumetric Consistency Filter ($z \ge 2$) | 0.7239 / 0.8310 |
 | test27 | 2026-11-03_07-20-02_test23 | RETFound-OCT ViT-L/16 + LoRA r=16 (MiT-B0 detail branch), 25 epochs | 0.6868 / 0.8023 |
 | test28 | 2026-11-04_12-25-58_test24 | Foundation Hybrid (Base test27 RETFound + IRF Expert mit-b0 from test26, replace, 3D filter $z \ge 2$) | 0.7096 / 0.8211 |
+| test29 | 2026-12-15_16-46-09_test19-expert (expert); 2026-12-16_08-28-20_test19-sweep | Hybrid (Base test19 mit-b2 + new IRF Expert mit-b0, replace) | 0.7142 / 0.8238 |
 
 No checkpoint (`*.pth`) exists in this repository (they are gitignored). test11-gold, test18 and test19 can only be
 re-evaluated on the lab machine that holds them; the locations of all later checkpoints (zueps `outputs\runs\` and
@@ -139,9 +142,7 @@ val mIoU stays between 0.7039 and 0.7261 from epoch 52 on, i.e. the curve platea
 0.7231). Compared with test18 (0.6990 / 0.8118) the base is +0.0039 mIoU; IRF stays the weakest class
 (Dice 0.6958, under-segmented: 4.5 predicted vs 8.9 GT regions per slice).
 
-**Not finished yet:** the IRF expert (`python -m octseg.train_expert --name test19-expert`) is training on zueps
-(started 2026-12-15) and the hybrid is not evaluated. The merge variant is to be chosen on the validation split with
-`python -m octseg.sweep_hybrid` and reported once on test (see `docs/ROADMAP.md`).
+**IRF expert and hybrid on this base:** see test29 (trained and evaluated on zueps, 2026-12-15 … 16).
 
 ## test20 — SegFormer-B2 base re-run in the refactored package (2026-10-08, lab machine)
 
@@ -404,6 +405,73 @@ Artifacts committed in `experiments/test28/`: `metrics.yaml`, `sweep.yaml`, `pre
 `expert_config.yaml`, `experiment.log`, `src/` snapshot (`best_model.pth` excluded).
 
 
+## test29 — IRF-expert hybrid on the test19 base: SegFormer-B2 + MiT-B0 expert, replace (2026-12-15, lab machine)
+
+Source: `experiments/test29/` (zueps, NVIDIA GeForce RTX 3060, 12 GB; recipe `configs/hybrid.yaml`, expert recipe
+`configs/irf_expert.yaml`; `git.txt` records the host checkout `c196a76`; the three steps below ran as separate
+commands, not through `octseg.pipeline_hybrid`). Checkpoints stay on zueps (not in git): base = the test19 `best_model.pth`
+(`experiments\test19\best_model.pth`), expert = `outputs\runs\2026-12-15_16-46-09_test19-expert\best_model.pth`.
+
+Pipeline:
+* **Base model:** the test19 SegFormer-B2 checkpoint, frozen. Rechecked with the current package on the test split
+  (RTX 3060, 674 slices, HD95 policy `skip`): mIoU **0.7058** | mDice **0.8169** | mHD95 **72.517** | mASD **24.826**
+  (reported by the old pipeline: 0.7029 / 0.8150 / 73.75 / 25.62; the deviation is accepted, no retraining). Per-class
+  values of the recheck were not recorded.
+* **IRF expert** (`python -m octseg.train_expert --name test19-expert`, run `2026-12-15_16-46-09`, finished 22:04 the same
+  day, about 5.3 h): binary `nvidia/mit-b0`, 2.5D, 60 epochs, LR 5e-5, batch 16 x 2, class weights `[1.0, 8.0]`,
+  Focal ($\gamma = 2.0$) + Tversky ($\alpha = 0.3, \beta = 0.7$), IRF threshold 0.25; peak VRAM 6435 MB; best val
+  mIoU **0.7440** at epoch 36 (checkpoint used; epochs 52 … 60: 0.7375 – 0.7403).
+* **Validation sweep** (`octseg.sweep_hybrid`, split `val`, name `test19-sweep`, 2026-12-16 08:28 – 08:38,
+  659 val slices, 14 variants; host directory `outputs/hybrid_sweep/2026-12-16_08-28-20_test19-sweep`, committed as
+  `sweep.yaml` and `sweep/sweep.log`): base IRF Dice **0.6099** (SRF 0.8235, PED 0.8788; 3.7 predicted vs 6.7 GT IRF
+  regions per slice). `select_best` picked **`replace`**: IRF Dice **0.6424** (+0.0325), SRF / PED Dice unchanged
+  (0.8235 / 0.8788), 4.0 predicted IRF regions. Next best: soft `linear`, expert weight 0.6, IRF threshold 0.35, IRF Dice
+  0.6340; soft variants with threshold 0.25 stay at 0.6099 – 0.6194, `hard` (0.5996) and soft `max` (0.5996 / 0.6090)
+  fall below the base.
+* **Test evaluation** (once, `python -m octseg.evaluate_hybrid --ensemble-mode replace`, 2026-12-16 12:55 – 13:00;
+  `hybrid_eval.log`): base SRF/PED kept, base IRF discarded, expert IRF (threshold 0.25, min region 12 px) written over
+  background only; post-processing of the base as `configs/base.yaml` (thresholds SRF 0.80 / PED 0.80, 80 px; no 3D
+  filter, `PED_SHARPEN_FACTOR: 1.0`). `configs/hybrid.yaml` already carries `HYBRID_ENSEMBLE_MODE: replace`.
+
+**Test results (674 slices, Cirrus / Spectralis / Topcon, HD95 policy `skip`):**
+* Overall: **mIoU 0.7142**, **mDice 0.8238**, **mHD95 74.55 mm**, **mASD 24.22 mm**
+* Class 0 (Background): IoU 0.9746, Dice 0.9871
+* Class 1 (IRF): IoU **0.5655**, Dice **0.7224** (HD95: 55.75 mm, ASD: 8.85 mm, regions GT/pred: 8.9 / 5.6)
+* Class 2 (SRF): IoU **0.7120**, Dice **0.8318** (HD95: 91.63 mm, ASD: 36.63 mm, regions GT/pred: 1.3 / 1.5)
+* Class 3 (PED): IoU **0.6047**, Dice **0.7537** (HD95: 76.26 mm, ASD: 27.18 mm, regions GT/pred: 1.3 / 1.5)
+
+**Comparison:**
+
+| Run | mIoU | mDice | mHD95 | mASD | IRF IoU | IRF Dice | IRF HD95 | IRF regions pred / GT |
+|---|---|---|---|---|---|---|---|---|
+| test19 base, old pipeline (reported) | 0.7029 | 0.8150 | 73.75 | 25.62 | 0.5335 | 0.6958 | 50.14 | 4.5 / 8.9 |
+| test19 base, recheck (current package) | 0.7058 | 0.8169 | 72.517 | 24.826 | — | — | — | — |
+| **test29 (test19 base + expert, replace)** | 0.7142 | 0.8238 | 74.55 | 24.22 | 0.5655 | 0.7224 | 55.75 | 5.6 / 8.9 |
+| test26 (test24 base + expert, replace) | 0.7233 | 0.8306 | 73.82 | 24.24 | 0.5786 | 0.7331 | 52.60 | 5.7 / 8.9 |
+| test26-calibrated | 0.7239 | 0.8310 | 71.21 | — | — | 0.7331 | 52.60 | — |
+
+**Decision and assessment:**
+- The hybrid is **adopted** as the IRF-expert result on the test19 base: against the base recheck +0.0084 mIoU,
+  +0.0069 mDice, −0.60 mm mASD; against the reported test19 IRF IoU +0.0320 and IRF Dice +0.0266 with IRF regions
+  4.5 → 5.6 per slice (GT 8.9). On validation SRF/PED Dice are identical to the base in `replace`; per-class test values
+  of the recheck are missing, and the reported test19 numbers use a different post-processing (SRF/PED 0.40, 50 px), so
+  no per-class SRF/PED comparison on test is claimed (test29 SRF Dice 0.8318, PED Dice 0.7537).
+- mHD95 gets **worse**: 74.55 mm vs 72.517 mm (recheck, +2.03 mm) and vs 73.75 mm (reported); the IRF HD95 (55.75 mm vs
+  50.14 mm) rises, mASD of IRF falls (8.85 vs 10.90 mm).
+- ROADMAP targets: IRF IoU > 0.65 — **not met** (0.5655); IRF Dice > 0.73 — **not met**, close (0.7224); mHD95 < 68 —
+  **not met** (74.55 mm); predicted IRF regions approach GT (5.6 vs 8.9) but do not reach it. The inference-time target is
+  measured separately.
+- Compared with test26 (same expert recipe, SAM-AdamW base): **−0.0091 mIoU**, −0.0068 mDice, IRF Dice −0.0107, IRF IoU
+  −0.0131, +0.73 mm mHD95, equal mASD (24.22 vs 24.24 mm). The expert lifts IRF Dice to a similar level on both bases
+  (val: 0.6424 here, 0.6439 for test26), so most of the gap to test26 likely lies in the base (SRF Dice 0.8318 vs
+  0.8383, PED Dice 0.7537 vs 0.7634). test26-calibrated (3D filter) remains the best overlap result of the repository; test29 is
+  evaluated without the 3D filter.
+
+Artifacts committed in `experiments/test29/`: `metrics.yaml`, `predictions.png`, `config.yaml`, `expert_config.yaml`,
+`hybrid_eval.log`, `sweep.yaml`, `sweep/` (`sweep.log`, configs), `expert/` (`experiment.log`, `config.yaml`,
+`metrics.png`), `src/` snapshot, `splits/`, `git.txt`, `requirements.txt` (`best_model.pth` excluded).
+
+
 ## Formal Hardware Benchmark: Inference Latency, Throughput (FPS) & Peak VRAM
 
 Benchmark harness: `octseg.benchmark` with CUDA synchronization (`torch.cuda.synchronize()`), FP16 mixed precision,
@@ -440,7 +508,7 @@ The full model (`configs/retfound_lora.yaml`) exists twice: test21 (lab PC, 80 e
 above. The two ablations of the pure-transformer `ARCH: retfound` model (see `docs/METHODS.md` §7) use the identical
 pipeline (splits, losses, thresholds, TTA, post-processing, metrics). They were started once on the lab PC on
 2026-10-15 (test22, test23) and both crashed after epoch 1 (full `C:` disk during `torch.save`), so they must be rerun;
-the reruns take the next two free `testN` numbers when they are promoted (test29, test30 if no other run is promoted
+the reruns take the next two free `testN` numbers when they are promoted (test30, test31 if no other run is promoted
 first):
 
 * planned (no detail branch) — `configs/retfound_lora_nodetail.yaml`: LoRA r = 16, no MiT-B0 detail branch (ablation of the branch);

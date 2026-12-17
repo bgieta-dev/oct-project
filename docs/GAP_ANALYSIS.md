@@ -211,8 +211,8 @@ przez liczbę epok [W].
 | Lista „okres wakacyjny” (TEX z 2026-10-01, commit `2c3d767`; usunięta w `dcd2bf3`; odwołanie w `ROADMAP.md:3-4`) | (1) benchmark czasu/VRAM GPU dla transformerów i nnU-Net | CZĘŚCIOWO | P100/CPU zmierzone; nnU-Net, RTX 3060, B3, Swin: brak |
 | j.w. | (2) „pozyskanie nowych wolumenów OCT” | poza zakresem | `ROADMAP.md`: „More training data — out of scope” |
 | j.w. | (3) SwinUNETR 3D | CZĘŚCIOWO | kod bez przebiegu (E1) |
-| j.w. | (4) ekspert IRF (Test 19) | CZĘŚCIOWO (w toku) | test26/28 na P100, baza = test24 (SAM), nie test19; na bazie test19 ekspert trenuje na zueps (`test19-expert`, start 2026-12-15), hybryda jeszcze nie oceniona (P0-10) |
-| `ROADMAP.md` „Targets” | IRF IoU > 0,65; IRF Dice > 0,73; mHD95 < 68; liczba regionów IRF → GT; CPU < 500 ms/B-scan; hybryda < 1 s/przekrój | CZĘŚCIOWO | IRF Dice 0,7331 (test26) tak; IRF IoU 0,5786 nie; mHD95 71,21–73,82 nie (tylko test11-gold 67,31); regiony 5,7 vs 8,9 nie; CPU B2 forward 1068 ms, pipeline 6339 ms nie; hybryda GPU 890 ms (P100, pomiar 2026-11-03 pod obciążeniem) tak, CPU nie |
+| j.w. | (4) ekspert IRF (Test 19) | ZROBIONE (2026-12-16) | test26/28 na P100 (baza test24 / test27); na bazie test19: `test19-expert` (zueps, 2026-12-15, ≈ 5,3 h, najlepszy val mIoU 0,7440), sweep 14 wariantów na val wybrał `replace`, jedna ocena testowa = `test29` (mIoU 0,7142 / mDice 0,8238; P0-10 zamknięte) |
+| `ROADMAP.md` „Targets” | IRF IoU > 0,65; IRF Dice > 0,73; mHD95 < 68; liczba regionów IRF → GT; CPU < 500 ms/B-scan; hybryda < 1 s/przekrój | CZĘŚCIOWO | IRF Dice 0,7331 (test26) tak, 0,7224 (test29, baza test19) nie (blisko); IRF IoU 0,5786 (test26) / 0,5655 (test29) nie; mHD95 71,21–74,55 nie (tylko test11-gold 67,31); regiony 5,7 (test26) / 5,6 (test29) vs 8,9 nie; CPU B2 forward 1068 ms, pipeline 6339 ms nie; hybryda GPU 890 ms (P100, pomiar 2026-11-03 pod obciążeniem) tak, CPU nie |
 
 ---
 
@@ -249,7 +249,7 @@ Odniesienie: `docs/thesis/plan_projektu.md` (spis docelowy) oraz PLAN §6 „Str
 
 Czasy GPU wyprowadzone z logów (Aneks B) dla **RTX 3060 (zueps)**; „[N]” = brak pomiaru na tej maszynie. Zasada wspólna dla wszystkich
 nowych przebiegów: (1) ten sam post-processing (`base.yaml`: 0,30/0,80/0,80, 80 px), (2) zapis statystyk **per przekrój** (nie tylko
-agregatów), (3) nazwy przebiegów z identyfikatorem hosta, (4) następny wolny numer to `test29` (numeracja chronologiczna; `git pull` przed startem przebiegu). „dev” = stacja deweloperska (Linux; trening
+agregatów), (3) nazwy przebiegów z identyfikatorem hosta, (4) następny wolny numer to `test30` (numeracja chronologiczna; `git pull` przed startem przebiegu). „dev” = stacja deweloperska (Linux; trening
 nie jest tu planowany).
 
 | ID | Brakujący wynik | Wymaganie | Wymagania wstępne | Maszyna / czas | Uwagi |
@@ -262,7 +262,7 @@ nie jest tu planowany).
 | R-6 | Wariancja między ziarnami (≥ 2 dodatkowe ziarna recepty bazowej) | PLAN §9 K1 | `SEED` w configu | zueps; 2 × ≈ 11,4 h | Alternatywa: zadeklarować w „Ograniczeniach”. Różnica test19 (czerwiec) vs test20 (październik) (+0,0096) jest zmieszana ze zmianą post-processingu, więc nie jest czystą miarą wariancji |
 | R-7 | SegFormer-B3 w finalnym pipeline (`base.yaml` + `MODEL_NAME: nvidia/mit-b3`), 80 epok | PLAN §6 Model 2; §9 K2 | — | zueps; ≈ 27 h (test17: 19,5–20 min/epokę) | Daje B3 per klasa/HD95/ASD/czas i uczciwe B2 vs B3 (I-15). `mit_b3_sam.yaml` (SAM = 2× koszt) nierealne [W] |
 | R-8 | Ablacje RETFound: bez gałęzi detali, zamrożony enkoder (powtórka nieudanych test22/test23) | `EXP` „Planned: RETFound-OCT ablations”; `ROADMAP.md` | Uruchamiać z `E:\python\oct-project`. Notatki zueps: C: wolne ≈ 25,5 GB (E: ≈ 434 GB), a przyczyną crashu test22/23 był pełny C: podczas `torch.save` | zueps; dla budżetu 25 epok (`retfound_lora.yaml`): LoRA ≈ 7,5 h + nodetail ≈ 7,2 h + frozen ≈ 3 h + 3 × 11 min eval ≈ **18,3 h** (`scripts/run_retfound_ablation.sh` zaczyna od powtórki LoRA). Budżet 80 epok: ≈ 24 + 23 + 9,6 h | Referencja powinna być z tej samej maszyny (test21 = 80 epok na RTX 3060; test27 = 25 epok na P100) |
-| R-9 | Ekspert IRF + hybryda na bazie **test19** (czerwiec; `ROADMAP.md`: „Test 19: IRF expert + hybrid evaluation”) — **w toku** | wewn. cel IRF; PLAN (ensemble, Etap V) | `test19-expert` trenuje na zueps (60 ep., start 2026-12-15 16:46); potem sweep 14 wariantów na val i jedna ewaluacja testowa: `python -m octseg.pipeline_hybrid --base-weights experiments\test19\best_model.pth --expert-weights outputs\runs\2026-12-15_16-46-09_test19-expert\best_model.pth --promote` (wynik dostanie `test29`) | zueps; ekspert ≈ 8 min/epokę ≈ 8 h [Z: log `outputs\eval\expert.log`], sweep + test ≈ 0,5–1 h [W] (P100: cały `pipeline_hybrid` = 3 h 32 min) | Dotychczasowe hybrydy (test26/28) mają bazę SAM (test24) z P100 |
+| R-9 | Ekspert IRF + hybryda na bazie **test19** (czerwiec; `ROADMAP.md`: „Test 19: IRF expert + hybrid evaluation”) — **ZROBIONE 2026-12-16 (`test29`; poniżej plan wyjściowy)** | wewn. cel IRF; PLAN (ensemble, Etap V) | `test19-expert` trenuje na zueps (60 ep., start 2026-12-15 16:46); potem sweep 14 wariantów na val i jedna ewaluacja testowa: `python -m octseg.pipeline_hybrid --base-weights experiments\test19\best_model.pth --expert-weights outputs\runs\2026-12-15_16-46-09_test19-expert\best_model.pth --promote` (wynik dostanie `test29`) | zueps; ekspert ≈ 8 min/epokę ≈ 8 h [Z: log `outputs\eval\expert.log`], sweep + test ≈ 0,5–1 h [W] (P100: cały `pipeline_hybrid` = 3 h 32 min) | Dotychczasowe hybrydy (test26/28) mają bazę SAM (test24) z P100 |
 | R-10 | **Benchmark na RTX 3060 jako główny**, P100 uzupełniający, CPU opisany | Decyzja Main; PLAN §6 („czas inferencji GPU/CPU”) | Checkpointy: B2 (test19 lub test20), RETFound (test21; test27 w `outputs\p100_models\p100_test23_retfound.pth`), ekspert B0 (`outputs\p100_models\p100_test22_irf_expert.pth` lub z R-9), B3 (R-7; do samej latencji wystarczy losowa inicjalizacja [W]), Swin (R-1). Komendy: `ROADMAP.md` „Next steps on zueps” (krok 4) | zueps; ≈ 2–3 h + opis | Zmierzyć **hybrydę** bezpośrednio (tryb `hybrid`), nie sumować. Zapisać model CPU i wersje (benchmark.yaml nie zawiera nazwy CPU: `device_name: CPU`). Brak obciążenia GPU podczas pomiaru |
 | R-11 | Ablacja 2D vs 2.5D w finalnej recepcie | Teza §7.2 pkt 1 (TEX:600) bez dowodu | `USE_25D: false`; sprawdzić, czy na zueps są katalogi `denoised_images`/`edge_map_images` — jeśli tak, ścieżka `USE_MULTIMODAL` zadziała zamiast czystego 2D (`octseg/dataset.py`: brak plików → kopia `orig`) | zueps; ≈ 11,4 h | PLAN dopuszcza 2D dla SegFormera; Student 1 ma ablację 2D/2.5D dla CNN |
 | R-12 | Attention: analiza ilościowa (np. udział masy uwagi w masce GT/RPE) + porównanie z feature maps CNN; więcej niż 3 przekroje | PLAN §6 Etap III–IV; §3 „Rozdz. 4” | Checkpoint B2; dane/checkpoint CNN od Eryka (dostarczy użytkownik później) | zueps / dev; ≈ 1–2 dni | `test20/attention_maps` (RTX 3060) i `test24/attention_maps` (P100) mają bloki 0–15 dla 3 przekrojów; `test19/attention_maps` — stare `stage*` |
@@ -337,7 +337,8 @@ Przyczyna crashu test22/23 (dawniej test21/22 na lab PC): pełny dysk C: podczas
   miał inny post-processing (0,30/0,40/0,40, 50 px), więc dotychczasowe „SAM poprawia” opierało się na niewspółmiernym baseline’ie. Zastrzeżenie [W]:
   test20 był liczony na RTX 3060 (batch 8 × 4 = 32), SAM/ASAM na P100 (10 × 3 = 30), więc porównanie nadal nie jest idealne.
 * **Hybryda z ekspertem IRF:** względem test20 daje +0,0108 mIoU (test26 0,7233) i IRF Dice 0,6914 → 0,7331, ale wykorzystuje bazę SAM (test24) z P100;
-  na bazie test19 jeszcze nie oceniona (R-9, w toku).
+  na bazie test19 oceniona: `test29` (zueps, wariant `replace`) daje mIoU 0,7142 / mDice 0,8238, względem ponownej oceny bazy (0,7058 / 0,8169) +0,0084 / +0,0069,
+  IRF Dice 0,7224 (raportowany test19: 0,6958), ale mHD95 74,55 (baza 72,517) i poniżej test26 (0,7233 / 0,8306); cele IRF IoU > 0,65, IRF Dice > 0,73, mHD95 < 68 niespełnione (R-9).
 * **RETFound:** pełny przebieg 80 epok (0,6744 / 0,7936) jest gorszy niż przerwany po 25 epokach (test21 vs test27: 0,6868 / 0,8023) — teza „dłuższy trening pomoże”
   (TEX:610) nie ma poparcia w tej konfiguracji; jedyna pozostała dźwignia to ablacje (R-8).
 * **Rozrzut:** różnice między przebiegami rzędu ≤ 0,01 mIoU (SAM, ASAM, RETFound 25 vs 80 ep., B2 vs B3) nie są odróżnialne od szumu przy jednym ziarnie
@@ -360,8 +361,8 @@ brakuje proweniencji wierszy CNN w Tab. 5.1 (patrz §7 „Do zapytania Eryka”)
 
 | Krok | Zadanie | Czas GPU | Uwagi |
 |---|---|---|---|
-| 0 | `test19-expert`, 60 ep. × ≈ 8 min — **w toku** od 2026-12-15 16:46 (`outputs\eval\expert.log`) | ≈ 8 h [Z], koniec ≈ 2026-12-16 00:50 | nie przerywać; nie uruchamiać nic równolegle na GPU |
-| 1 | Sweep 14 wariantów na val + jedna ewaluacja testowa (P0-10) → wynik jako `test29` | ≈ 0,5–1 h [W] | zaraz po kroku 0 |
+| 0 | `test19-expert`, 60 ep. — **ZROBIONE** 2026-12-15 16:46 – 22:04 | ≈ 5,3 h [Z] | — |
+| 1 | Sweep 14 wariantów na val + jedna ewaluacja testowa (P0-10) → wynik jako `test29` — **ZROBIONE** 2026-12-16 | sweep ≈ 10 min, test ≈ 5 min [Z: logi] | — |
 | 2 | Benchmark RTX 3060 na bezczynnym GPU, z pomiarem hybrydy (P0-08) | ≈ 2–3 h | przed każdym długim treningiem |
 | 3 | SwinUNETR 3D: smoke 2 epoki → czas/epokę → pełny przebieg z limitem epok (P0-04) | **[N]**; proponowany limit ≈ 48 h [W] | limit epok opisać w pracy jako skrócony harmonogram |
 | 4 | Artefakty test26-calibrated na checkpointach z `outputs\p100_models\` (P0-03b) | < 1 h | między długimi przebiegami |
@@ -384,7 +385,7 @@ brakuje proweniencji wierszy CNN w Tab. 5.1 (patrz §7 „Do zapytania Eryka”)
 | P0-07 | Naprawić twierdzenia i liczby w pracy: I-07…I-21, I-27 (jednostki, progi, wielomodalność, LR/epoki, SwinUNETR, „najlepszy model”, Test 9/2.5D, RETFound 80 ep. = test21, CPU, hybryda, RTX 3060/4060). Numery testów w pracy przenumerowano mechanicznie 2026-12-15 | Wiarygodność wniosków | 1–1,5 d | `thesis-and-docs-specialist` | P0-06 |
 | P0-08 | Benchmark RTX 3060 jako główny + P100 uzupełniający; zmierzona hybryda (po P0-10); Tab. 5.3 do przebudowy. Uruchomić na **bezczynnym GPU** zaraz po P0-10, przed długimi treningami | Decyzja Main; I-18…I-20 | 0,5 d + 2–3 h GPU | `ml-training-engineer`; zueps | P0-02, P0-10 |
 | P0-09 | Bezpieczeństwo: odwołać/przenieść do credential helpera token GitHub (PAT) w URL `origin` na zueps (notatki zueps) | Sekret w plaintext | 0,1 d | Maksymilian | — |
-| P0-10 | Ekspert IRF + hybryda na bazie test19 (dawniej P1-03; R-9): `test19-expert` trenuje (koniec ≈ 2026-12-16 00:50) → sweep 14 wariantów na val → jedna ewaluacja testowa (`pipeline_hybrid --base-weights experiments\test19\best_model.pth --expert-weights outputs\runs\2026-12-15_16-46-09_test19-expert\best_model.pth --promote`) → wynik jako `test29`; decyzję wpisać do `configs/hybrid.yaml` (`HYBRID_*`) i ROADMAP | Porównywalność z hybrydą na bazie SAM (test26) | 0,5 d + ≈ 0,5–1 h GPU [W] | `ml-training-engineer`; zueps | koniec treningu eksperta |
+| P0-10 | **ZROBIONE 2026-12-16 (`test29`, `replace`; mIoU 0,7142 / mDice 0,8238; cele ROADMAP niespełnione).** Ekspert IRF + hybryda na bazie test19 (dawniej P1-03; R-9): `test19-expert` trenuje (koniec ≈ 2026-12-16 00:50) → sweep 14 wariantów na val → jedna ewaluacja testowa (`pipeline_hybrid --base-weights experiments\test19\best_model.pth --expert-weights outputs\runs\2026-12-15_16-46-09_test19-expert\best_model.pth --promote`) → wynik jako `test29`; decyzję wpisać do `configs/hybrid.yaml` (`HYBRID_*`) i ROADMAP | Porównywalność z hybrydą na bazie SAM (test26) | 0,5 d + ≈ 0,5–1 h GPU [W] | `ml-training-engineer`; zueps | koniec treningu eksperta |
 | P0-11 | Rozbudowa pracy do ≥ 50 stron (dawniej P1-09): przegląd literatury, SegFormer/Swin/MAE/LoRA/SAM w rozdz. 2–4, środowisko i implementacja, ograniczenia (w tym pozycje „poza zakresem” z P2), załączniki (konfiguracje, polecenia, `test_numbering.csv`), streszczenie. **Ścieżka krytyczna pisania** — pisać równolegle z przebiegami GPU | PLAN §9; §3; K5 | 4–6 d (rozłożone) | `thesis-and-docs-specialist`, `ml-research-scout` (literatura) | P0-07 |
 | P0-12 | Analiza błędów + rysunki predykcji (B-scan, GT, predykcja) + „kiedy transformer wygrywa/przegrywa” (dawniej P1-07; R-13, C7, E4) z `predictions.png`/`failures/` istniejących przebiegów; porównanie z nnUNet po dostawie danych (P0-05) | PLAN §9 K4; `plan_projektu` 5.2.1, 6.1, 6.2 | 2 d | `interpretability-and-viz-specialist` + `thesis-and-docs-specialist` | P0-05 (tylko część porównawcza) |
 | P0-13 | Wymogi formalne wydziału: streszczenie PL/EN, oświadczenia, szablon, format (dawniej P2-06) [N] — blokują złożenie; wymagania poda użytkownik | Złożenie pracy | 0,5–1 d | Maksymilian | — |
@@ -420,11 +421,11 @@ Suma wysiłku P0 ≈ 11–12 dni roboczych [W] przy ≈ 10 dniach roboczych w ho
 | P2-08 | Reprodukcja test11-gold na bieżącym kodzie | **poza zakresem – opisać:** Test 11-gold to wynik ze starego pipeline'u, niepowtarzalny na obecnym kodzie (I-14) | ≈ 11,4 h GPU |
 | P2-09 | Dodać `docs/source/` do git (źródło wymagań) | zrobić od ręki (Main) | 5 min |
 
-**Budżet GPU na zueps (RTX 3060)** w horyzoncie (jeden przebieg naraz): ekspert ≈ 8 h (w toku); P0-10 ≈ 0,5–1 h [W]; P0-08 ≈ 2–3 h; P0-03b < 1 h; P0-04 SwinUNETR **[N]**
+**Budżet GPU na zueps (RTX 3060)** w horyzoncie (jeden przebieg naraz): ekspert ≈ 5,3 h (zrobione); P0-10 zrobione; P0-08 ≈ 2–3 h; P0-03b < 1 h; P0-04 SwinUNETR **[N]**
 (do zmierzenia w smoke runie; proponowany limit ≈ 48 h [W]); P1-01 ≈ 3 h; P1-04 ≈ 18,3 h; P1-05 ≈ 11,4 h → **≈ 94 h ≈ 4 doby** pracy GPU w 14 dobach, czyli zapas na
 awarie (pełny dysk C:, „GPU is lost”, `scripts\recover_gpu.bat`). Pozycje poza zakresem (P1-06 ≈ 27 h, P1-12 ≈ 22,8 h, P2-08 ≈ 11,4 h) to dodatkowe ≈ 61 h.
 
-**Kolejność wykonania:** (1) dziś: P0-02, P0-09, P1-13 (wysłać pytania); (2) po zakończeniu eksperta (≈ 2026-12-16 00:50): P0-10 → P0-08 (bezczynny GPU) → P0-04
+**Kolejność wykonania:** (1) dziś: P0-02, P0-09, P1-13 (wysłać pytania); (2) ekspert i P0-10 zrobione (2026-12-16): P0-08 (bezczynny GPU) → P0-04
 (smoke, potem pełny przebieg w tle); w tym czasie, bez GPU: P0-06, P0-07, P0-11, P0-12, P0-13; (3) między długimi przebiegami: P0-03b; potem P1 w podanej kolejności
 (P1-01 … P1-05); (4) gdy użytkownik dostarczy dane Eryka: P0-05, uzupełnienie Tab. 5.1, P0-12 (część porównawcza), P1-08. Pomiar z 2026-11-03 miał zawyżone czasy przez kontener
 na tym samym GPU (przypis ‡ w Tab. 5.3, CHANGELOG „Idle-GPU Benchmark Refresh”) — stąd P0-08 tylko na bezczynnym GPU [Z].

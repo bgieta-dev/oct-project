@@ -55,6 +55,8 @@ def test_promote_run_to_experiment_excludes_checkpoints(tmp_path, monkeypatch):
     (run_dir / "experiment.log").write_text("dummy_log\n")
     (run_dir / "best_model.pth").write_text("FAKE_PTH_WEIGHTS")
     (run_dir / "weights.pt").write_text("FAKE_PT_WEIGHTS")
+    (run_dir / "last_state.pth").write_text("FAKE_TRAINING_STATE")
+    (run_dir / "last_state.tmp.pth").write_text("FAKE_PARTIAL_STATE")
 
     sub_dir = run_dir / "src"
     sub_dir.mkdir()
@@ -69,4 +71,6 @@ def test_promote_run_to_experiment_excludes_checkpoints(tmp_path, monkeypatch):
     # Checkpoints must NEVER be copied into experiments
     assert not (dest / "best_model.pth").exists()
     assert not (dest / "weights.pt").exists()
+    assert not (dest / "last_state.pth").exists()
+    assert not (dest / "last_state.tmp.pth").exists()
     assert not (dest / "src" / "nested_ckpt.pth").exists()
