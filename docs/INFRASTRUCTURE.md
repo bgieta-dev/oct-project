@@ -73,19 +73,23 @@ Katalogi `outputs/runs/<ts>_testN` i `outputs/series/` na zuepsie i P100 zachowu
 różnią się od repo do czasu `git pull`.
 
 ### Znane problemy zueps
-* **Niestabilność (2026-12-16..17):** nieoczekiwane restarty i zrywanie połączenia sieciowego (uruchomienie systemu 06:03
-  w dniu 2026-12-16 i 08:44 w dniu 2026-12-17); SSH jest osiągalny tylko okresowo, AnyDesk działa. Przyczyna restartów
-  nie jest ustalona. Z tego powodu trening jest wznawialny (`--resume`, punkt 5 procedury powyżej).
+* **Restarty (2026-12-17): BSOD `0x116` VIDEO_TDR_FAILURE, sterownik `nvlddmkm.sys`** (zdarzenia Kernel-Power 41 o 08:44
+  i 09:28, zrzuty w `C:\Windows\Minidump`; sterownik GPU 32.0.16.1088 = 610.88). Restart 2026-12-16 06:03 był
+  zainicjowany przez system/użytkownika (zdarzenie 1074). Przyczyna sprzętowa lub sterownika niezweryfikowana. Z tego
+  powodu trening jest wznawialny (`--resume`, punkt 5 procedury powyżej).
+  Zastosowane łagodzenie (2026-12-17, skuteczność nieudowodniona): limit mocy GPU 140 W oraz blokada zegara 210-1700 MHz
+  (zadanie `octgpulimits` przy starcie systemu jako SYSTEM, `outputs\gpu_limits.bat`), `TdrDelay`/`TdrDdiDelay` = 60 s.
+  Jeśli BSOD się powtórzy: wycofać sterownik do 596.36 (używany przy testach 19-24) lub sprawdzić zasilacz.
 * **Benchmark CPU modelu RETFound (ViT-L) nie został zmierzony:** przebieg wystartował 08:43:57, a zueps zrestartował się
-  08:44:41; ponowna próba (10 przekrojów) ponownie odcięła zueps od sieci i nie dała wyniku. Zapis: *niezmierzone;
-  benchmark CPU RETFound zawiesza/restartuje komputer laboratoryjny (podejrzenie wyczerpania pamięci; niezweryfikowane)*.
-  Nie uruchamiać go ponownie bez monitorowania pamięci.
+  08:44:41, czyli BSOD sterownika GPU (zdarzenie powyżej), a nie wyczerpanie pamięci CPU. Zapis: *niezmierzone;
+  przyczyna restartu nie została powiązana z benchmarkiem CPU*. Ponowna próba także zakończyła się utratą sieci.
 * **SwinUNETR 3D:** brak wytrenowanego checkpointu i wag pretrenowanych na zuepsie (`outputs\pretrained` nie istnieje),
   więc benchmark 3D nie został wykonany.
-* **Tailscale musi działać bez zalogowanego użytkownika (tryb `unattended`):** przygotowane polecenia:
-  `tailscale set --unattended`, `sshd` z typem uruchamiania `Automatic` (`sc config sshd start= auto`) i profil zapory
-  `Any` dla reguły SSH. **Zastosowanie niepotwierdzone** — sprawdzić po następnym restarcie (`tailscale status`,
-  `Get-Service sshd`).
+* **Zueps znikał z sieci po każdym restarcie aż do zalogowania użytkownika.** Przyczyna: `ForceDaemon` w preferencjach
+  Tailscale nie był ustawiony (tryb `unattended` wyłączony); usługa była `Automatic`, ale bez sesji użytkownika nie
+  łączyła się. Naprawa 2026-12-17: `tailscale set --unattended` (`tailscale debug prefs` pokazuje `"ForceDaemon": true`),
+  `sshd` i `Tailscale` na `Automatic` z restartem po awarii (5 s), reguła zapory `sshd` na profil `Any`, usługa `gupdate`
+  wyłączona (timeout 30 s przy starcie). **Test po restarcie bez logowania nie został jeszcze wykonany.**
 * **CI:** `.github/workflows/ci.yml` przypina `torch==2.11.0` (najnowszy niepinowany torch zepsuł import MONAI przez
   `torch.jit.interface`).
 

@@ -1,6 +1,8 @@
 # Changelog
 
 ## [Unreleased]
+### Fixed
+- zueps: Tailscale `unattended` enabled (host dropped off the network after each reboot until a user logged in); GPU BSOD (`0x116`, nvlddmkm) mitigations (140 W limit, clock lock, TDR delay); see docs/INFRASTRUCTURE.md.
 
 ### Added
 - **RTX 3060 benchmarks and reproduction** (`experiments/benchmarks/2026-12-17_*`, `experiments/reproduction_rtx3060/`, `docs/results/benchmarks.csv`, `docs/EXPERIMENTS.md`): measured B2 / MiT-B0 expert / hybrid / RETFound on the RTX 3060 (hybrid pipeline 277.5 ms) and B2 / hybrid on the CPU; test26/test28/test29 re-evaluated on the RTX 3060 with numbers identical to the P100 records; RETFound CPU and SwinUNETR 3D not measured (documented in `docs/INFRASTRUCTURE.md` "Znane problemy zueps"); CI pins `torch==2.11.0`.
