@@ -266,7 +266,7 @@ def main():
     run_dir, cfg = start_run(args, parser)
     if cfg.ARCH == "swin_unetr_3d":
         from octseg.train3d import train_model_3d
-        train_model_3d(str(run_dir), cfg, epochs=args.epochs)
+        train_model_3d(str(run_dir), cfg, epochs=args.epochs, resume=bool(args.resume))
     else:
         train_model(str(run_dir), cfg, epochs=args.epochs, resume=bool(args.resume))
 

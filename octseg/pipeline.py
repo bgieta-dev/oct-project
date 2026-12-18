@@ -52,7 +52,7 @@ def main():
     try:
         if config.ARCH == "swin_unetr_3d":
             from octseg.train3d import train_model_3d
-            train_model_3d(exp_dir, cfg=config, epochs=args.epochs)
+            train_model_3d(exp_dir, cfg=config, epochs=args.epochs, resume=bool(args.resume))
         else:
             train_model(exp_dir, cfg=config, epochs=args.epochs, resume=bool(args.resume))
         if os.path.exists(model_path):

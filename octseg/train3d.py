@@ -15,6 +15,7 @@ from octseg.metrics import SegmentationMetrics
 from octseg.model import build_swin_unetr
 from octseg.optim import build_optimizer
 from octseg.postprocess import clean_regions
+from octseg.resume import apply_state, load_state, save_state
 from octseg.splits import split_files
 from octseg.train import _seed_worker, calculate_dynamic_weights, seed_everything
 from octseg.viz import plot_history
@@ -52,17 +53,27 @@ def validate_3d(model, val_volumes: List, cfg: Config) -> Tuple[float, float]:
     return result["mIoU"], result["mHD95"]
 
 
-def train_model_3d(output_dir: str, cfg: Config, epochs: int = None, save_path: str = None):
+def train_model_3d(output_dir: str, cfg: Config, epochs: int = None, save_path: str = None, resume: bool = False):
     """Trains a 3D SwinUNETR model and saves the best checkpoint by validation mIoU.
 
+    Validation runs every ``cfg.VAL_INTERVAL`` epochs and always after the final epoch, so every completed run
+    produces a best checkpoint. After every epoch the full training state is written atomically to
+    ``<output_dir>/last_state.pth`` (see `octseg.resume`); ``best_model.pth`` stays a plain ``state_dict``.
+
     Args:
-        output_dir: directory to store run artifacts (metrics.png, config.yaml).
+        output_dir: directory to store run artifacts (metrics.png, last_state.pth, config.yaml).
         cfg: configuration object.
         epochs: overrides cfg.EPOCHS if provided.
         save_path: path to save best model checkpoint.
+        resume: continue the interrupted run in `output_dir` from its last completed epoch.
+
+    Raises:
+        octseg.resume.ResumeError: `resume` is set but last_state.pth is missing, unreadable, belongs to a
+            different configuration, or the run already finished. Never falls back to training from scratch.
     """
     epochs = cfg.EPOCHS if epochs is None else epochs
     save_path = os.path.join(output_dir, "best_model.pth") if save_path is None else save_path
+    resume_state = load_state(output_dir, cfg, epochs) if resume else None
     seed_everything(cfg.SEED)
 
     train_imgs, train_masks = split_files(cfg, "train")
@@ -120,8 +131,13 @@ def train_model_3d(output_dir: str, cfg: Config, epochs: int = None, save_path: 
 
     best_miou = 0.0
     history = {"loss": [], "miou": [], "mhd95": []}
+    start_epoch = 0
+    if resume_state is not None:
+        start_epoch, best_miou, history = apply_state(resume_state, model, optimizer, scheduler, scaler, generator)
+        del resume_state
+        log.info(f"Resuming {output_dir} after epoch {start_epoch}/{epochs} (best mIoU so far: {best_miou:.4f})")
 
-    for epoch in range(epochs):
+    for epoch in range(start_epoch, epochs):
         model.train()
         epoch_loss = 0.0
         optimizer.zero_grad()
@@ -181,7 +197,7 @@ def train_model_3d(output_dir: str, cfg: Config, epochs: int = None, save_path: 
 
         scheduler.step()
 
-        if (epoch + 1) % cfg.VAL_INTERVAL == 0:
+        if (epoch + 1) % cfg.VAL_INTERVAL == 0 or epoch + 1 == epochs:
             curr_miou, curr_mhd95 = validate_3d(model, val_volumes, cfg)
             avg_loss = epoch_loss / len(train_loader)
             history["loss"].append(avg_loss)
@@ -193,6 +209,8 @@ def train_model_3d(output_dir: str, cfg: Config, epochs: int = None, save_path: 
                 torch.save(model.state_dict(), save_path)
                 log.info(f"New best model saved! (mIoU: {best_miou:.4f})")
 
+        save_state(output_dir, cfg, epochs, epoch + 1, best_miou, history, model, optimizer, scheduler, scaler,
+                   generator)
         plot_history(history, os.path.join(output_dir, "metrics.png"))
 
     if torch.cuda.is_available():
