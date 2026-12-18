@@ -1,11 +1,11 @@
 # Experiments
 
-Frozen history of the SegFormer / RETFound runs: `test2` … `test18` and `test19` … `test29` (plus
+Frozen history of the SegFormer / RETFound runs: `test2` … `test18` and `test19` … `test31` (plus
 `experiments/legacy_root/` with old root-level leftovers). Those snapshots are evidence: the older ones use the old
 flat imports and are **never edited or refactored**. They are excluded from ruff/pytest (`pyproject.toml`). Commit
 `0851b69` ("test19") removed `experiments/test2` … `test18` from the working tree; the last committed version of all of
 them is in commit `4657305` (`git show 4657305:experiments/test18/experiment.log`,
-`git checkout 4657305 -- experiments/test18`). Tracked now: `test19` … `test29`, `benchmarks/`, `legacy_root/` and the
+`git checkout 4657305 -- experiments/test18`). Tracked now: `test19` … `test31`, `benchmarks/`, `legacy_root/` and the
 `series_*.md` summaries.
 
 ## Numbering (chronological, since 2026-12-15)
@@ -14,7 +14,7 @@ Ids are assigned by the **start date of the run**, independent of the host: a hi
 Until 2026-12-15 the lab PC (zueps, RTX 3060) and the Tesla P100 numbered their runs independently, so `test19` …
 `test22` existed twice, and commit `c196a76` ("experiments_sync_test19-22_from_lab_pc") merged the lab runs into the
 directories of the P100 runs. The runs were separated and renumbered by date (`git mv` of the lab files, the P100 and
-June files restored from `c196a76^`; file contents were not edited; the next free id is `test30`):
+June files restored from `c196a76^`; file contents were not edited; the next free id is `test32`):
 
 | id | was | run | started | host | mIoU / mDice |
 |---|---|---|---|---|---|
@@ -29,6 +29,8 @@ June files restored from `c196a76^`; file contents were not edited; the next fre
 | test27 | test23 (P100) | RETFound + LoRA, 25 epochs | 2026-11-03 | P100 | 0.6868 / 0.8023 |
 | test28 | test24 (P100) | Foundation hybrid: base test27 + IRF expert of test26 | 2026-11-04 | P100 | 0.7096 / 0.8211 |
 | test29 | — (new) | Hybrid: base test19 + new IRF expert (`test19-expert`), replace | 2026-12-15 | lab PC | 0.7142 / 0.8238 |
+| test30 | — (new) | RETFound + LoRA r=16 without detail branch, 25 epochs (ablation) | 2026-12-17 | lab PC | 0.6057 / 0.7333 |
+| test31 | — (new) | RETFound frozen encoder (LoRA rank 0), detail branch kept, 25 epochs (ablation) | 2026-12-17 | lab PC | 0.5801 / 0.7125 |
 
 `test26-calibrated` (2026-11-02) is a post-processing calibration of test26 and has no id of its own. The full mapping
 (commits, run times, host run directories, checkpoint locations, notes) is `docs/results/test_numbering.csv`; per-record
@@ -51,7 +53,7 @@ provenance and the source of every number: `docs/results/all_experiments.csv` (r
 
 Final numbers come from the `experiment.log` of each run (the first log line names the original run directory and the
 GPU: the Windows lab machine for `test2` … `test23`, the Tesla P100 for `test24` … `test28`, zueps RTX 3060 for
-`test29`). Column "original run" is
+`test29` … `test31`). Column "original run" is
 that run directory on the host (before the renumbering of 2026-12-15 its `_testN` suffix was the old id).
 
 | dir | original run | backbone | final mIoU / mDice |
@@ -85,6 +87,8 @@ that run directory on the host (before the renumbering of 2026-12-15 its `_testN
 | test27 | 2026-11-03_07-20-02_test23 | RETFound-OCT ViT-L/16 + LoRA r=16 (MiT-B0 detail branch), 25 epochs | 0.6868 / 0.8023 |
 | test28 | 2026-11-04_12-25-58_test24 | Foundation Hybrid (Base test27 RETFound + IRF Expert mit-b0 from test26, replace, 3D filter $z \ge 2$) | 0.7096 / 0.8211 |
 | test29 | 2026-12-15_16-46-09_test19-expert (expert); 2026-12-16_08-28-20_test19-sweep | Hybrid (Base test19 mit-b2 + new IRF Expert mit-b0, replace) | 0.7142 / 0.8238 |
+| test30 | 2026-12-17_12-12-13_test30 | RETFound-OCT ViT-L/16 + LoRA r=16 without MiT-B0 detail branch, 25 epochs (ablation) | 0.6057 / 0.7333 |
+| test31 | 2026-12-17_20-33-13_test31 | RETFound-OCT ViT-L/16 frozen encoder (LoRA rank 0, MiT-B0 detail branch kept), 25 epochs (ablation) | 0.5801 / 0.7125 |
 
 No checkpoint (`*.pth`) exists in this repository (they are gitignored). test11-gold, test18 and test19 can only be
 re-evaluated on the lab machine that holds them; the locations of all later checkpoints (zueps `outputs\runs\` and
@@ -472,6 +476,70 @@ Artifacts committed in `experiments/test29/`: `metrics.yaml`, `predictions.png`,
 `metrics.png`), `src/` snapshot, `splits/`, `git.txt`, `requirements.txt` (`best_model.pth` excluded).
 
 
+## test30 / test31 — RETFound ablation: no detail branch, frozen encoder (2026-12-17, zueps RTX 3060)
+
+Source: `experiments/test30/` and `experiments/test31/` (zueps, NVIDIA GeForce RTX 3060 12 GB; host run directories
+`outputs\runs\2026-12-17_12-12-13_test30` and `2026-12-17_20-33-13_test31`, started one after another with
+`octseg.run_series`, HF weights `YukunZhou/RETFound_mae_natureOCT`). They rerun the ablations that crashed as test22 / test23
+(full `C:` disk). Both use the pipeline of test27 (splits, Focal $\gamma = 3$ + Tversky $\alpha = 0.1, \beta = 0.9$, 2.5D,
+AdamW LR 1e-4, weight decay 0.05, batch 8 x accum 4, AMP, TTA 0.8/1.0/1.2, thresholds IRF 0.30 / SRF 0.80 / PED 0.80, IRF opening,
+min region 80 px, HD95 policy `skip`); checkpoint = best validation mIoU, evaluated once on the 674 test slices.
+
+* **test30** — `configs/retfound_lora_nodetail.yaml`: LoRA r = 16, `RETFOUND_DETAIL_BRANCH: false` (no MiT-B0 detail branch).
+  307.82M parameters, 3.67M trainable (1.2%). About 20 min per epoch, training 12:13 – 20:20 (8.1 h). Best validation mIoU
+  **0.6281 at epoch 7** (the checkpoint used for test); epochs 12-25 stayed between 0.5831 and 0.6189 (epoch 25: 0.6139).
+* **test31** — `configs/retfound_frozen.yaml`: `RETFOUND_LORA_RANK: 0` (frozen encoder, only decoder and detail branch train),
+  MiT-B0 detail branch kept. 306.04M parameters, 1.89M trainable (0.6%). About 8 min per epoch, training 20:33 – 23:59 (3.4 h).
+  Best validation mIoU **0.6288 at epoch 18** (checkpoint used for test; epoch 25: 0.6038).
+
+Comparison (test set, 674 slices, HD95 in px, policy `skip`):
+
+| Run | Variant | Epochs | Host | Trainable params | mIoU | mDice | mHD95 | IRF Dice | SRF Dice | PED Dice |
+| :--- | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| test27 | LoRA r=16 + detail branch (full model) | 25 (80-epoch schedule interrupted) | P100 | 4.25M (1.4%) | 0.6868 | 0.8023 | 73.45 | 0.6623 | 0.8049 | 0.7583 |
+| test30 | LoRA r=16, no detail branch | 25 | RTX 3060 | 3.67M (1.2%) | 0.6057 | 0.7333 | 81.45 | 0.5480 | 0.7446 | 0.6632 |
+| test31 | frozen encoder, detail branch kept | 25 | RTX 3060 | 1.89M (0.6%) | 0.5801 | 0.7125 | 101.63 | 0.6106 | 0.5876 | 0.6742 |
+
+Measured differences (test30 / test31 minus test27):
+
+| | mIoU | mDice | mHD95 | IRF Dice | SRF Dice | PED Dice |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| test30 (no detail branch) | -0.0811 | -0.0690 | +8.00 | -0.1143 | -0.0603 | -0.0951 |
+| test31 (frozen encoder) | -0.1067 | -0.0898 | +28.18 | -0.0517 | -0.2173 | -0.0841 |
+
+Observations (numbers only):
+* Removing the detail branch costs 0.0811 mIoU and 0.0690 mDice relative to test27; freezing the encoder costs 0.1067 mIoU
+  and 0.0898 mDice. test27 is higher than both ablations on every overall metric and on every class Dice.
+* The two ablations differ per class: the frozen encoder (test31) has the higher IRF Dice than the no-detail LoRA model (test30)
+  (0.6106 vs 0.5480) and slightly higher PED Dice (0.6742 vs 0.6632), but a much lower SRF Dice (0.5876 vs 0.7446) and larger
+  SRF / PED HD95 (125.86 / 112.80 vs 96.83 / 82.10). Regions per slice (GT 8.9 / 1.3 / 1.3 for IRF / SRF / PED): test30 predicts
+  1.8 / 1.7 / 1.6, test31 2.8 / 2.4 / 3.0 (more fragmented SRF and PED predictions).
+* Hypothesis (not tested): the detail branch supplies the fine structure that the ViT tap features do not, and a frozen encoder
+  cannot adapt its features to SRF / PED; it does not explain the higher IRF Dice of test31, and no experiment here isolates
+  either cause.
+
+Caveats:
+* **Hardware and schedule differ from test27.** test27 ran on the Tesla P100; test30 / test31 ran on the RTX 3060. The three runs
+  also did not share an LR schedule: test27 followed an 80-epoch cosine schedule (warmup 10) that was interrupted at epoch 25
+  and never decayed, test30 / test31 use `EPOCHS: 25`, `WARMUP_EPOCHS: 3` (the schedule decays within 25 epochs). The effect
+  of the hardware on these training runs was not measured; the RTX 3060 reproduction (see below) re-evaluated fixed P100
+  checkpoints and says nothing about training on another GPU. The comparison with test27 is therefore indicative, not a
+  controlled ablation.
+* **Single seed (42), noisy validation.** Validation mIoU moved by about +-0.03 between epochs in both runs (test30 epochs 10-13:
+  0.5996, 0.6023, 0.6159, 0.5831; test31 epochs 17-19: 0.6006, 0.6288, 0.5962) and the test set has 7 patients. Differences
+  below about 0.03 mIoU are not conclusive; the 0.0811 and 0.1067 mIoU gaps to test27 are above that, test30 vs test31
+  (0.0256 mIoU, 0.0208 mDice) is not.
+* **25 epochs are below the supervisor-plan minimum.** The plan (`docs/source/plan_pracy_OCT_segmentacja.docx`) requires for the
+  transformer student AdamW LR 6e-5, polynomial decay, batch 8 and at least 80 epochs. test30 / test31 (like test27) use LR 1e-4,
+  a cosine schedule and 25 epochs (compute-budget reduction); the numbers above are not converged results and must be reported as
+  such. An 80-epoch rerun of the two ablations (about 27 h and 11 h on the RTX 3060 by the epoch times above) is an open item.
+* test30 reached its best validation mIoU at epoch 7 and did not improve afterwards; the checkpoint used for test is that of
+  epoch 7.
+
+Artifacts committed in `experiments/test30/` and `experiments/test31/`: `metrics.yaml`, `metrics.png`, `predictions.png`,
+`config.yaml`, `experiment.log`, `failures/`, `splits/`, `src/` snapshot, `git.txt`, `requirements.txt` (`best_model.pth` excluded).
+
+
 ## Benchmarki RTX 3060 (primary, 2026-12-17)
 
 Measured on zueps (NVIDIA GeForce RTX 3060 12 GB, 6 torch threads) with `octseg.benchmark` on an idle GPU: 50 measured
@@ -546,24 +614,16 @@ Source artifact: `outputs/benchmark/2026-11-03_08-41-30_mit_b2_cpu/`.
 
 ---
 
-## Planned: RETFound-OCT ablations (rerun; no results yet)
+## RETFound ablation (test27 / test30 / test31)
 
-The full model (`configs/retfound_lora.yaml`) exists twice: test21 (lab PC, 80 epochs) and test27 (P100, 25 epochs), see
-above. The two ablations of the pure-transformer `ARCH: retfound` model (see `docs/METHODS.md` §7) use the identical
-pipeline (splits, losses, thresholds, TTA, post-processing, metrics). They were started once on the lab PC on
-2026-10-15 (test22, test23) and both crashed after epoch 1 (full `C:` disk during `torch.save`), so they must be rerun;
-the reruns take the next two free `testN` numbers when they are promoted (test30, test31 if no other run is promoted
-first):
-
-* planned (no detail branch) — `configs/retfound_lora_nodetail.yaml`: LoRA r = 16, no MiT-B0 detail branch (ablation of the branch);
-* planned (frozen encoder) — `configs/retfound_frozen.yaml`: `RETFOUND_LORA_RANK: 0`, detail branch on (ablation of LoRA).
-
-Run them with `python -m octseg.run_series --configs configs/retfound_lora_nodetail.yaml configs/retfound_frozen.yaml`
-(run it from `E:\python\oct-project` on zueps; `scripts/run_retfound_ablation.sh` also re-runs `retfound_lora.yaml`
-first, which already exists as test21 / test27). Reference points: test27 mIoU 0.6868 / IRF Dice 0.6623, test21 mIoU
-0.6744 / IRF Dice 0.6767, test19 mIoU 0.7029 / IRF Dice 0.6958. Prerequisite: access to the gated Hugging Face repo
-`YukunZhou/RETFound_mae_natureOCT` and `HF_TOKEN` in `.env` (granted 2026-10-14). `run_series` preflights the weights
-before training. No ablation has finished yet.
+The full model (`configs/retfound_lora.yaml`) exists as test21 (lab PC, 80 epochs) and test27 (P100, 25 epochs). The two
+ablations of the pure-transformer `ARCH: retfound` model (see `docs/METHODS.md` §7) were started on the lab PC on 2026-10-15
+(test22, test23) and crashed after epoch 1 (full `C:` disk during `torch.save`); the reruns finished on 2026-12-17 as
+`test30` (`configs/retfound_lora_nodetail.yaml`) and `test31` (`configs/retfound_frozen.yaml`); results, comparison table
+and caveats are in the section "test30 / test31" above. Run command:
+`python -m octseg.run_series --configs configs/retfound_lora_nodetail.yaml configs/retfound_frozen.yaml`
+(from `E:\python\oct-project` on zueps; `scripts/run_retfound_ablation.sh` also re-runs `retfound_lora.yaml` first).
+Open item: both ablations ran 25 epochs, below the 80-epoch minimum of the supervisor plan.
 
 ## Experimental history (moved verbatim from the old README)
 

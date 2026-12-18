@@ -25,7 +25,7 @@ The P100 checkpoints are on zueps in `outputs\p100_models\` (`p100_test20_base` 
 | Reproduction of P100 hybrids on the RTX 3060 (`experiments/reproduction_rtx3060/`) | done | **done 2026-12-17**: test26 (mIoU 0.7233 / mDice 0.8306), test28 (0.7096 / 0.8211), test29 re-evaluation (0.7142 / 0.8238) identical to the earlier records |
 | Native 3D SwinUNETR (`configs/swin_unetr_3d.yaml`) | done | smoke (2 epochs) + full run pending; no result exists yet; no trained checkpoint and no pretrained weights on zueps (`outputs\pretrained` missing) |
 | RETFound-OCT + LoRA (test21 lab 80 ep., test27 P100 25 ep.) and foundation hybrid (test28) | done | done: test21 mIoU 0.6744, test27 mIoU 0.6868, test28 mIoU 0.7096 |
-| RETFound ablations `retfound_lora_nodetail.yaml`, `retfound_frozen.yaml` | done | first attempt (test22, test23) failed on zueps (C: disk full during `torch.save`); **rerun pending** from `E:` |
+| RETFound ablations `retfound_lora_nodetail.yaml`, `retfound_frozen.yaml` | done | **done 2026-12-17** on zueps (first attempt test22, test23 failed: C: disk full): test30 (no detail branch) mIoU 0.6057 / mDice 0.7333, test31 (frozen encoder) 0.5801 / 0.7125, test27 reference 0.6868 / 0.8023 (P100); 25 epochs, below the 80-epoch minimum of the supervisor plan (open: 80-epoch rerun); `docs/EXPERIMENTS.md` |
 | More training data (`Maksymilian.tex`) | out of scope | — |
 
 ## Next steps on zueps
@@ -46,11 +46,15 @@ The P100 checkpoints are on zueps in `outputs\p100_models\` (`p100_test20_base` 
    `SWIN_PRETRAINED: null`; record time per epoch), then the full run with
    `scripts\run.bat --config configs/swin_unetr_3d.yaml`, `evaluate3d` and benchmark. Cap the epochs after the smoke run so the
    full run stays within about 48 h (proposal); if it does not fit, describe the shortened schedule or the missing result as a limitation.
-6. **RETFound ablations (rerun of the failed test22/test23 configs):** `scripts\run_retfound_ablation.bat`
-   (preflights the weights, three consecutive runs; the first repeats `retfound_lora.yaml`). The failed runs keep their ids
-   (`test22`, `test23`), so the reruns get the next free `testN` numbers. Run from `E:`; after "GPU is lost" run
-   `scripts\recover_gpu.bat` and rerun the remaining configs.
+6. **Done 2026-12-17:** RETFound ablations (rerun of the failed test22/test23 configs) finished as `test30` (no detail branch)
+   and `test31` (frozen encoder), 25 epochs each (`docs/EXPERIMENTS.md` "test30 / test31"). Open: both are below the
+   80-epoch minimum of the supervisor plan (AdamW LR 6e-5, polynomial decay, batch 8, at least 80 epochs); an 80-epoch rerun
+   would take about 27 h (test30) and 11 h (test31) on the RTX 3060. Next free id: `test32`.
 7. Push results with `scripts\git_update.bat "<message>"`.
+
+Remaining after the RETFound ablation: (a) SwinUNETR 3D (no trained checkpoint, no pretrained weights
+`outputs/pretrained/model_swinvit.pt` on zueps); (b) RETFound CPU benchmark (not measured); (c) binary SRF/PED experts
+(planned after the plan gaps, see below); (d) open caveat: 80-epoch reruns of test30 / test31 if the budget allows.
 
 ## Thesis-critical items (P0 in `docs/GAP_ANALYSIS.md` §6, horizon about two weeks)
 
@@ -124,7 +128,7 @@ Details and effort estimates: `docs/GAP_ANALYSIS.md` §6.
 
 ## Eksperci binarni SRF/PED (zaplanowane)
 
-Kolejność: dopiero PO lukach planu (SwinUNETR smoke + pełny przebieg, powtórzenia ablacji RETFound test30/test31, benchmarki RTX 3060). Decyzje (ADR, Polish): [docs/decisions/](decisions/README.md).
+Kolejność: dopiero PO lukach planu. Zrobione: ablacje RETFound (test30/test31, 2026-12-17), benchmarki RTX 3060 (z wyjątkiem CPU RETFound). Pozostałe luki: SwinUNETR 3D (brak checkpointu i brak wag `outputs/pretrained/model_swinvit.pt` na zueps), benchmark CPU RETFound (niezmierzony). Decyzje (ADR, Polish): [docs/decisions/](decisions/README.md).
 
 * Cel i hipoteza: ekspert binarny vs model wieloklasowy per klasa ([0001](decisions/0001-cel-eksperci-binarni.md)); priorytet ([0002](decisions/0002-priorytet-luki-planu.md)).
 * Referencje: test26/test28 ponownie ewaluowane na RTX 3060 z istniejących checkpointów, test29 obok ([0003](decisions/0003-przebiegi-referencyjne.md)); baza nowych ekspertów = test24 ([0004](decisions/0004-baza-test24.md)).

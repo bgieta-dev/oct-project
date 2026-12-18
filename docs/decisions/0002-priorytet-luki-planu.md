@@ -10,6 +10,8 @@ Plan promotora wymaga co najmniej 3 architektur transformerowych, a SwinUNETR ni
 
 Kolejność: (1) SwinUNETR smoke + pełny przebieg, (2) powtórzenia ablacji RETFound (test30/test31), (3) benchmarki na RTX 3060, a dopiero potem (4) eksperci binarni SRF/PED.
 
+Stan na 2026-12-19: (2) wykonane (test30/test31, 25 epok każdy; poniżej minimum 80 epok z planu promotora), (3) wykonane poza benchmarkiem CPU RETFound (niezmierzony); (1) otwarte (brak checkpointu SwinUNETR i wag `outputs/pretrained/model_swinvit.pt` na zueps).
+
 ## Konsekwencje
 
 - Eksperci SRF/PED startują dopiero po domknięciu luk planu.

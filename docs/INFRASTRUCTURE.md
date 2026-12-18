@@ -67,7 +67,7 @@ zadanie harmonogramu Windows uruchamiające plik `.bat`:
 `scripts\run.bat` / `scripts\run.sh` kończą się `git_update` (commit, `pull --rebase`, push).
 
 Numeracja `testN` jest chronologiczna (od 2026-12-15; `docs/EXPERIMENTS.md` sekcja Numbering,
-`docs/results/test_numbering.csv`). Nowe przebiegi uruchamiać dopiero po `git pull` (następny numer: `test30`).
+`docs/results/test_numbering.csv`). Nowe przebiegi uruchamiać dopiero po `git pull` (następny numer: `test32`).
 Katalogi `outputs/runs/<ts>_testN` i `outputs/series/` na zuepsie i P100 zachowują stare nazwy; tłumaczenie: kolumna
 `host_run_dir` w `test_numbering.csv`. Lokalne `experiments\test19..22` (zueps) i `experiments/test19..24` (P100)
 różnią się od repo do czasu `git pull`.
