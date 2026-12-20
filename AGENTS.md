@@ -42,6 +42,7 @@ Data: `data_folder/cropped_images/` + `data_folder/cropped_masks/`, names `{devi
 - Ruff excludes `experiments`, `docs/thesis`, `analysis`, `venv` (see `pyproject.toml`); pytest `testpaths = ["tests"]`.
 - Reported results come from the old `experiments/test*/` snapshots on the lab machine (test2..test19), not this refactored package.
 - Docs: `CHANGELOG.md` at repo root; no planning/notes files outside `docs/`.
+- Research tasks: MUST use project-local ARS skills (`skill://deep-research`, `skill://academic-paper`, `skill://academic-paper-reviewer`, `skill://sr-screener`, `skill://academic-pipeline`) per `.omp/rules/academic-research-skills.md`. ARS is the git submodule `.omp/academic-research-skills` (fresh checkout: `git submodule update --init .omp/academic-research-skills`), skills symlinked in `.omp/skills/`.
 
 ## Guardrails
 - Tooling: Python 3.13 (`.python-version`). `uv` preferred: `uv venv --python 3.13 venv && uv pip install -r requirements.txt -r requirements-dev.txt`.
