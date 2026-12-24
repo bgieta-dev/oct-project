@@ -1,5 +1,7 @@
 # AGENTS.md
 
+**Read [docs/INDEX.md](docs/INDEX.md) before changing anything.**
+
 ## Purpose
 OCT retinal fluid segmentation (IRF / SRF / PED) on the RETOUCH dataset: SegFormer (MiT) 2.5D baseline, plus a pure-transformer RETFound-OCT + LoRA model (`ARCH: retfound`) and a native 3D SwinUNETR (`ARCH: swin_unetr_3d`). Part of an engineering thesis at Poznan University of Technology (this repo = Maksymilian's transformer part). Details: `README.md` (docs map), `docs/METHODS.md` (Polish), `docs/EXPERIMENTS.md`, `docs/ROADMAP.md`, `docs/GAP_ANALYSIS.md` (what is missing for the thesis), `docs/INFRASTRUCTURE.md` (hosts: zueps primary, P100 supplementary).
 
@@ -41,7 +43,7 @@ Data: `data_folder/cropped_images/` + `data_folder/cropped_masks/`, names `{devi
 - Model code paths dispatch on `cfg.ARCH` (`segformer` | `retfound` | `swin_unetr_3d`), never on `MODEL_NAME`. Expert, hybrid, sweep and attention maps are SegFormer-only and raise otherwise.
 - Ruff excludes `experiments`, `docs/thesis`, `analysis`, `venv` (see `pyproject.toml`); pytest `testpaths = ["tests"]`.
 - Reported results come from the old `experiments/test*/` snapshots on the lab machine (test2..test19), not this refactored package.
-- Docs: `CHANGELOG.md` at repo root; no planning/notes files outside `docs/`.
+- Docs: `CHANGELOG.md` at repo root; no planning/notes files outside `docs/`. New lasting knowledge → `docs/knowledge/` (one topic per file), incidents → `docs/incidents/`, projects → `docs/projects/`, old material → `docs/archive/`; link every new file in `docs/INDEX.md` (English; existing Polish docs stay Polish).
 - Research tasks: MUST use project-local ARS skills (`skill://deep-research`, `skill://academic-paper`, `skill://academic-paper-reviewer`, `skill://sr-screener`, `skill://academic-pipeline`) per `.omp/rules/academic-research-skills.md`. ARS is the git submodule `.omp/academic-research-skills` (fresh checkout: `git submodule update --init .omp/academic-research-skills`), skills symlinked in `.omp/skills/`.
 
 ## Guardrails

@@ -1,6 +1,9 @@
 # Changelog
 
 ## [Unreleased]
+### Changed
+- AI-oriented docs layout: `docs/INDEX.md`, `docs/knowledge/`, `docs/incidents/`, `docs/projects/`, `docs/templates/`; `AGENTS.md` points to the index. No existing file moved.
+
 ### Fixed
 - zueps: Tailscale `unattended` enabled (host dropped off the network after each reboot until a user logged in); GPU BSOD (`0x116`, nvlddmkm) mitigations (140 W limit, clock lock, TDR delay); see docs/INFRASTRUCTURE.md.
 
