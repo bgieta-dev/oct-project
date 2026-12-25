@@ -4,12 +4,11 @@ Stan na 2026-12-17. Żadnych haseł ani tokenów w tym pliku (sekrety wyłączni
 
 | host | rola | GPU | system | repozytorium |
 |---|---|---|---|---|
-| `zueps` | **główny** (trening, ewaluacja, benchmarki) | NVIDIA GeForce RTX 3060, 12288 MiB, sterownik 596.36 | Windows | `E:\python\oct-project` |
+| `zueps` | **główny** (trening, ewaluacja, benchmarki) | NVIDIA GeForce RTX 3060, 12288 MiB, sterownik 610.88 (32.0.16.1088) | Windows | `E:\python\oct-project` |
 | P100 (`192.168.1.131`) | uzupełniający (hybryda, kalibracja, benchmarki pomocnicze) | Tesla P100-PCIE-16GB | Ubuntu, tmux | `/home/bgieta/oct-project` |
 | stacja deweloperska | edycja, dokumentacja, testy CPU (bez treningu) | — | Linux | — |
 
-Pochodzenie (maszyna) każdego przebiegu `experiments/test*`: patrz `docs/results/test_numbering.csv` (w trakcie
-tworzenia); benchmarki czasu/VRAM: RTX 3060 = główne, P100 i CPU = uzupełniające (`docs/results/benchmarks.csv`, kolumna `role`).
+Pochodzenie (maszyna) każdego przebiegu `experiments/test*`: patrz `docs/results/test_numbering.csv`; benchmarki czasu/VRAM: RTX 3060 = główne, P100 i CPU = uzupełniające (`docs/results/benchmarks.csv`, kolumna `role`).
 
 ## zueps (RTX 3060)
 

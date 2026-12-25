@@ -35,7 +35,7 @@ nabłonka barwnikowego).
   pogarszał HD95 i destabilizował trening.
 * Augmentacje: CLAHE, RandomResizedCrop (skala 0,8–1,0), flip poziomy, obrót ±10°, elastic/grid distortion,
   jasność/kontrast, szum gaussowski.
-* **Walidacja i post-processing**: `argmax` + klasowo zróżnicowane progi wielkości regionów (`CLASS_MIN_REGION_SIZES: {1: 20, 2: 80, 3: 80}`, pole `MIN_REGION_SIZE`), zapobiegające usuwaniu mikrotorbieli IRF ($20\text{--}80\text{ px}$) przy odrzucaniu artefaktów tła; opcjonalne wyłączenie destrukcyjnego otwarcia morfologicznego dla IRF (`IRF_OPEN: false`). Zapisywany jest checkpoint z najlepszym mIoU. mHD95 w walidacji liczy **karę 100** za klasę pominiętą lub fałszywie wykrytą (polityka `penalty100`).
+* **Walidacja i post-processing**: `argmax` + progi wielkości regionów (`MIN_REGION_SIZE: 80` w `configs/base.yaml`; per-klasowe `CLASS_MIN_REGION_SIZES: {1: 20, 2: 80, 3: 80}` i `IRF_OPEN: false` tylko w `configs/test25.yaml` / `configs/mit_b3_sam.yaml`), zapobiegające usuwaniu mikrotorbieli IRF ($20\text{--}80\text{ px}$ w tych konfiguracjach) przy odrzucaniu artefaktów tła; wyłączenie destrukcyjnego otwarcia morfologicznego dla IRF (`IRF_OPEN: false`) — w `configs/base.yaml` otwarcie włączone. Zapisywany jest checkpoint z najlepszym mIoU. mHD95 w walidacji liczy **karę 100** za klasę pominiętą lub fałszywie wykrytą (polityka `penalty100`).
 * Powtarzalność: `seed_everything(SEED)` (python/numpy/torch), generator i `worker_init_fn` w `DataLoader`;
   `cudnn.deterministic` celowo **nie** jest wymuszane (AMP, 12 GB VRAM).
 
@@ -144,14 +144,14 @@ uczony na ImageNet, przy identycznym potoku (podział, straty, progi, TTA, czysz
   → Linear do 4 klas. Logity mają krok 4, jak w SegFormerze. Jedyne sploty to osadzenia łat ViT i MiT.
 * Normalizacja wejścia: domyślny `SegformerImageProcessor()` (512×512, średnia/odchylenie ImageNet — te same,
   których używa RETFound). Pozostałe ustawienia z `configs/base.yaml`; `configs/retfound_lora.yaml`: batch 8 × 4
-  akumulacje, 80 epok, 10 epok rozgrzewki. Mapy uwagi SegFormera nie są generowane (siatka predykcji ma
+  akumulacje, 25 epok, 3 epoki rozgrzewki (test21 używał 80 epok / 10 epok rozgrzewki). Mapy uwagi SegFormera nie są generowane (siatka predykcji ma
   3 kolumny).
 * Ewaluacja nie wymaga tokenu HF: `load_2d_model` buduje model bez pobierania wag RETFound i ściśle wczytuje
   wytrenowany checkpoint.
 * **Ablacja** (`docs/EXPERIMENTS.md`): pełny model (`retfound_lora.yaml`, wykonany jako test21 — 80 epok, RTX 3060:
   mIoU 0,6744 — oraz jako test27 — 25 epok, P100: mIoU 0,6868; z ekspertem IRF jako test28: mIoU 0,7096), bez gałęzi
-  detali (`retfound_lora_nodetail.yaml`; pierwsza próba, test22, przerwana awarią zapisu checkpointu — do powtórzenia),
-  zamrożony enkoder bez LoRA (`retfound_frozen.yaml`, r = 0; pierwsza próba, test23, przerwana tak samo — do powtórzenia).
+  detali (`retfound_lora_nodetail.yaml`; pierwsza próba test22 przerwana awarią zapisu checkpointu, powtórzenie jako test30 — 25 epok, RTX 3060: mIoU 0,6057),
+  zamrożony enkoder bez LoRA (`retfound_frozen.yaml`, r = 0; pierwsza próba test23 przerwana tak samo, powtórzenie jako test31 — 25 epok, RTX 3060: mIoU 0,5801).
 
 ## 8. Natywny model 3D SwinUNETR (`ARCH: swin_unetr_3d`, `volume_data.py`, `train3d.py`, `evaluate3d.py`)
 

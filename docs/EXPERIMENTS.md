@@ -5,7 +5,7 @@ Frozen history of the SegFormer / RETFound runs: `test2` … `test18` and `test1
 flat imports and are **never edited or refactored**. They are excluded from ruff/pytest (`pyproject.toml`). Commit
 `0851b69` ("test19") removed `experiments/test2` … `test18` from the working tree; the last committed version of all of
 them is in commit `4657305` (`git show 4657305:experiments/test18/experiment.log`,
-`git checkout 4657305 -- experiments/test18`). Tracked now: `test19` … `test31`, `benchmarks/`, `legacy_root/` and the
+`git checkout 4657305 -- experiments/test18`). Tracked now: `test19` … `test31`, `benchmarks/`, `reproduction_rtx3060/`, `legacy_root/` and the
 `series_*.md` summaries.
 
 ## Numbering (chronological, since 2026-12-15)
@@ -209,7 +209,7 @@ series `outputs\series\2026-10-14_15-27-36_series`; recipe `configs/retfound_lor
 `RETFOUND_DETAIL_BRANCH: false`, 3.67M / 307.82M parameters trainable). Epoch 1 took about 17 min (val mIoU 0.1792);
 saving the checkpoint then crashed (`RuntimeError: [enforce fail at inline_container.cc:672] . unexpected pos 735593280
 vs 735593168`, full `C:` disk of the lab PC, see `docs/INFRASTRUCTURE.md`). No evaluation, no `metrics.yaml`; the partial
-`best_model.pth` on zueps is unusable. The ablation has to be rerun (see "Planned" below). Committed: `config.yaml`,
+`best_model.pth` on zueps is unusable. The ablation was rerun as test30 (see "test30 / test31" below). Committed: `config.yaml`,
 `experiment.log`, `git.txt`, `splits/`, `src/` snapshot.
 
 ## test23 — RETFound frozen encoder (2026-10-15, lab machine) — FAILED
@@ -217,8 +217,7 @@ vs 735593168`, full `C:` disk of the lab PC, see `docs/INFRASTRUCTURE.md`). No e
 Source: `experiments/test23/` (host run directory `outputs\runs\2026-10-15_16-02-22_test22` on zueps; third run of the
 series; recipe `configs/retfound_frozen.yaml`: `RETFOUND_LORA_RANK: 0`, detail branch on, 1.89M / 306.04M parameters
 trainable). Epoch 1 took about 7 min (val mIoU 0.0015); the checkpoint save crashed the same way (`unexpected pos
-192203904 vs 192203792`). No evaluation, no `metrics.yaml`; rerun pending. Committed: `config.yaml`, `experiment.log`,
-`git.txt`, `splits/`, `src/` snapshot.
+192203904 vs 192203792`). No evaluation, no `metrics.yaml`; rerun finished as test31 (see "test30 / test31" below). Committed: `config.yaml`, `experiment.log`, `git.txt`, `splits/`, `src/` snapshot.
 
 ## test24 — SegFormer-B2 + SAM-AdamW (2026-10-28, Tesla P100)
 

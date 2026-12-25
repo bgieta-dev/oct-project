@@ -8,7 +8,7 @@ Maszyna zueps restartuje się niespodziewanie, co przerywa długie treningi.
 
 ## Decyzja
 
-Trening jest wznawialny: stan zapisywany w `last_state.pth`, wznowienie flagą `--resume`. Funkcja jest w trakcie implementacji.
+Trening jest wznawialny: stan zapisywany w `last_state.pth`, wznowienie flagą `--resume`. Funkcja jest zaimplementowana (`octseg/resume.py`; `--resume` w `octseg/train.py`, `train3d.py`, `train_expert.py` i `pipeline.py`).
 
 ## Konsekwencje
 

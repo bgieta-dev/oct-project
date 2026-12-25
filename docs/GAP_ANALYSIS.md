@@ -369,7 +369,7 @@ brakuje proweniencji wierszy CNN w Tab. 5.1 (patrz §7 „Do zapytania Eryka”)
 | 3 | SwinUNETR 3D: smoke 2 epoki → czas/epokę → pełny przebieg z limitem epok (P0-04) | **[N]**; proponowany limit ≈ 48 h [W] | limit epok opisać w pracy jako skrócony harmonogram |
 | 4 | Artefakty test26-calibrated na checkpointach z `outputs\p100_models\` (P0-03b) | < 1 h | między długimi przebiegami |
 | 5 | Cross-device Spectralis → Cirrus (P1-01) | ≈ 3 h | po zmianie kodu (konfigurowalny split) |
-| 6 | Ablacje RETFound: nodetail + frozen (+ powtórka LoRA 25 ep.) (P1-04) | ≈ 18,3 h | z `E:\python\oct-project` (dysk C: był pełny) |
+| 6 | Ablacje RETFound: nodetail + frozen (P1-04) — **ZROBIONE** 2026-12-17 (`test30`, `test31`; 25 epok) | ≈ 18,3 h | z `E:\python\oct-project` (dysk C: był pełny) |
 | 7 | Ablacja 2D vs 2.5D (P1-05) | ≈ 11,4 h | |
 | – | B3 w finalnym pipeline, dodatkowe ziarna, reprodukcja test11-gold (P1-06, P1-12, P2-08) | ≈ 61 h | **poza zakresem** — opisać jako ograniczenia |
 
@@ -424,7 +424,7 @@ Suma wysiłku P0 ≈ 11–12 dni roboczych [W] przy ≈ 10 dniach roboczych w ho
 | P2-09 | Dodać `docs/source/` do git (źródło wymagań) | zrobić od ręki (Main) | 5 min |
 
 **Budżet GPU na zueps (RTX 3060)** w horyzoncie (jeden przebieg naraz): ekspert ≈ 5,3 h (zrobione); P0-10 zrobione; P0-08 zrobione; P0-03b < 1 h; P0-04 SwinUNETR **[N]**
-(do zmierzenia w smoke runie; proponowany limit ≈ 48 h [W]); P1-01 ≈ 3 h; P1-04 ≈ 18,3 h; P1-05 ≈ 11,4 h → **≈ 94 h ≈ 4 doby** pracy GPU w 14 dobach, czyli zapas na
+(do zmierzenia w smoke runie; proponowany limit ≈ 48 h [W]); P1-01 ≈ 3 h; P1-04 ≈ 18,3 h (zrobione); P1-05 ≈ 11,4 h → **≈ 94 h ≈ 4 doby** pracy GPU w 14 dobach, czyli zapas na
 awarie (pełny dysk C:, „GPU is lost”, `scripts\recover_gpu.bat`). Pozycje poza zakresem (P1-06 ≈ 27 h, P1-12 ≈ 22,8 h, P2-08 ≈ 11,4 h) to dodatkowe ≈ 61 h.
 
 **Kolejność wykonania:** (1) dziś: P0-02, P0-09, P1-13 (wysłać pytania); (2) ekspert i P0-10 zrobione (2026-12-16): P0-08 (zrobione 2026-12-17) → P0-04
