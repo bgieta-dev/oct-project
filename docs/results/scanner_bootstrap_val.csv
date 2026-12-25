@@ -1,0 +1,2 @@
+split,reference,model,delta,ci_low,ci_high,n
+val,test24,test26cal,0.04201546193349697,0.01074440550516192,0.07567043002567596,7

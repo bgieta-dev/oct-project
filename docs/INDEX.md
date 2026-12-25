@@ -10,6 +10,8 @@ One line per file: link and when to read it. Unlisted files fail validation.
 - [GAP_ANALYSIS](GAP_ANALYSIS.md): what the thesis still lacks against the supervisor plan (Polish).
 - [INFRASTRUCTURE](INFRASTRUCTURE.md): hosts, access, long runs (Polish).
 - [CNN vs Transformer](results/cnn_vs_transformer.md): comparison with the CNN baseline numbers.
+- [Scanner comparison, test](results/scanner_comparison_test.md): Dice per patient and per scanner, calibrated test26 vs test24; read with the "Scanner comparison" section of EXPERIMENTS.
+- [Scanner comparison, validation](results/scanner_comparison_val.md): the same on validation patients; optimistic, the hybrid was selected on them.
 - [Thesis outline](thesis/plan_projektu.md): target table of contents.
 - [Guardrail sources](guardrails/SOURCES.md): provenance of tooling rules.
 

@@ -579,6 +579,67 @@ in the repository. It took 2.5 times longer; a smoke run shared the GPU until 01
 epochs after that. Do not quote either duration as the training cost.
 
 
+## Scanner comparison: calibrated test26 vs test24 per patient (2026-12-25, zueps RTX 3060)
+
+Design: [ADR 0016](decisions/0016-porownanie-skanerow.md); measure and success criterion:
+[ADR 0014](decisions/0014-jeden-dice-na-pacjenta.md). No training. Produced with `octseg.evaluate_patients` at commit `3e0b80b`.
+Full tables: [test](results/scanner_comparison_test.md), [validation](results/scanner_comparison_val.md); unrounded values in
+`docs/results/scanner_{patients,scanners,bootstrap}_{test,val}.csv`, pixel confusion matrices per patient in
+`docs/results/patient_counts_*.csv`. These files are not written by `scripts/build_results_csv.py`.
+
+Both models use the clean-up of the calibrated test26 (`configs/calibrated_hybrid.yaml`, minimum IRF region 12 px). Their SRF and
+PED masks are therefore identical, and every difference below comes from IRF: the base model's own IRF (threshold 0.30) against the
+expert's (0.25). The pooled Dice reproduces the published values of test20 and test24 (`patient_counts_*_std_test.csv`, their own
+clean-up) and of test26-calibrated.
+
+**Result on the test split: inconclusive.** The mean fluid Dice per patient rises from 0.5947 to 0.6122: **+0.0175, 95% interval
+[-0.0323, +0.0689]**, 7 patients. The gain is above 0.01, but the interval contains 0, so the ADR 0014 criterion is not met. The
+pooled IRF Dice rises from 0.670 to 0.732 on the same masks; 96% of the IRF reference pixels it counts come from the three
+Cirrus patients.
+
+Test split, Dice per patient (SRF and PED are the same for both models):
+
+| patient | IRF, base | IRF, hybrid | SRF | PED | fluid, base | fluid, hybrid | difference |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Cirrus_TRAIN007 | 0.5524 | 0.6947 | none in data | none in data | 0.5524 | 0.6947 | +0.1423 |
+| Cirrus_TRAIN008 | 0.8230 | 0.8493 | 0.8479 | none in data | 0.8241 | 0.8492 | +0.0251 |
+| Cirrus_TRAIN020 | 0.6808 | 0.6368 | 0.8492 | 0.3890 | 0.7601 | 0.7542 | -0.0059 |
+| Spectralis_TRAIN034 | 0.6251 | 0.6577 | none in data | none in data | 0.6251 | 0.6577 | +0.0326 |
+| Spectralis_TRAIN041 | 0.1014 | 0.0000 | none in data | none in data | 0.1014 | 0.0000 | -0.1014 |
+| Topcon_TRAIN057 | none in data | none in data | 0.8017 | 0.8288 | 0.8230 | 0.8232 | +0.0002 |
+| Topcon_TRAIN062 | 0.4768 | 0.5064 | none in data | none in data | 0.4768 | 0.5064 | +0.0296 |
+
+* The hybrid is higher on 5 of 7 patients, but only 4 of these gains are meaningful (+0.0251 to +0.1423). On Topcon_TRAIN057,
+  which has no IRF, the +0.0002 comes from 1837 false IRF pixels that the hybrid does not produce.
+* It is lower on Cirrus_TRAIN020 (-0.0059) and Spectralis_TRAIN041 (-0.1014). TRAIN041 has only 384 IRF pixels in the original
+  masks (1191 at the 512x512 evaluation size). The hybrid finds none of them and marks 368 false pixels. This patient counts for
+  1/7 of the score.
+* Post hoc, not evidence of success: the mean difference is +0.0373 without TRAIN041 and -0.0033 without Cirrus_TRAIN007. Its
+  sign depends on a single patient.
+
+Test split, mean Dice over the patients of each scanner (n = patients that have the fluid):
+
+| scanner | model | IRF | SRF | PED | fluid |
+|---|---|---:|---:|---:|---:|
+| Cirrus | base test24 | 0.6854 (n=3) | 0.8486 (n=2) | 0.3890 (n=1) | 0.7122 (n=3) |
+| Cirrus | hybrid test26 | 0.7269 (n=3) | 0.8486 (n=2) | 0.3890 (n=1) | 0.7660 (n=3) |
+| Spectralis | base test24 | 0.3633 (n=2) | none in data | none in data | 0.3633 (n=2) |
+| Spectralis | hybrid test26 | 0.3288 (n=2) | none in data | none in data | 0.3288 (n=2) |
+| Topcon | base test24 | 0.4768 (n=1) | 0.8017 (n=1) | 0.8288 (n=1) | 0.6499 (n=2) |
+| Topcon | hybrid test26 | 0.5064 (n=1) | 0.8017 (n=1) | 0.8288 (n=1) | 0.6648 (n=2) |
+
+* **No conclusion about scanner difficulty.** Spectralis has the lowest test IRF Dice (0.329 for the hybrid, n=2), but not on
+  validation (0.626, n=3). The test value is the mean of one patient at 0.6577 and one at 0.
+* Cirrus and Topcon are compared on 1 to 3 patients per cell. The test set has no Spectralis patient with SRF or PED.
+* PED on Cirrus_TRAIN020 is weak (0.389). The pooled PED Dice of 0.766 hides this, because Topcon_TRAIN057 holds 92% of the PED
+  reference pixels at the evaluation size.
+
+**Validation: +0.0420 [+0.0107, +0.0757]**, 7 patients. This is optimistic and not evidence of generalisation: the checkpoint of the
+IRF expert and the hybrid settings were selected on these patients.
+
+The statement in the test24 section about better "generalization across scanner domains" has no per-scanner evidence behind it.
+
+
 ## Benchmarki RTX 3060 (primary, 2026-12-17; SwinUNETR 2026-12-25)
 
 Measured on zueps (NVIDIA GeForce RTX 3060 12 GB, 6 torch threads) with `octseg.benchmark` on an idle GPU: 50 measured

@@ -1,0 +1,25 @@
+split,scanner,model,metric,mean_dice,patients
+val,Cirrus,test24,IRF,0.679177619312872,1
+val,Cirrus,test24,SRF,0.7692951372200122,2
+val,Cirrus,test24,PED,0.5571782983542988,2
+val,Cirrus,test24,Fluid,0.7244563249551503,2
+val,Cirrus,test26cal,IRF,0.7362957581628122,1
+val,Cirrus,test26cal,SRF,0.7692951372200122,2
+val,Cirrus,test26cal,PED,0.5571782983542988,2
+val,Cirrus,test26cal,Fluid,0.7317397941607728,2
+val,Spectralis,test24,IRF,0.5784624646308368,3
+val,Spectralis,test24,SRF,0.07575703020919598,1
+val,Spectralis,test24,PED,0.8900021855230368,1
+val,Spectralis,test24,Fluid,0.6479371084386355,3
+val,Spectralis,test26cal,IRF,0.6260850422975203,3
+val,Spectralis,test26cal,SRF,0.07575703020919598,1
+val,Spectralis,test26cal,PED,0.8900021855230368,1
+val,Spectralis,test26cal,Fluid,0.7143140326778307,3
+val,Topcon,test24,IRF,0.5582133080523553,2
+val,Topcon,test24,SRF,none in data,0
+val,Topcon,test24,PED,0.7020072894823548,1
+val,Topcon,test24,Fluid,0.5987834540543379,2
+val,Topcon,test26cal,IRF,0.5964056608610848,2
+val,Topcon,test26cal,SRF,none in data,0
+val,Topcon,test26cal,PED,0.7020072894823548,1
+val,Topcon,test26cal,Fluid,0.6389887152571619,2

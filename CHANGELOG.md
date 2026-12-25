@@ -13,6 +13,7 @@
 - zueps: Tailscale `unattended` enabled (host dropped off the network after each reboot until a user logged in); GPU BSOD (`0x116`, nvlddmkm) mitigations (140 W limit, clock lock, TDR delay); see docs/INFRASTRUCTURE.md.
 
 ### Added
+- **Scanner comparison** (calibrated test26 vs test24, `docs/results/scanner_*`, `docs/results/patient_counts_*.csv`, `docs/EXPERIMENTS.md`): mean fluid Dice per test patient +0.0175, 95% interval [-0.0323, +0.0689], 7 patients, inconclusive under ADR 0014; no conclusion about scanner difficulty. `docs/projects/thesis-worksheet.md` has the LaTeX tables and corrections of thesis claims about the hybrid.
 - **Decision records 0011–0018** (`docs/decisions/`, Polish): design of the three binary experts without a base, the 2D vs 2.5D ablation and the scanner comparison, with the success criterion fixed before any test result. They replace parts of ADR 0004 and 0007 and refine 0006; ADR 0004 now states that test20 beats test24.
 - `docs/knowledge/dataset-limits.md`: fluid per test and validation patient; about 87% of the test SRF pixels and of the test PED pixels come from one patient each. Matching limitation added to `docs/projects/thesis-worksheet.md`.
 - **test32** (`experiments/test32/`, zueps RTX 3060): SwinUNETR 3D, 300 epochs, mIoU 0.5695 / mDice 0.7009; benchmark 64.0 ms forward and 131.1 ms pipeline per B-scan, 6335 MB.

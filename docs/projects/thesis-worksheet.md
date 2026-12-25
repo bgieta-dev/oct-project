@@ -259,7 +259,7 @@ BENCH = `docs/results/benchmarks.csv`, CNN = `docs/results/cnn_eryk_experiments.
 - [ ] **K-27** · I-14 · L362: `Model optymalny wykorzystuje kontekst 2.5D oraz funkcję kosztu Tversky Loss.` → wstaw:
 
   ```latex
-  Najwyższe wartości mIoU i~mDice wśród modeli transformerowych uzyskał Test~11-gold (0,7529 i~0,8521), pochodzący z~wcześniejszej wersji potoku i~nieodtworzony w~bieżącej. Najlepszym wynikiem odtworzonym w~bieżącym potoku jest hybryda z~Testu~26 z~filtrem 3D (0,7239 i~0,8310). Ustawienia przebiegów zebrano w~tabeli~\ref{tab:run_settings}.
+  Najwyższe wartości mIoU i~mDice wśród modeli transformerowych uzyskał Test~11-gold (0,7529 i~0,8521), pochodzący z~wcześniejszej wersji potoku i~nieodtworzony w~bieżącej. Najwyższe łączne wartości w~bieżącym potoku ma hybryda z~Testu~26 z~filtrem 3D (0,7239 i~0,8310), jednak w~ocenie per pacjent jej przewaga nad Testem~24 nie jest rozstrzygnięta (podrozdział~\ref{sec:scanners}). Ustawienia przebiegów zebrano w~tabeli~\ref{tab:run_settings}.
   ```
 
   Źródło: CSV, `experiments/reproduction_rtx3060/test26-calibrated/metrics.yaml`.
@@ -507,7 +507,7 @@ BENCH = `docs/results/benchmarks.csv`, CNN = `docs/results/cnn_eryk_experiments.
 - [ ] **K-50** · I-30, NOWE (rekord IRF) · L513: `wewnątrzsiatkowkowym` → `wewnątrzsiatkówkowym`; L513: `do rekordowej wartości \textbf{0,7331} (+6,33\% bezwzględnego zysku), ustanawiając nowy punkt odniesienia dla całego projektu` → wstaw (wyższy DSC IRF mają m.in. test2 0,7566, test11-gold 0,7483, U-Net A01 0,7520):
 
   ```latex
-  do 0,7331 (wzrost o~6,33~punktu procentowego), czyli najwyższej wartości wśród modeli ocenionych w~bieżącym potoku. Nie przekracza ona wyniku Testu~11-gold (0,7483)
+  do 0,7331 (wzrost o~6,33~punktu procentowego), czyli najwyższej wartości wśród modeli ocenionych w~bieżącym potoku. Nie przekracza ona wyniku Testu~11-gold (0,7483). W~ocenie per pacjent (wariant z~filtrem 3D) zysk nie jest rozstrzygnięty: średnia różnica Dice płynu wynosi $+0{,}0175$, a~jej 95-procentowy przedział ufności od $-0{,}0323$ do $+0{,}0689$ (podrozdział~\ref{sec:scanners})
   ```
 
   Źródło: CSV, CNN.
@@ -531,7 +531,7 @@ BENCH = `docs/results/benchmarks.csv`, CNN = `docs/results/cnn_eryk_experiments.
   ```latex
    \item \textbf{Kontekst przestrzenny:} Podejście 2.5D zastosowano w~większości modeli, ale bez osobnej ablacji. Natywny model 3D (SwinUNETR) nie poprawił wyników. Wpływ kontekstu wolumetrycznego pozostaje otwarty.
    \item \textbf{Skala architektury:} SegFormer-B3 nie przewyższył wariantu B2 (mIoU 0,7109 wobec 0,7125), dlatego przy 56~pacjentach treningowych wybrano mniejszy model B2.
-   \item \textbf{Zespoły hybrydowe i~filtracja 3D:} Ekspert binarny IRF podniósł DSC klasy IRF z~0,6698 do 0,7331, a~hybryda (Test~26) uzyskała najwyższe mIoU w~bieżącym potoku (0,7233; 0,7239 z~filtrem 3D). Filtr obniżył HD95 klasy SRF o~8,04~px. Najwyższe mIoU spośród wszystkich transformerów (0,7529) ma Test~11-gold z~wcześniejszej wersji potoku.
+   \item \textbf{Zespoły hybrydowe i~filtracja 3D:} Ekspert binarny IRF podniósł łączne DSC klasy IRF z~0,6698 do 0,7331, a~hybryda (Test~26) uzyskała najwyższe łączne mIoU w~bieżącym potoku (0,7233; 0,7239 z~filtrem 3D). Średni zysk na pacjenta względem modelu bazowego nie jest jednak rozstrzygnięty ($+0{,}0175$; 95-procentowy przedział ufności od $-0{,}0323$ do $+0{,}0689$; 7~pacjentów), więc przewagi hybrydy nie potwierdzono. Filtr obniżył HD95 klasy SRF o~8,04~px. Najwyższe mIoU spośród wszystkich transformerów (0,7529) ma Test~11-gold z~wcześniejszej wersji potoku.
   ```
 
   Źródło: CSV (test11-gold, test17-standalone, test20, test24, test26), `experiments/reproduction_rtx3060/test26-calibrated/metrics.yaml`.
@@ -541,10 +541,79 @@ BENCH = `docs/results/benchmarks.csv`, CNN = `docs/results/cnn_eryk_experiments.
   ```latex
    \item \textbf{Modele fundamentalne (RETFound-OCT):} Ograniczeniem badań była niewielka liczba pacjentów treningowych (56). Zbadano więc model RETFound-OCT~\cite{zhou2023retfound}, przedtrenowany metodą maskowanego autokodowania (MAE) na 736\,442 nieetykietowanych skanach OCT i~dostosowany adapterami LoRA~\cite{hu2021lora}. Nie potwierdzono oczekiwanej przewagi: po 25~epokach uzyskano mIoU 0,6868, po 80~epokach 0,6744, wobec 0,7125 dla SegFormer-B2 (Test~20). Dalsze badania mogłyby objąć inny harmonogram szybkości uczenia oraz zbieżne, 80-epokowe ablacje gałęzi detali i~zamrożonego enkodera.
    \item \textbf{Natywna segmentacja wolumetryczna 3D:} Wytrenowany SwinUNETR 3D (mIoU 0,5695) ustępuje modelom 2.5D. Kierunkiem dalszych prac jest trening w~wyższej rozdzielczości niż $256 \times 256$ i~na większej liczbie wolumenów.
-   \item \textbf{Systemy hybrydowe:} Ekspert IRF poprawił wynik zarówno dla bazy SegFormer-B2 (Test~26), jak i~RETFound-OCT (Test~28: mIoU 0,7096). Baza RETFound jest jednak ok.~5,1 razy wolniejsza w~przejściu w~przód (150,55 wobec 29,52~ms na RTX~3060). Otwarte pozostaje połączenie modelu konwolucyjnego z~transformerowym.
+   \item \textbf{Systemy hybrydowe:} Ekspert IRF podniósł łączne DSC klasy IRF zarówno dla bazy SegFormer-B2 (Test~26), jak i~RETFound-OCT (Test~28: mIoU 0,7096). Dla bazy SegFormer-B2 zysk per pacjent nie jest rozstrzygnięty, a~Testu~28 nie oceniono w~ten sposób, dlatego potrzebna jest ocena na większej liczbie pacjentów. Baza RETFound jest jednak ok.~5,1 razy wolniejsza w~przejściu w~przód (150,55 wobec 29,52~ms na RTX~3060). Otwarte pozostaje połączenie modelu konwolucyjnego z~transformerowym.
   ```
 
   Źródło: CSV, BENCH, `experiments/test32/metrics.yaml`; 736 442 OCT (1,6 mln to łącznie zdjęcia dna oka i OCT): <https://pmc.ncbi.nlm.nih.gov/articles/PMC10550819/>.
+
+### Hybryda, ekspert IRF i aparaty (po porównaniu per pacjent, 2026-12-25)
+
+Zmienione po tym porównaniu: K-27 (L362), K-50 (L513), K-52 (L603), K-53 (L612). Bez zmian wystarczają: K-26 (L359), K-28 (L389), K-32 (L406, L414), K-44 (L484), K-47 (L497), K-51 (L594).
+Wspólne źródło: `docs/results/scanner_comparison_test.md`, `docs/EXPERIMENTS.md` „Scanner comparison”. Odwołanie `sec:scanners` wymaga wklejenia podrozdziału z części 2, rozdz. 5.
+
+- [ ] **K-57** · NOWE (uogólnianie) · L201: `Aby umożliwić skuteczną generalizację modeli głębokiego uczenia, konieczne było wdrożenie ustandaryzowanego potoku przetwarzania danych.` → wstaw:
+
+  ```latex
+  Aby zmniejszyć te różnice, wdrożono ustandaryzowany potok przetwarzania danych. Nie dowodzi to uogólniania modeli między aparatami: modele uczono na danych ze wszystkich trzech aparatów, a~wyniki per aparat (podrozdział~\ref{sec:scanners}) opierają się na dwóch lub trzech pacjentach testowych.
+  ```
+
+- [ ] **K-58** · NOWE (uogólnianie) · L358: `Skalowanie architektury a~generalizacja` → wstaw:
+
+  ```latex
+  Skalowanie architektury
+  ```
+
+- [ ] **K-59** · NOWE (najlepszy model, ekspert) · L403: `ustępuje najlepszemu zespołowi opartemu na SegFormer-B2` → wstaw `ustępuje zespołowi opartemu na SegFormer-B2`; L403: `Jakość segmentacji IRF wynika zatem z~wyspecjalizowanego eksperta, a~nie z~modelu bazowego.` → wstaw:
+
+  ```latex
+  Obie hybrydy korzystają z~tego samego eksperta, co tłumaczy zbliżone łączne wartości $\text{DSC}_{\text{IRF}}$. Są to wartości liczone po wszystkich pikselach zbioru testowego; Testu~28 nie oceniono per pacjent.
+  ```
+
+- [ ] **K-60** · NOWE (najlepszy model) · L463: `Stanowi optymalny kompromis pomiędzy głębokością reprezentacji semantycznej a~szybkością obliczeń.` → wstaw:
+
+  ```latex
+  Wariant pośredni pod względem liczby parametrów i~czasu obliczeń.
+  ```
+
+- [ ] **K-61** · NOWE (ogólna skuteczność) · L484: `Osiągnięte wyniki potwierdzają, że nowoczesne architektury transformerowe wykazują wysoką zdolność do modelowania złożonej morfologii patologii siatkówki.` → wstaw:
+
+  ```latex
+  Jakość segmentacji silnie zależy od pacjenta: dla hybrydy z~Testu~26 z~filtrem 3D Dice płynu na pacjenta testowego wynosi od 0 do 0,8492 (tabela~\ref{tab:per_patient}).
+  ```
+
+  Następne zdanie tej linii zmienia K-44.
+
+- [ ] **K-62** · NOWE (najlepszy model) · L498: `Model optymalny vs High-Recall` → wstaw:
+
+  ```latex
+  Test 11-gold a~wariant High-Recall
+  ```
+
+- [ ] **K-63** · NOWE (ekspert) · L510: `Przełamanie bariery rozproszenia atencji: dedykowany ekspert binarny IRF` → wstaw `Dedykowany ekspert binarny IRF`; L511: `prowadziło do niekorzystnego kompromisu wagowego` → wstaw:
+
+  ```latex
+  mogło prowadzić do niekorzystnego kompromisu wagowego
+  ```
+
+- [ ] **K-64** · NOWE (ekspert) · L513, trzy fragmenty; koniec tej linii zmienia K-50.
+
+  `Problem ten rozwiązano poprzez wdrożenie dedykowanego, dwustopniowego zespołu hybrydowego` → wstaw:
+
+  ```latex
+  Aby sprawdzić, czy ten kompromis można ograniczyć, zbudowano dwustopniowy zespół hybrydowy
+  ```
+
+  `Dzięki skupieniu całej pojemności modelu wyłącznie na płynie wewnątrzsiatkowkowym, ekspert zniwelował efekt uśredniania sygnału uwagi.` → wstaw (usuwa też literówkę z K-50):
+
+  ```latex
+  Ekspert uczy się wyłącznie płynu wewnątrzsiatkówkowego; wpływu tego zabiegu na mapy uwagi nie zbadano.
+  ```
+
+  `zaowocowało skokowym wzrostem współczynnika Dice dla klasy IRF z~poziomu 0,6698 (Test 24)` → wstaw:
+
+  ```latex
+  zwiększyło współczynnik Dice klasy IRF, liczony łącznie po wszystkich pikselach testowych, z~0,6698 (Test 24)
+  ```
 
 ### Bibliografia (`docs/thesis/bibliografia.bib`)
 
@@ -693,8 +762,69 @@ Po każdym rozdziale skompiluj pracę i zapisz liczbę stron: rozdz. 2 ___ · 3 
   - Test 20 (0,7125) wyżej niż Test 24 (0,7035) i Test 25 (0,7005): zysku nie potwierdzono
   - różnice karty, wielkości paczki, a w Teście 25 także straty i progów
   - źródło: CSV, `docs/GAP_ANALYSIS.md` §5.2
+- [ ] **Wyniki per pacjent i per aparat** (gotowe do wklejenia, np. po podsekcji o Testach 27 i 28)
+
+  ```latex
+  \subsection{Wyniki per pacjent i~per aparat}
+  \label{sec:scanners}
+  Skalibrowaną hybrydę (Test~26 z~filtrem 3D) porównano z~jej modelem bazowym (Test~24) osobno dla każdego z~siedmiu pacjentów testowych. W~obu modelach zastosowano to samo czyszczenie masek, w~tym filtr 3D i~minimalny region IRF 12~px, więc ich maski SRF i~PED są identyczne, a~różnice wynikają wyłącznie z~klasy IRF (próg 0,30 dla modelu bazowego i~0,25 dla eksperta). Miarą główną jest Dice płynu na pacjenta, liczony łącznie dla IRF, SRF i~PED przy wymaganej zgodności klasy. Przed obliczeniem wyników przyjęto, że poprawa jest potwierdzona, gdy średni zysk wynosi co najmniej 0,01, a~95-procentowy przedział ufności (sparowany bootstrap po pacjentach, 10\,000~losowań) nie zawiera zera.
+
+  \begin{table}[htbp]
+      \centering
+      \footnotesize
+      \setlength{\tabcolsep}{3pt}
+      \caption{Dice per pacjent na zbiorze testowym: model bazowy (T24) i~skalibrowana hybryda (T26). Wartości SRF i~PED są wspólne dla obu modeli. Różnice obliczono z~wartości niezaokrąglonych.}
+      \label{tab:per_patient}
+      \begin{tabular}{llccccccc}
+          \toprule
+          & & \multicolumn{2}{c}{IRF} & SRF & PED & \multicolumn{3}{c}{Płyn łącznie} \\
+          \cmidrule(lr){3-4} \cmidrule(lr){5-5} \cmidrule(lr){6-6} \cmidrule(lr){7-9}
+          Aparat & Pacjent & T24 & T26 & T24 i T26 & T24 i T26 & T24 & T26 & Różnica \\
+          \midrule
+          Cirrus & 007 & 0,5524 & 0,6947 & brak w danych & brak w danych & 0,5524 & 0,6947 & $+0{,}1423$ \\
+          Cirrus & 008 & 0,8230 & 0,8493 & 0,8479 & brak w danych & 0,8241 & 0,8492 & $+0{,}0251$ \\
+          Cirrus & 020 & 0,6808 & 0,6368 & 0,8492 & 0,3890 & 0,7601 & 0,7542 & $-0{,}0059$ \\
+          Spectralis & 034 & 0,6251 & 0,6577 & brak w danych & brak w danych & 0,6251 & 0,6577 & $+0{,}0326$ \\
+          Spectralis & 041 & 0,1014 & 0,0000 & brak w danych & brak w danych & 0,1014 & 0,0000 & $-0{,}1014$ \\
+          Topcon & 057 & \multicolumn{2}{c}{brak w danych} & 0,8017 & 0,8288 & 0,8230 & 0,8232 & $+0{,}0002$ \\
+          Topcon & 062 & 0,4768 & 0,5064 & brak w danych & brak w danych & 0,4768 & 0,5064 & $+0{,}0296$ \\
+          \midrule
+          \multicolumn{2}{l}{Średnia ($n=7$)} & & & & & 0,5947 & 0,6122 & $+0{,}0175$ \\
+          \bottomrule
+      \end{tabular}
+  \end{table}
+
+  \begin{table}[htbp]
+      \centering
+      \footnotesize
+      \caption{Średni Dice po pacjentach testowych każdego aparatu. W~nawiasie liczba pacjentów, u~których dany płyn występuje. Zestawienie ma charakter opisowy.}
+      \label{tab:per_scanner}
+      \begin{tabular}{llcccc}
+          \toprule
+          Aparat & Model & IRF & SRF & PED & Płyn łącznie \\
+          \midrule
+          Cirrus & Test 24 & 0,6854 (3) & 0,8486 (2) & 0,3890 (1) & 0,7122 (3) \\
+          Cirrus & Test 26 & 0,7269 (3) & 0,8486 (2) & 0,3890 (1) & 0,7660 (3) \\
+          \midrule
+          Spectralis & Test 24 & 0,3633 (2) & brak w danych & brak w danych & 0,3633 (2) \\
+          Spectralis & Test 26 & 0,3288 (2) & brak w danych & brak w danych & 0,3288 (2) \\
+          \midrule
+          Topcon & Test 24 & 0,4768 (1) & 0,8017 (1) & 0,8288 (1) & 0,6499 (2) \\
+          Topcon & Test 26 & 0,5064 (1) & 0,8017 (1) & 0,8288 (1) & 0,6648 (2) \\
+          \bottomrule
+      \end{tabular}
+  \end{table}
+
+  Wynik jest nierozstrzygnięty. Średni Dice płynu na pacjenta wzrósł o~0,0175, ale 95-procentowy przedział ufności (od $-0{,}0323$ do $+0{,}0689$) zawiera zero, mimo że DSC klasy IRF liczone łącznie po wszystkich pikselach wzrosło z~0,670 do 0,732. Hybryda poprawiła wynik wyraźnie u~czterech pacjentów (tabela~\ref{tab:per_patient}), a~u~piątego różnica jest pomijalna ($+0{,}0002$). Pogorszyła go u~dwóch: nieznacznie u~pacjenta 020 z~aparatu Cirrus i~o~0,1014 u~pacjenta 041 z~aparatu Spectralis. Ten ostatni ma w~oryginalnych maskach tylko 384~piksele IRF i~hybryda nie wykryła żadnego z~nich, a~jego wynik stanowi jedną siódmą średniej.
+
+  Danych jest za mało, aby porównywać trudność aparatów (tabela~\ref{tab:per_scanner}). Spectralis ma w~teście najniższy DSC klasy IRF (0,329 dla hybrydy, 2~pacjentów), ale na walidacji takiej różnicy nie widać (0,626, 3~pacjentów). Porównanie Cirrus i~Topcon opiera się na 1--3~pacjentach w~każdej komórce. DSC klasy PED u~pacjenta 020 wynosi tylko 0,389, czego nie pokazuje wynik łączny 0,766, zdominowany przez pacjenta 057 z~aparatu Topcon. Na zbiorze walidacyjnym zysk hybrydy był większy ($+0{,}0420$; przedział od $+0{,}0107$ do $+0{,}0757$), lecz na tych samych pacjentach wybierano punkt kontrolny eksperta i~ustawienia hybrydy. Jest to więc oszacowanie optymistyczne, a~nie dowód uogólniania.
+  ```
+
+  - bez pacjenta 041 średnia różnica wynosi +0,0373, a bez pacjenta 007 −0,0033; to obliczenia post hoc, nie używać ich jako dowodu poprawy
+  - źródło: `docs/results/scanner_comparison_test.md`, `docs/results/scanner_comparison_val.md`, `docs/results/scanner_*.csv`, `docs/results/patient_counts_*.csv`, ADR 0014 i 0016
 - [ ] **Hybrydy na dwóch bazach**
   - Test 26 (baza 24) i Test 29 (baza 19), wybór `replace` na walidacji
+  - zysk Testu 26 per pacjent nierozstrzygnięty (podrozdział „Wyniki per pacjent i per aparat”); Testu 29 tak nie oceniono
   - Test 29 poprawia mIoU, ale pogarsza mHD95 względem ponownie ocenionej bazy (74,55 wobec 72,52 px)
   - źródło: `docs/EXPERIMENTS.md` test26, test29
 
@@ -726,7 +856,7 @@ Po każdym rozdziale skompiluj pracę i zapisz liczbę stron: rozdz. 2 ___ · 3 
 ### Rozdział 7
 
 - [ ] **Ograniczenia badań**
-  - 7 pacjentów testowych, jedno ziarno, brak przedziałów ufności i wyników per urządzenie
+  - 7 pacjentów testowych, jedno ziarno; przedział ufności tylko dla Testu 26 (skalibrowanego) wobec Testu 24, wyniki per aparat opisowe (1–3 pacjentów w komórce)
   - brak testu Spectralis → Cirrus i ablacji 2D/2.5D; Test 11-gold nieodtworzony
   - HD95/ASD w pikselach; ablacje RETFound tylko 25 epok
   - nnU-Net, jeśli B-02 pozostanie otwarte
@@ -781,6 +911,7 @@ Kolory w `predictions.png` i `failures/`: IRF błękitny, SRF żółty, PED ciem
 - [ ] **T-06** Zgodność ewaluacji P100 i RTX 3060 → `experiments/reproduction_rtx3060/{test26,test28,test29}/metrics.yaml`
 - [ ] **T-07** Skład podziału na urządzenia → `splits/{train,val,test}_patients.txt`
 - [ ] **T-08** Czasy i VRAM na RTX 3060 → gotowa w K-34
+- [ ] **T-09** Dice per pacjent i per aparat → gotowe w części 2, rozdz. 5 „Wyniki per pacjent i per aparat”
 
 ---
 

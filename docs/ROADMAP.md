@@ -26,6 +26,8 @@ The P100 checkpoints are on zueps in `outputs\p100_models\` (`p100_test20_base` 
 | Native 3D SwinUNETR (`configs/swin_unetr_3d.yaml`) | done | **done 2026-12-20** (`test32`, 300 epochs, pretrained encoder): mIoU 0.5695 / mDice 0.7009, mHD95 97.09, below every SegFormer-B2 run |
 | RETFound-OCT + LoRA (test21 lab 80 ep., test27 P100 25 ep.) and foundation hybrid (test28) | done | done: test21 mIoU 0.6744, test27 mIoU 0.6868, test28 mIoU 0.7096 |
 | RETFound ablations `retfound_lora_nodetail.yaml`, `retfound_frozen.yaml` | done | **done 2026-12-17** on zueps (first attempt test22, test23 failed: C: disk full): test30 (no detail branch) mIoU 0.6057 / mDice 0.7333, test31 (frozen encoder) 0.5801 / 0.7125, test27 reference 0.6868 / 0.8023 (P100); 25 epochs, below the 80-epoch minimum of the supervisor plan; `docs/EXPERIMENTS.md` |
+| Scanner comparison, calibrated test26 vs test24 (`octseg.evaluate_patients`, P1-02) | done | **done 2026-12-25**, inconclusive: mean fluid Dice per patient +0.0175, 95% interval [-0.0323, +0.0689], 7 test patients; `docs/EXPERIMENTS.md` "Scanner comparison" |
+| 2D ablation (P1-05), then binary SRF and PED experts | done | queued on zueps since 2026-12-25 19:55, in the order 2D, SRF, PED; no results yet |
 | More training data (`Maksymilian.tex`) | out of scope | — |
 
 ## Open items
@@ -37,11 +39,12 @@ Experiments and evaluation (zueps, one GPU job at a time):
 Items 1–4 are the plan agreed on 2026-12-25, in this order. Experiments stop at the end of 2026-12-30; whatever is not finished
 by then becomes a limitation in the thesis ([ADR 0018](decisions/0018-kolejnosc-i-koniec-eksperymentow.md)).
 
-1. **P1-02** scanner comparison: calibrated test26 vs test24 for Cirrus, Spectralis and Topcon. Descriptive, no training
-   ([ADR 0016](decisions/0016-porownanie-skanerow.md)).
-2. **P1-05** 2D vs 2.5D: the same slice repeated three times, otherwise the test20 recipe, compared with test20 (about 11.4 h).
+1. **P1-02** scanner comparison: done 2026-12-25, inconclusive ([ADR 0016](decisions/0016-porownanie-skanerow.md),
+   `docs/EXPERIMENTS.md` "Scanner comparison"). Pasting it into the thesis belongs to P0-07.
+2. **P1-05** 2D vs 2.5D (queued on zueps since 2026-12-25 19:55, runs first): the same slice repeated three times, otherwise the
+   test20 recipe, compared with test20 (about 11.4 h).
    Without it the 2.5D claim in the thesis stays a hypothesis ([ADR 0015](decisions/0015-ablacja-2d-powtorzony-przekroj.md)).
-3. **Three binary experts without a base**: train SRF and PED, reuse the IRF expert of test26, calibrate on validation, compare
+3. **Three binary experts without a base** (SRF, then PED training queued after the 2D run): reuse the IRF expert of test26, calibrate on validation, compare
    with test20. See "Eksperci binarni SRF/PED" below.
 4. **P1-01** cross-device Spectralis → Cirrus, only if time remains: needs a configurable split directory, then about 3 h of GPU
    time.
@@ -120,7 +123,7 @@ script.
 
 ## Eksperci binarni SRF/PED (zaplanowane)
 
-Plan z 2026-12-25, zapisany przed wynikami. Kolejność: po porównaniu skanerów i ablacji 2D (lista „Open items” powyżej, [0018](decisions/0018-kolejnosc-i-koniec-eksperymentow.md)). Wszystkie decyzje: [docs/decisions/](decisions/README.md).
+Plan z 2026-12-25, zapisany przed wynikami. Treningi SRF i PED czekają w kolejce na zueps od 2026-12-25 19:55, po ablacji 2D. Kolejność: po porównaniu skanerów (zrobione) i ablacji 2D (lista „Open items” powyżej, [0018](decisions/0018-kolejnosc-i-koniec-eksperymentow.md)). Wszystkie decyzje: [docs/decisions/](decisions/README.md).
 
 * Cel: modele binarne kontra model wieloklasowy ([0001](decisions/0001-cel-eksperci-binarni.md)).
 * Eksperyment główny: trzej osobni eksperci (IRF, SRF, PED) bez bazy; drugorzędny: baza test24 + ci sami eksperci ([0011](decisions/0011-trzej-eksperci-bez-bazy.md)).
