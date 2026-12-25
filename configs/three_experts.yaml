@@ -1,0 +1,8 @@
+# Three binary experts (IRF, SRF, PED) for octseg.evaluate_experts; experts come from {irf,srf,ped}_expert.yaml.
+# Clean-up is inherited unchanged from calibrated test26: IRF opening, IRF >= 12 px, SRF/PED >= 80 px, 3D filter z >= 2.
+# The inherited model fields describe the test24 base (MiT-B2, 4 classes), used only by --mode base_average.
+# The fusion cutoff is fixed at 0.5 for every class (octseg/expert_fusion.py); 0.5 is repeated here so that the
+# resolved config does not show the base-model thresholds.
+base: calibrated_hybrid.yaml
+CLASS_THRESHOLDS: {1: 0.5, 2: 0.5, 3: 0.5}
+HYBRID_IRF_THRESHOLD: 0.5
