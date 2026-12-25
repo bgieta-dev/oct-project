@@ -1,0 +1,9 @@
+# Binary SRF expert: irf_expert.yaml recipe with Dice + cross-entropy instead of Focal + Tversky.
+base: irf_expert.yaml
+TARGET_CLASS: 2
+CLASS_WEIGHTS: [1.0, 1.0]
+FOCAL_GAMMA: 0.0            # focal with gamma 0 = cross-entropy
+TVERSKY_ALPHA: 0.5          # Tversky 0.5/0.5 = Dice
+TVERSKY_BETA: 0.5
+CLASS_THRESHOLDS: {1: 0.5}
+IRF_OPEN: false             # label 1 is SRF here; the opening is meant for IRF only

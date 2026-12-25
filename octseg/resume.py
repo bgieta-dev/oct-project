@@ -14,7 +14,7 @@ STATE_NAME = "last_state.pth"
 _TMP_NAME = "last_state.tmp.pth"
 FORMAT_VERSION = 1
 _FINGERPRINT_KEYS = ("ARCH", "MODEL_NAME", "NUM_LABELS", "TARGET_CLASS", "USE_SAM", "USE_AMP", "VAL_INTERVAL",
-                     "BATCH_SIZE", "ACCUMULATION_STEPS")
+                     "BATCH_SIZE", "ACCUMULATION_STEPS", "NEIGHBOR_OFFSET")
 
 
 class ResumeError(RuntimeError):
@@ -84,6 +84,8 @@ def save_state(output_dir, cfg, epochs, completed_epochs, best_miou, history, mo
 def load_state(output_dir, cfg, epochs):
     """Reads and validates ``<output_dir>/last_state.pth`` for a resume.
 
+    States written before NEIGHBOR_OFFSET existed count as offset 1, the only behaviour at that time.
+
     Raises:
         ResumeError: file missing/unreadable, produced by another format or configuration, or the run is finished.
     """
@@ -97,7 +99,7 @@ def load_state(output_dir, cfg, epochs):
     if state.get("version") != FORMAT_VERSION:
         raise ResumeError(f"Cannot resume: {path} has format version {state.get('version')}, expected {FORMAT_VERSION}.")
     expected = fingerprint(cfg, epochs)
-    saved = state["fingerprint"]
+    saved = {"NEIGHBOR_OFFSET": 1, **state["fingerprint"]}
     diff = {k: (saved.get(k), v) for k, v in expected.items() if saved.get(k) != v}
     if diff:
         raise ResumeError(f"Cannot resume: configuration differs from the interrupted run (saved, now): {diff}.")

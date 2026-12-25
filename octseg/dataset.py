@@ -19,6 +19,7 @@ class OCTDataset(Dataset):
     """
     Patient-aware OCT image loader.
     Supports 2.5D volumetric context and multimodal (Denoised/Edge) inputs.
+    The 2.5D neighbours lie `cfg.NEIGHBOR_OFFSET` slices away; 0 repeats the centre slice in all three channels.
     """
     def __init__(
         self, 
@@ -78,8 +79,9 @@ class OCTDataset(Dataset):
             t_0_pil = Image.open(img_path).convert("L")
             t_0_norm = normalize_slice(np.array(t_0_pil).astype(np.float32))
             
-            t_minus = self._load_neighbor(dir_path, prefix, curr_idx, ext, -1, t_0_pil.size)
-            t_plus = self._load_neighbor(dir_path, prefix, curr_idx, ext, 1, t_0_pil.size)
+            offset = self.cfg.NEIGHBOR_OFFSET
+            t_minus = self._load_neighbor(dir_path, prefix, curr_idx, ext, -offset, t_0_pil.size)
+            t_plus = self._load_neighbor(dir_path, prefix, curr_idx, ext, offset, t_0_pil.size)
             
             t_minus = t_minus if t_minus is not None else t_0_norm
             t_plus = t_plus if t_plus is not None else t_0_norm

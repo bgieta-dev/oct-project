@@ -1,6 +1,7 @@
 """Crash-safe resume of train_model: CPU, synthetic data, tiny model."""
 import argparse
 import logging
+from dataclasses import replace
 from types import SimpleNamespace
 
 import pytest
@@ -9,7 +10,7 @@ import torch.nn as nn
 
 import octseg.train as train_mod
 from octseg.config import Config, save_config
-from octseg.resume import STATE_NAME, ResumeError, save_state
+from octseg.resume import STATE_NAME, ResumeError, load_state, save_state
 from octseg.runs import add_resume_argument, start_run
 
 EPOCHS = 4
@@ -159,6 +160,18 @@ def test_resume_with_different_epochs_is_rejected(tmp_path, cfg, crash_after):
         train_mod.train_model(str(tmp_path), cfg)
     with pytest.raises(ResumeError, match="epochs"):
         train_mod.train_model(str(tmp_path), cfg, epochs=EPOCHS + 1, resume=True)
+
+
+def test_state_without_neighbor_offset_resumes_only_as_offset_one(tmp_path, cfg, crash_after):
+    crash_after(CRASH_AFTER)
+    with pytest.raises(Interrupted):
+        train_mod.train_model(str(tmp_path), cfg)
+    state = read_state(tmp_path)
+    del state["fingerprint"]["NEIGHBOR_OFFSET"]
+    torch.save(state, tmp_path / STATE_NAME)
+    assert load_state(tmp_path, cfg, EPOCHS)["epoch"] == CRASH_AFTER
+    with pytest.raises(ResumeError, match="NEIGHBOR_OFFSET"):
+        load_state(tmp_path, replace(cfg, NEIGHBOR_OFFSET=0), EPOCHS)
 
 
 def test_corrupt_state_is_rejected(tmp_path, cfg):

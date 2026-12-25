@@ -731,6 +731,13 @@ Po każdym rozdziale skompiluj pracę i zapisz liczbę stron: rozdz. 2 ___ · 3 
   - HD95/ASD w pikselach; ablacje RETFound tylko 25 epok
   - nnU-Net, jeśli B-02 pozostanie otwarte
   - źródło: `docs/GAP_ANALYSIS.md` §4 i §6 (P2)
+- [ ] **Ograniczenie: SRF i PED w teście zależą od pojedynczych pacjentów** (gotowe do wklejenia)
+
+  ```latex
+  Zbiór testowy obejmuje siedmiu pacjentów, ale SRF występuje tylko u~trzech z~nich, a~PED u~dwóch. Jeden pacjent (Cirrus) dostarcza ok.~87\% wszystkich pikseli SRF, a~inny (Topcon) ok.~87\% pikseli PED. Wyniki dla tych klas zależą więc głównie od pojedynczych przypadków i~mają charakter opisowy. U~żadnego z~dwóch pacjentów testowych z~aparatu Spectralis nie ma SRF ani PED, dlatego dla tego urządzenia nie można ocenić segmentacji tych klas.
+  ```
+
+  - źródło: `docs/knowledge/dataset-limits.md`
 
 ### Załączniki
 

@@ -23,6 +23,16 @@ from octseg.viz import save_failure_cases, save_predictions_grid, select_vis_ind
 log = logging.getLogger(__name__)
 
 
+def postprocess_probs(probs_batch, cfg: Config):
+    """Turns multiclass probabilities [B,C,H,W] into cleaned label masks [B,H,W]; sharpens PED in place."""
+    sharpen_ped(probs_batch, factor=cfg.PED_SHARPEN_FACTOR)
+    preds_batch = apply_thresholds(probs_batch, cfg.CLASS_THRESHOLDS, irf_override=True)
+    if cfg.MIN_REGION_SIZE > 0 or cfg.CLASS_MIN_REGION_SIZES:
+        min_sizes = cfg.CLASS_MIN_REGION_SIZES or cfg.MIN_REGION_SIZE
+        preds_batch = np.array([clean_regions(p, min_sizes, irf_open=cfg.IRF_OPEN) for p in preds_batch])
+    return preds_batch
+
+
 def evaluate_model(model_path, output_dir, cfg: Config):
     """Evaluates a checkpoint on the frozen test patients and writes predictions.png + metrics.yaml.
 
@@ -51,7 +61,6 @@ def evaluate_model(model_path, output_dir, cfg: Config):
     loader = DataLoader(dataset, batch_size=cfg.BATCH_SIZE, shuffle=False, num_workers=2, pin_memory=True)
 
     metrics = SegmentationMetrics(cfg.NUM_LABELS, hd95_missing="skip", extended=True, cfg=cfg)
-    thresholds = cfg.CLASS_THRESHOLDS
     vis_data = {}
     failure_records = []
     # 4. Evaluation Loop
@@ -75,12 +84,7 @@ def evaluate_model(model_path, output_dir, cfg: Config):
             logits = predict_logits(model, pixel_values, cfg.AUG_SIZE, cfg)
             probs_batch = torch.softmax(logits, dim=1).cpu().numpy()
 
-        sharpen_ped(probs_batch, factor=cfg.PED_SHARPEN_FACTOR)
-        preds_batch = apply_thresholds(probs_batch, thresholds, irf_override=True)
-        min_sizes = cfg.CLASS_MIN_REGION_SIZES or cfg.MIN_REGION_SIZE
-        irf_open = cfg.IRF_OPEN
-        if cfg.MIN_REGION_SIZE > 0 or cfg.CLASS_MIN_REGION_SIZES:
-            preds_batch = np.array([clean_regions(p, min_sizes, irf_open=irf_open) for p in preds_batch])
+        preds_batch = postprocess_probs(probs_batch, cfg)
 
         for b_idx in range(len(preds_batch)):
             labels, pred = labels_batch[b_idx], preds_batch[b_idx]

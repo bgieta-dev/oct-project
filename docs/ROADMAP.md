@@ -34,15 +34,25 @@ The only list of remaining work; ids and effort estimates: `docs/GAP_ANALYSIS.md
 
 Experiments and evaluation (zueps, one GPU job at a time):
 
-1. **P1-01** cross-device Spectralis → Cirrus: needs a configurable split directory, then about 3 h of GPU time.
-2. **P1-02** per-device evaluation with bootstrap confidence intervals over patients.
-3. **P1-05** 2D vs 2.5D ablation (about 11.4 h). Without it the 2.5D claim in the thesis stays a hypothesis.
-4. **RETFound CPU benchmark on zueps**: not measured. Earlier attempts coincided with GPU driver crashes; the cause is not
+Items 1–4 are the plan agreed on 2026-12-25, in this order. Experiments stop at the end of 2026-12-30; whatever is not finished
+by then becomes a limitation in the thesis ([ADR 0018](decisions/0018-kolejnosc-i-koniec-eksperymentow.md)).
+
+1. **P1-02** scanner comparison: calibrated test26 vs test24 for Cirrus, Spectralis and Topcon. Descriptive, no training
+   ([ADR 0016](decisions/0016-porownanie-skanerow.md)).
+2. **P1-05** 2D vs 2.5D: the same slice repeated three times, otherwise the test20 recipe, compared with test20 (about 11.4 h).
+   Without it the 2.5D claim in the thesis stays a hypothesis ([ADR 0015](decisions/0015-ablacja-2d-powtorzony-przekroj.md)).
+3. **Three binary experts without a base**: train SRF and PED, reuse the IRF expert of test26, calibrate on validation, compare
+   with test20. See "Eksperci binarni SRF/PED" below.
+4. **P1-01** cross-device Spectralis → Cirrus, only if time remains: needs a configurable split directory, then about 3 h of GPU
+   time.
+
+Not part of that plan:
+
+5. **RETFound CPU benchmark on zueps**: not measured. Earlier attempts coincided with GPU driver crashes; the cause is not
    established (`docs/incidents/2026-12-17-zueps-gpu-bsod.md`). A supplementary CPU measurement from 2026-11-13 is in
    `docs/results/benchmarks.csv`. Command: `python -m octseg.benchmark --config configs/retfound_lora.yaml --model <checkpoint>
    --device cpu --slices 10 --name bench-retfound-cpu`.
-5. **80-epoch reruns of test30 / test31** (about 27 h and 11 h): both ran 25 epochs, the supervisor plan asks for at least 80.
-6. **Binary SRF/PED experts**: planned after the items above, see "Eksperci binarni SRF/PED" below.
+6. **80-epoch reruns of test30 / test31** (about 27 h and 11 h): both ran 25 epochs, the supervisor plan asks for at least 80.
 
 Thesis and organisation:
 
@@ -59,6 +69,7 @@ Thesis and organisation:
 13. **P0-02** done 2026-12-25: `requirements-lab-freeze.txt` (zueps venv) and an off-lab checkpoint copy (`docs/INFRASTRUCTURE.md`).
 
 **Out of scope, to be described as limitations:** SegFormer-B3 in the final pipeline (about 27 h), extra seeds (about 22.8 h),
+a capacity-matched control for the binary experts ([ADR 0017](decisions/0017-bez-kontroli-pojemnosci.md)),
 reproduction of test11-gold, CNN + Transformer ensemble, AROI / MedSAM2 / multi-task, W&B / TensorBoard, the .mhd conversion
 script.
 
@@ -109,14 +120,15 @@ script.
 
 ## Eksperci binarni SRF/PED (zaplanowane)
 
-Kolejność: dopiero PO lukach planu (lista „Open items” powyżej). Decyzje (ADR, Polish): [docs/decisions/](decisions/README.md).
+Plan z 2026-12-25, zapisany przed wynikami. Kolejność: po porównaniu skanerów i ablacji 2D (lista „Open items” powyżej, [0018](decisions/0018-kolejnosc-i-koniec-eksperymentow.md)). Wszystkie decyzje: [docs/decisions/](decisions/README.md).
 
-* Cel i hipoteza: ekspert binarny vs model wieloklasowy per klasa ([0001](decisions/0001-cel-eksperci-binarni.md)); priorytet ([0002](decisions/0002-priorytet-luki-planu.md)).
-* Referencje: test26/test28 ponownie ewaluowane na RTX 3060 z istniejących checkpointów, test29 obok ([0003](decisions/0003-przebiegi-referencyjne.md)); baza nowych ekspertów = test24 ([0004](decisions/0004-baza-test24.md)).
-* Eksperci SRF/PED: mit-b0, 2.5D, Dice+BCE; IRF bez zmian ([0005](decisions/0005-konfiguracja-ekspertow.md)).
-* Scalanie: argmax + jedna para kalibracyjna na eksperta, zamrożona przed testem ([0006](decisions/0006-scalanie-argmax-kalibracja.md)).
-* Statystyka: Dice per pacjent (7), bootstrap sparowany; sukces iff zysk >= 0.01 i CI wyklucza 0 ([0007](decisions/0007-statystyka-kryterium-sukcesu.md)).
-* Kontrola mit-b2: tylko warunkowo, gdy zostanie budżet GPU; ograniczenie mit-b0 vs mit-b2 ([0008](decisions/0008-grupa-kontrolna.md)).
+* Cel: modele binarne kontra model wieloklasowy ([0001](decisions/0001-cel-eksperci-binarni.md)).
+* Eksperyment główny: trzej osobni eksperci (IRF, SRF, PED) bez bazy; drugorzędny: baza test24 + ci sami eksperci ([0011](decisions/0011-trzej-eksperci-bez-bazy.md)).
+* Eksperci: IRF z test26 bez zmian; SRF i PED: MiT-B0, 2.5D, 60 epok, Dice + entropia krzyżowa ([0013](decisions/0013-trening-trzech-ekspertow.md)).
+* Scalanie: kalibracja Platta na walidacji, próg 0.5, wygrywa najwyższa pewność, w pozostałych pikselach tło; surowa pewność jako ablacja; wariant z bazą: średnia 50/50 ([0012](decisions/0012-scalanie-kalibracja-platta.md)).
+* Kryterium: jeden Dice płynu na pacjenta (7), sparowany bootstrap; sukces tylko przy zysku >= 0.01 i przedziale bez 0. Główne porównanie z test20, dodatkowo różnica względem skalibrowanego test26; wyniki per klasa opisowe ([0014](decisions/0014-jeden-dice-na-pacjenta.md)).
+* Bez kontroli pojemności; ograniczenie: eksperci MiT-B0 kontra wieloklasowy MiT-B2 ([0017](decisions/0017-bez-kontroli-pojemnosci.md)).
+* Referencje: test26/test28 ponownie ewaluowane na RTX 3060, test29 obok ([0003](decisions/0003-przebiegi-referencyjne.md)).
 * Wznawialny trening ([0009](decisions/0009-wznawialny-trening.md)); dokumentacja ([0010](decisions/0010-dokumentacja-decyzji.md)).
 
 ## Post-thesis ideas

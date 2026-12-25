@@ -42,6 +42,7 @@ class Config:
     TARGET_CLASS: Optional[int] = None  # set (e.g. 1) for binary expert models
     USE_MULTIMODAL: bool = True  # only takes effect when USE_25D is False
     USE_25D: bool = True
+    NEIGHBOR_OFFSET: int = 1
     SEED: int = 42
     DEVICE_OVERRIDE: Optional[str] = None
     # --- training ---
@@ -80,6 +81,7 @@ class Config:
     MIN_REGION_SIZE: int = 80
     CLASS_MIN_REGION_SIZES: Optional[Dict[int, int]] = None
     IRF_OPEN: bool = True
+    VAL_IRF_OPEN: Optional[bool] = None
     USE_TTA: bool = True
     TTA_SCALES: List[float] = field(default_factory=lambda: [0.8, 1.0, 1.2])
     # Lower thresholds force fluid predictions at lower confidence (clinical high recall)

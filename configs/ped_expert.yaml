@@ -1,0 +1,3 @@
+# Binary PED expert: same recipe as srf_expert.yaml, different target class.
+base: srf_expert.yaml
+TARGET_CLASS: 3

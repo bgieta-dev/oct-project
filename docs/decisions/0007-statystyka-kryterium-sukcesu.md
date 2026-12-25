@@ -2,6 +2,8 @@
 
 Data: 2026-12-17
 
+Kryterium per klasa zastąpione przez [ADR 0014](0014-jeden-dice-na-pacjenta.md) (2026-12-25).
+
 ## Kontekst
 
 Zbiór testowy ma 7 pacjentów. Estymaty punktowe są zaszumione: u Eryka konfiguracje A01 i A02 (ta sama konfiguracja) różnią się mIoU o 0.021. Dodatkowe ziarna przekraczają budżet GPU.

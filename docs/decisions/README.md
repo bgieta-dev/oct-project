@@ -1,5 +1,7 @@
 # Decyzje projektowe (ADR)
 
-Format: Kontekst / Decyzja / Konsekwencje / Alternatywy odrzucone; wszystkie z 2026-12-17 (wywiad projektowy, eksperci binarni SRF/PED).
+Format: Kontekst / Decyzja / Konsekwencje / Alternatywy odrzucone. 0001–0010: 2026-12-17 (wywiad projektowy, eksperci binarni SRF/PED); 0011–0018: 2026-12-25, przed jakimkolwiek wynikiem testowym. W 0011–0018 znak [W] oznacza uzasadnienie dopisane przy redakcji ADR, a nie podane przez użytkownika.
 Indeks: [0001 cel](0001-cel-eksperci-binarni.md), [0002 priorytet](0002-priorytet-luki-planu.md), [0003 referencje](0003-przebiegi-referencyjne.md), [0004 baza](0004-baza-test24.md), [0005 eksperci](0005-konfiguracja-ekspertow.md).
 Dalej: [0006 scalanie](0006-scalanie-argmax-kalibracja.md), [0007 statystyka](0007-statystyka-kryterium-sukcesu.md), [0008 kontrola](0008-grupa-kontrolna.md), [0009 wznawianie](0009-wznawialny-trening.md), [0010 dokumentacja](0010-dokumentacja-decyzji.md).
+Plan z 2026-12-25: [0011 trzej eksperci](0011-trzej-eksperci-bez-bazy.md), [0012 scalanie](0012-scalanie-kalibracja-platta.md), [0013 trening ekspertów](0013-trening-trzech-ekspertow.md), [0014 kryterium](0014-jeden-dice-na-pacjenta.md), [0015 ablacja 2D](0015-ablacja-2d-powtorzony-przekroj.md), [0016 skanery](0016-porownanie-skanerow.md), [0017 bez kontroli](0017-bez-kontroli-pojemnosci.md), [0018 kolejność](0018-kolejnosc-i-koniec-eksperymentow.md).
+Zmiany: 0011 zastępuje część projektową 0004; 0012 doprecyzowuje 0006; 0013 doprecyzowuje 0005; 0014 zastępuje kryterium per klasa z 0007; 0017 zamyka warunkową kontrolę z 0008; 0018 zmienia kolejność z 0002.

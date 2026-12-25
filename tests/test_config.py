@@ -15,6 +15,22 @@ def test_expert_batch_size_follows_its_backbone():
     assert expert.NUM_LABELS == 2 and expert.TARGET_CLASS == 1 and expert.MODEL_NAME.endswith("mit-b0")
 
 
+@pytest.mark.parametrize("name, target", [("srf_expert", 2), ("ped_expert", 3)])
+def test_fluid_experts_differ_from_irf_expert_only_in_target_loss_and_cleaning(name, target):
+    irf = load_config(CONFIG_DIR / "irf_expert.yaml").to_dict()
+    expert = load_config(CONFIG_DIR / f"{name}.yaml").to_dict()
+    assert {k: v for k, v in expert.items() if v != irf[k]} == {
+        "TARGET_CLASS": target, "FOCAL_GAMMA": 0.0, "CLASS_WEIGHTS": [1.0, 1.0],
+        "TVERSKY_ALPHA": 0.5, "TVERSKY_BETA": 0.5, "CLASS_THRESHOLDS": {1: 0.5}, "IRF_OPEN": False,
+    }
+
+
+def test_base_2d_differs_from_base_only_in_offset_and_validation_opening():
+    base = load_config(CONFIG_DIR / "base.yaml").to_dict()
+    single = load_config(CONFIG_DIR / "base_2d.yaml").to_dict()
+    assert {k: v for k, v in single.items() if v != base[k]} == {"NEIGHBOR_OFFSET": 0, "VAL_IRF_OPEN": False}
+
+
 def test_unknown_key_fails_loudly(tmp_path):
     p = tmp_path / "bad.yaml"
     p.write_text("base: " + str(CONFIG_DIR / "base.yaml") + "\nLEARNING_RATE: 1\n")

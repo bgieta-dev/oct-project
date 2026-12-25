@@ -5,7 +5,7 @@ import torch
 from PIL import Image
 
 from octseg.config import Config
-from octseg.dataset import OCTDataset
+from octseg.dataset import OCTDataset, normalize_slice
 
 
 class _Processor:
@@ -41,6 +41,16 @@ def test_25d_stacks_neighbours_and_falls_back_at_volume_edges(tmp_path):
     assert not np.array_equal(mid[..., 0], mid[..., 2])
     assert np.array_equal(last[..., 1], last[..., 2])
     assert np.array_equal(mid[..., 0], first[..., 1])  # t-1 of slice 1 is slice 0
+
+
+def test_neighbor_offset_selects_the_outer_channels(tmp_path):
+    imgs, masks = _volume(tmp_path)
+    slices = [(normalize_slice(np.array(Image.open(p)).astype(np.float32)) * 255).astype(np.uint8) for p in imgs]
+    context = OCTDataset(imgs, masks, _Processor(), cfg=_cfg(NEIGHBOR_OFFSET=1))[1]["orig_img"]
+    assert np.array_equal(context, np.stack(slices, axis=-1))
+    single = OCTDataset(imgs, masks, _Processor(), cfg=_cfg(NEIGHBOR_OFFSET=0))
+    for i, centre in enumerate(slices):
+        assert np.array_equal(single[i]["orig_img"], np.stack([centre] * 3, axis=-1))
 
 
 def test_use_25d_false_is_honored(tmp_path):

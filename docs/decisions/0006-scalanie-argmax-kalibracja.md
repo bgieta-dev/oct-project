@@ -2,6 +2,8 @@
 
 Data: 2026-12-17
 
+Doprecyzowane przez [ADR 0012](0012-scalanie-kalibracja-platta.md) (2026-12-25).
+
 ## Kontekst
 
 Dotychczasowy przepływ IRF przeszukuje 14 wariantów scalania na walidacji (`octseg.sweep_hybrid`). Duża liczba stopni swobody przy 7 pacjentach testowych grozi dopasowaniem do walidacji.

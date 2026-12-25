@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 ### Changed
+- `docs/ROADMAP.md`, `docs/GAP_ANALYSIS.md`: remaining experiments reordered (scanner comparison, 2D ablation, SRF and PED experts, then Spectralis → Cirrus if time remains); experiments stop at the end of 2026-12-30.
 - `docs/ROADMAP.md` has one list of open items; `docs/GAP_ANALYSIS.md` closes P0-03b, P0-04 and P2-09. Next free id `test33`.
 - AI-oriented docs layout: `docs/INDEX.md`, `docs/knowledge/`, `docs/incidents/`, `docs/projects/`, `docs/templates/`; `AGENTS.md` points to the index. No existing file moved.
 
@@ -12,6 +13,8 @@
 - zueps: Tailscale `unattended` enabled (host dropped off the network after each reboot until a user logged in); GPU BSOD (`0x116`, nvlddmkm) mitigations (140 W limit, clock lock, TDR delay); see docs/INFRASTRUCTURE.md.
 
 ### Added
+- **Decision records 0011–0018** (`docs/decisions/`, Polish): design of the three binary experts without a base, the 2D vs 2.5D ablation and the scanner comparison, with the success criterion fixed before any test result. They replace parts of ADR 0004 and 0007 and refine 0006; ADR 0004 now states that test20 beats test24.
+- `docs/knowledge/dataset-limits.md`: fluid per test and validation patient; about 87% of the test SRF pixels and of the test PED pixels come from one patient each. Matching limitation added to `docs/projects/thesis-worksheet.md`.
 - **test32** (`experiments/test32/`, zueps RTX 3060): SwinUNETR 3D, 300 epochs, mIoU 0.5695 / mDice 0.7009; benchmark 64.0 ms forward and 131.1 ms pipeline per B-scan, 6335 MB.
 - **Academic Research Skills (ARS), project-local** (`.omp/academic-research-skills` git submodule of `Imbad0202/academic-research-skills`, 5 skills symlinked in `.omp/skills/`, mandatory rule `.omp/rules/academic-research-skills.md`, invariant in `AGENTS.md`): research tasks route through `deep-research`, `academic-paper`, `academic-paper-reviewer`, `academic-pipeline`, `sr-screener`; research-facing templates (`ml-research-scout`, `ml-strategy-architect`, `thesis-and-docs-specialist`, `tech-lead-architect`) embed the skill mapping.
 - **test30 / test31** (`experiments/test30/`, `experiments/test31/`, zueps RTX 3060): RETFound ablations, 25 epochs each: no detail branch mIoU 0.6057 / mDice 0.7333, frozen encoder 0.5801 / 0.7125 (test27 reference 0.6868 / 0.8023 on P100 with a different LR schedule); below the 80-epoch minimum of the supervisor plan (open: 80-epoch rerun); recorded in `docs/EXPERIMENTS.md`, `docs/results/test_numbering.csv`, `docs/ROADMAP.md`, `docs/GAP_ANALYSIS.md`, `docs/decisions/0002-priorytet-luki-planu.md`.

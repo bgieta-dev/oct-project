@@ -1,6 +1,8 @@
+import pytest
 import torch
 import torch.nn.functional as F
 
+from octseg.config import CONFIG_DIR, load_config
 from octseg.losses import FocalLoss, TverskyLoss
 
 
@@ -21,6 +23,28 @@ def test_focal_reduces_to_cross_entropy_when_gamma_zero():
     x = torch.randn(2, 4, 8, 8, generator=g)
     y = torch.randint(0, 4, (2, 8, 8), generator=g)
     assert torch.allclose(FocalLoss(gamma=0)(x, y), F.cross_entropy(x, y), atol=1e-6)
+
+
+@pytest.mark.parametrize("name", ["srf_expert", "ped_expert"])
+def test_fluid_expert_losses_are_cross_entropy_and_dice(name):
+    """Values and gradients match, including for saturated logits where focal's (1 - pt) is exactly 0."""
+    cfg = load_config(CONFIG_DIR / f"{name}.yaml")
+    g = torch.Generator().manual_seed(0)
+    y = torch.randint(0, 2, (2, 8, 8), generator=g)
+    logits = torch.randn(2, 2, 8, 8, generator=g)
+    logits[0] = F.one_hot(y[0], 2).permute(2, 0, 1).float() * 200
+    x = logits.requires_grad_()
+
+    focal = FocalLoss(alpha=torch.tensor(cfg.CLASS_WEIGHTS), gamma=cfg.FOCAL_GAMMA)(x, y)
+    tversky = TverskyLoss(cfg.TVERSKY_ALPHA, cfg.TVERSKY_BETA, cfg.NUM_LABELS)(x, y)
+    p = torch.softmax(x, dim=1)[:, 1]
+    dice = 1 - 2 * (p * y).sum() / (p.sum() + y.sum())
+
+    for ours, reference in ((focal, F.cross_entropy(x, y)), (tversky, dice)):
+        assert torch.allclose(ours, reference, atol=1e-6)
+        ours_grad, = torch.autograd.grad(ours, x, retain_graph=True)
+        reference_grad, = torch.autograd.grad(reference, x, retain_graph=True)
+        assert torch.allclose(ours_grad, reference_grad, atol=1e-6)
 
 
 def test_tversky_nd_matches_4d():

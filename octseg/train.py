@@ -64,7 +64,10 @@ def calculate_dynamic_weights(mask_paths, num_classes, target_class=None):
 
 
 def validate(model, val_loader, cfg):
-    """One validation pass. Returns (mIoU, mHD95); HD95 uses the 100-px penalty for missed/false classes."""
+    """One validation pass. Returns (mIoU, mHD95); HD95 uses the 100-px penalty for missed/false classes.
+
+    `cfg.VAL_IRF_OPEN` overrides `cfg.IRF_OPEN` here only, not in the test evaluation; None follows IRF_OPEN.
+    """
     model.eval()
     metrics = SegmentationMetrics(cfg.NUM_LABELS, hd95_missing="penalty100", extended=False)
     with torch.no_grad():
@@ -77,7 +80,7 @@ def validate(model, val_loader, cfg):
             labels_np = labels_batch.cpu().numpy()
 
             min_sizes = cfg.CLASS_MIN_REGION_SIZES or cfg.MIN_REGION_SIZE
-            irf_open = cfg.IRF_OPEN
+            irf_open = cfg.IRF_OPEN if cfg.VAL_IRF_OPEN is None else cfg.VAL_IRF_OPEN
             if cfg.MIN_REGION_SIZE > 0 or cfg.CLASS_MIN_REGION_SIZES:
                 preds = np.array([clean_regions(p, min_sizes, irf_open=irf_open) for p in preds])
 

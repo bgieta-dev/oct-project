@@ -15,7 +15,7 @@ One line per file: link and when to read it. Unlisted files fail validation.
 
 ## Decisions
 
-- [ADR overview](decisions/README.md): binary SRF/PED experts plan (Polish).
+- [ADR overview](decisions/README.md): binary experts, 2D ablation and scanner comparison plan; which ADR replaces which (Polish).
 - [0001](decisions/0001-cel-eksperci-binarni.md): Cel — wkład badawczy: ekspert binarny kontra model wieloklasowy.
 - [0002](decisions/0002-priorytet-luki-planu.md): Priorytet — najpierw luki planu, potem eksperci SRF/PED.
 - [0003](decisions/0003-przebiegi-referencyjne.md): Przebiegi referencyjne — ponowna ewaluacja test26/test28 na RTX 3060.
@@ -26,10 +26,19 @@ One line per file: link and when to read it. Unlisted files fail validation.
 - [0008](decisions/0008-grupa-kontrolna.md): Grupa kontrolna — domyślnie brak; warunkowo wieloklasowy mit-b2.
 - [0009](decisions/0009-wznawialny-trening.md): Odporność — wznawialny trening (`last_state.pth`, `--resume`).
 - [0010](decisions/0010-dokumentacja-decyzji.md): Dokumentacja — ADR-y w `docs/decisions/` i sekcja w roadmapie.
+- [0011](decisions/0011-trzej-eksperci-bez-bazy.md): Eksperyment główny — trzej osobni eksperci bez bazy.
+- [0012](decisions/0012-scalanie-kalibracja-platta.md): Scalanie ekspertów — kalibracja Platta i najwyższa pewność.
+- [0013](decisions/0013-trening-trzech-ekspertow.md): Eksperci — IRF z test26 bez zmian, nowe SRF i PED.
+- [0014](decisions/0014-jeden-dice-na-pacjenta.md): Kryterium sukcesu — jeden Dice płynu na pacjenta.
+- [0015](decisions/0015-ablacja-2d-powtorzony-przekroj.md): 2D kontra 2.5D — ten sam przekrój powtórzony trzy razy.
+- [0016](decisions/0016-porownanie-skanerow.md): Porównanie skanerów — skalibrowany test26 kontra test24.
+- [0017](decisions/0017-bez-kontroli-pojemnosci.md): Bez przebiegu kontrolnego pojemności.
+- [0018](decisions/0018-kolejnosc-i-koniec-eksperymentow.md): Kolejność eksperymentów i data końcowa.
 
 ## Knowledge
 
 - [Pitfalls](knowledge/pitfalls.md): before touching experiment docs, configs or numbers.
+- [Dataset limits](knowledge/dataset-limits.md): before interpreting per-class or per-scanner scores.
 
 ## Incidents
 

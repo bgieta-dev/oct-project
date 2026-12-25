@@ -1,0 +1,4 @@
+# 2D ablation of test20: the 2.5D input path with the centre slice repeated in all three channels.
+base: base.yaml
+NEIGHBOR_OFFSET: 0
+VAL_IRF_OPEN: false   # test20 selected its checkpoint without IRF opening but opened IRF in the test evaluation
