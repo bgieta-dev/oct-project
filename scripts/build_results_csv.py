@@ -194,11 +194,16 @@ EXTRA_NOTES = {
         "test evaluation run separately (sweep/sweep.log, hybrid_eval.log); GPU "
         "RTX 3060 is not in the logs (docs/EXPERIMENTS.md)"
     ),
+    "test32": (
+        "promoted on zueps as experiments/swin-unetr-3d; second of two runs of "
+        "the same config and seed with identical metrics (docs/EXPERIMENTS.md); "
+        "validated every 10 epochs; the 3D model ignores USE_25D and TTA_SCALES"
+    ),
     CALIBRATION_ID: (
-        "metrics taken from the EXPERIMENTS.md section (no metrics.yaml or "
-        "calibration.yaml is committed); mASD, SRF/PED ASD and bg HD95 not "
-        "reported there; config = test26 hybrid overridden by "
-        "configs/calibrated_hybrid.yaml"
+        "metrics taken from the EXPERIMENTS.md section, which quotes the "
+        "2026-12-25 RTX 3060 re-evaluation "
+        "(experiments/reproduction_rtx3060/test26-calibrated/metrics.yaml); "
+        "config = test26 hybrid overridden by configs/calibrated_hybrid.yaml"
     ),
     "test11-gold": "index name of the golden run; checkpoint kept on lab PC",
     "test12": (
@@ -343,7 +348,7 @@ CLASS_RE = re.compile(
 )
 PARAMS_RE = re.compile(r"Model Parameters: ([\d.]+)M")
 EPOCH_RE = re.compile(r"Epoch (\d+) \| Loss: [\d.]+ \| mIoU: ([\d.]+)")
-EVAL_N_RE = re.compile(r"(?:Evaluating|Testing) on (\d+) (?:slices|images)")
+EVAL_N_RE = re.compile(r"(?:Evaluating|Testing) [^\n]*?(\d+) (?:slices|images)")
 DEVICE_RE = re.compile(r"Device: (.+?)\s*$", re.M)
 VRAM_RE = re.compile(r"Peak training VRAM: (\d+) MB")
 DICT_RE = re.compile(r"^\{'params'.*\}$", re.M)
@@ -389,12 +394,12 @@ def parse_log_dict(log: str) -> dict[str, object]:
 
 
 def parse_epochs(log: str) -> tuple[int | None, float | None, int | None]:
-    """Return logged epochs, best validation mIoU and the epoch of the best."""
+    """Return the last logged epoch, best validation mIoU and its epoch."""
     rows = [(int(e), float(m)) for e, m in EPOCH_RE.findall(log)]
     if not rows:
         return None, None, None
     best_epoch, best = max(rows, key=lambda r: r[1])
-    return len(rows), best, best_epoch
+    return rows[-1][0], best, best_epoch
 
 
 def error_summary(log: str) -> str | None:

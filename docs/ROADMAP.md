@@ -1,14 +1,14 @@
 # Roadmap
 
-State of 2026-12-17. What is still missing for the thesis (requirement matrix, inconsistencies, effort estimates):
+State of 2026-12-25. What is still missing for the thesis (requirement matrix, inconsistencies, effort estimates):
 `docs/GAP_ANALYSIS.md`. Hosts, access and the Windows run procedure: `docs/INFRASTRUCTURE.md`. Past runs and results:
 `docs/EXPERIMENTS.md`, `docs/results/*.csv`.
 
 Training host: **zueps (RTX 3060, 12 GB, primary)**; the P100 and CPU are supplementary. Runs on zueps are
 sequential (one GPU job at a time) and start from `E:\python\oct-project`.
 
-**Deadline: December 2026 (confirmed 2026-12-15), so the horizon is about two weeks.** The plan below fits one RTX 3060;
-items that do not fit are *out of scope* and are described in the thesis as limitations (`docs/GAP_ANALYSIS.md` §6).
+**Deadline: December 2026 (confirmed 2026-12-15).** Items that do not fit are *out of scope* and are described in the thesis
+as limitations (`docs/GAP_ANALYSIS.md` §6).
 Experiment ids are chronological since 2026-12-15 (`docs/EXPERIMENTS.md` "Numbering", `docs/results/test_numbering.csv`).
 The P100 checkpoints are on zueps in `outputs\p100_models\` (`p100_test20_base` = test24, `p100_test21_base` = test25,
 `p100_test22_irf_expert` = expert of test26, `p100_test23_retfound` = test27).
@@ -21,65 +21,46 @@ The P100 checkpoints are on zueps in `outputs\p100_models\` (`p100_test20_base` 
 | Test19 base (SegFormer-B2) | done | done; recheck with the current package on zueps (test split): **mIoU 0.7058**, mDice 0.8169, mHD95 72.517, mASD 24.826 (reported 0.7029; accepted, within ±0.005, no retraining) |
 | Test19 IRF expert (`octseg.train_expert --name test19-expert`, 60 epochs) | done | **done** on zueps 2026-12-15 (16:46 – 22:04, about 5.3 h), best val mIoU 0.7440; checkpoint on zueps only |
 | Hybrid merge selection (`octseg.sweep_hybrid`, val) and single test evaluation | done | **done** (`test29`): sweep selected `replace` (val IRF Dice 0.6099 → 0.6424); test mIoU 0.7142 / mDice 0.8238, IRF Dice 0.7224 |
-| Inference time / VRAM benchmark (`octseg.benchmark`) | done | **RTX 3060 (primary) done 2026-12-17** (SegFormer-B2 forward 29.5 ms / pipeline 201.7 ms / 932 MB; expert MiT-B0 11.4 / 70.7 ms; measured hybrid 277.5 ms; RETFound 150.5 / 956.3 ms / 1730 MB); CPU SegFormer + hybrid done; P100 and earlier CPU runs supplementary (`docs/results/benchmarks.csv`, `docs/EXPERIMENTS.md`). **Open:** RETFound CPU benchmark (crashes/restarts zueps; suspected memory exhaustion, unverified), SwinUNETR 3D benchmark (no checkpoint) |
-| Reproduction of P100 hybrids on the RTX 3060 (`experiments/reproduction_rtx3060/`) | done | **done 2026-12-17**: test26 (mIoU 0.7233 / mDice 0.8306), test28 (0.7096 / 0.8211), test29 re-evaluation (0.7142 / 0.8238) identical to the earlier records |
-| Native 3D SwinUNETR (`configs/swin_unetr_3d.yaml`) | done | smoke (2 epochs) + full run pending; no result exists yet; no trained checkpoint and no pretrained weights on zueps (`outputs\pretrained` missing) |
+| Inference time / VRAM benchmark (`octseg.benchmark`) | done | **RTX 3060 (primary) done 2026-12-17** (SegFormer-B2 forward 29.5 ms / pipeline 201.7 ms / 932 MB; expert MiT-B0 11.4 / 70.7 ms; measured hybrid 277.5 ms; RETFound 150.5 / 956.3 ms / 1730 MB); CPU SegFormer + hybrid done; **SwinUNETR 3D done 2026-12-25** (forward 64.0 / pipeline 131.1 ms per B-scan, 6335 MB); P100 and earlier CPU runs supplementary (`docs/results/benchmarks.csv`, `docs/EXPERIMENTS.md`). RETFound on the zueps CPU: open, see below |
+| Reproduction of P100 hybrids on the RTX 3060 (`experiments/reproduction_rtx3060/`) | done | **done 2026-12-17**: test26 (mIoU 0.7233 / mDice 0.8306), test28 (0.7096 / 0.8211), test29 re-evaluation (0.7142 / 0.8238) identical to the earlier records; **2026-12-25**: test26-calibrated 0.7239 / 0.8310, mHD95 72.71 (the documented 71.21 was unsupported and is corrected) |
+| Native 3D SwinUNETR (`configs/swin_unetr_3d.yaml`) | done | **done 2026-12-20** (`test32`, 300 epochs, pretrained encoder): mIoU 0.5695 / mDice 0.7009, mHD95 97.09, below every SegFormer-B2 run |
 | RETFound-OCT + LoRA (test21 lab 80 ep., test27 P100 25 ep.) and foundation hybrid (test28) | done | done: test21 mIoU 0.6744, test27 mIoU 0.6868, test28 mIoU 0.7096 |
-| RETFound ablations `retfound_lora_nodetail.yaml`, `retfound_frozen.yaml` | done | **done 2026-12-17** on zueps (first attempt test22, test23 failed: C: disk full): test30 (no detail branch) mIoU 0.6057 / mDice 0.7333, test31 (frozen encoder) 0.5801 / 0.7125, test27 reference 0.6868 / 0.8023 (P100); 25 epochs, below the 80-epoch minimum of the supervisor plan (open: 80-epoch rerun); `docs/EXPERIMENTS.md` |
+| RETFound ablations `retfound_lora_nodetail.yaml`, `retfound_frozen.yaml` | done | **done 2026-12-17** on zueps (first attempt test22, test23 failed: C: disk full): test30 (no detail branch) mIoU 0.6057 / mDice 0.7333, test31 (frozen encoder) 0.5801 / 0.7125, test27 reference 0.6868 / 0.8023 (P100); 25 epochs, below the 80-epoch minimum of the supervisor plan; `docs/EXPERIMENTS.md` |
 | More training data (`Maksymilian.tex`) | out of scope | — |
 
-## Next steps on zueps
+## Open items
 
-1. **Done:** `test19-expert` finished 2026-12-15 (60 epochs, best val mIoU 0.7440). Base: `experiments\test19\best_model.pth`
-   (`--base-weights`); expert: `outputs\runs\2026-12-15_16-46-09_test19-expert\best_model.pth` (zueps only).
-2. **Done:** merge variant selected on **val** (`octseg.sweep_hybrid`, 2026-12-16): `replace`.
-3. **Done:** the logged `evaluate_hybrid` command ran once on test; `configs/hybrid.yaml` carries
-   `HYBRID_ENSEMBLE_MODE: replace`; decision under "Decisions recorded"; promoted as `test29` (`docs/EXPERIMENTS.md`).
-4. **Done 2026-12-17 except RETFound on CPU and SwinUNETR 3D (open).** Benchmarks on the RTX 3060 (idle GPU, nothing training), same commands as before:
-   `python -m octseg.benchmark --config configs/base.yaml --model <base> --device cuda --name bench-segformer-gpu`,
-   with `--config configs/hybrid.yaml --expert-config configs/irf_expert.yaml --expert-weights <expert>` for the
-   hybrid, `--device cpu --slices 20` for the CPU, `--config configs/swin_unetr_3d.yaml --volumes 3` for 3D. Keep the
-   P100/CPU rows as supplementary (`role` column of `benchmarks.csv`).
-5. **SwinUNETR 3D:** `outputs/pretrained/model_swinvit.pt` (MONAI release asset), smoke run
-   `python -m octseg.pipeline --config configs/swin_unetr_3d.yaml --name swin3d-smoke --epochs 2` (`Peak training
-   VRAM` must be < 11000 MB; otherwise `SWIN_ROI: [32, 128, 128]`, then `SWIN_FEATURE_SIZE: 24` +
-   `SWIN_PRETRAINED: null`; record time per epoch), then the full run with
-   `scripts\run.bat --config configs/swin_unetr_3d.yaml`, `evaluate3d` and benchmark. Cap the epochs after the smoke run so the
-   full run stays within about 48 h (proposal); if it does not fit, describe the shortened schedule or the missing result as a limitation.
-6. **Done 2026-12-17:** RETFound ablations (rerun of the failed test22/test23 configs) finished as `test30` (no detail branch)
-   and `test31` (frozen encoder), 25 epochs each (`docs/EXPERIMENTS.md` "test30 / test31"). Open: both are below the
-   80-epoch minimum of the supervisor plan (AdamW LR 6e-5, polynomial decay, batch 8, at least 80 epochs); an 80-epoch rerun
-   would take about 27 h (test30) and 11 h (test31) on the RTX 3060. Next free id: `test32`.
-7. Push results with `scripts\git_update.bat "<message>"`.
+The only list of remaining work; ids and effort estimates: `docs/GAP_ANALYSIS.md` §6. Next free experiment id: `test33`.
 
-Remaining after the RETFound ablation: (a) SwinUNETR 3D (no trained checkpoint, no pretrained weights
-`outputs/pretrained/model_swinvit.pt` on zueps); (b) RETFound CPU benchmark (not measured); (c) binary SRF/PED experts
-(planned after the plan gaps, see below); (d) open caveat: 80-epoch reruns of test30 / test31 if the budget allows.
+Experiments and evaluation (zueps, one GPU job at a time):
 
-## Thesis-critical items (P0 in `docs/GAP_ANALYSIS.md` §6, horizon about two weeks)
+1. **P1-01** cross-device Spectralis → Cirrus: needs a configurable split directory, then about 3 h of GPU time.
+2. **P1-02** per-device evaluation with bootstrap confidence intervals over patients.
+3. **P1-05** 2D vs 2.5D ablation (about 11.4 h). Without it the 2.5D claim in the thesis stays a hypothesis.
+4. **RETFound CPU benchmark on zueps**: not measured. Earlier attempts coincided with GPU driver crashes; the cause is not
+   established (`docs/incidents/2026-12-17-zueps-gpu-bsod.md`). A supplementary CPU measurement from 2026-11-13 is in
+   `docs/results/benchmarks.csv`. Command: `python -m octseg.benchmark --config configs/retfound_lora.yaml --model <checkpoint>
+   --device cpu --slices 10 --name bench-retfound-cpu`.
+5. **80-epoch reruns of test30 / test31** (about 27 h and 11 h): both ran 25 epochs, the supervisor plan asks for at least 80.
+6. **Binary SRF/PED experts**: planned after the items above, see "Eksperci binarni SRF/PED" below.
 
-* P0-01 **closed:** deadline = December 2026 (confirmed 2026-12-15). The remaining questions for the supervisor are P1-13;
-  the answers do not block the work.
-* P0-02 inventory of checkpoints and free space on zueps (the P100 checkpoints are already in `outputs\p100_models\`);
-  `pip freeze > requirements-lab-freeze.txt`; off-lab copy.
-* P0-03 repair the evidence: **done** (chronological numbering, index/CSV provenance). P0-03b: artifacts or source for
-  `test26-calibrated` (the P100 host holds an uncommitted `metrics.yaml` with a different mHD95).
-* P0-04 SwinUNETR results (step 5 above, open); P0-08 RTX 3060 benchmark with a measured hybrid: **done 2026-12-17**
-  (step 4; RETFound CPU and SwinUNETR 3D not measured); P0-10 IRF expert and hybrid on the test19 base: **done** (steps 1-3,
-  `test29`). Reproduction of test26/test28 on the RTX 3060: **done** (identical numbers).
-* P0-05 / P0-06 CNN numbers from Eryk: **data present** (`docs/results/cnn_vs_transformer.md`), **provenance missing**
-  (thesis Tab. 5.1 runs: CLAHE/TTA/1024 px/nnU-Net; `tabela_wyniki.xlsx`); metric definitions confirmed identical; one metric definition (3-class and
-  4-class mIoU/mDice, HD95 in px with policy `skip`).
-* P0-07 correct claims and numbers in the thesis (units, thresholds, LR schedule, "best model", 2.5D, CPU timings).
-* P0-09 remove the GitHub token from the `origin` URL on zueps (credential helper, revoke the token).
-* P0-11 / P0-12 / P0-13 writing track, in parallel with the GPU runs: extend the thesis to at least 50 pages, error analysis
-  and prediction figures, formal faculty requirements (abstract, declarations).
+Thesis and organisation:
 
-P1 (in this order, if time and GPU allow): cross-device Spectralis → Cirrus, per-device evaluation with bootstrap CI, RETFound
-ablations, 2D-vs-2.5D, attention analysis, bibliography, presentation, questions for the supervisor. **Out of scope, to be
-described as limitations:** SegFormer-B3 in the final pipeline (about 27 h), extra seeds (about 22.8 h), reproduction of
-test11-gold, CNN + Transformer ensemble, AROI / MedSAM2 / multi-task, W&B / TensorBoard, the .mhd conversion script.
-Details and effort estimates: `docs/GAP_ANALYSIS.md` §6.
+7. **P0-07** correct claims and numbers in the thesis (units, thresholds, LR schedule, "best model", 2.5D, SwinUNETR,
+   test26-calibrated, timings); ready-to-paste corrections: `docs/projects/thesis-worksheet.md`.
+8. **P0-06** one metric definition: 3-class next to 4-class mIoU / mDice, HD95 in px with policy `skip`, ASD defined.
+9. **P0-05** CNN numbers from Eryk: the data is here (`docs/results/cnn_vs_transformer.md`), the provenance of the CNN rows of
+   thesis Tab. 5.1 is missing (CLAHE, TTA, 1024 px, nnU-Net, `tabela_wyniki.xlsx`).
+10. **P0-11** extend the thesis to at least 50 pages; **P0-12** error analysis and prediction figures; **P0-13** formal faculty
+    requirements (abstract, declarations).
+11. **P0-09** remove the GitHub token from the `origin` URL on zueps (credential helper) and revoke it.
+12. **P1-08** quantitative attention analysis, **P1-10** bibliography, **P1-11** presentation, **P1-13** questions for the
+    supervisor.
+13. **P0-02** done 2026-12-25: `requirements-lab-freeze.txt` (zueps venv) and an off-lab checkpoint copy (`docs/INFRASTRUCTURE.md`).
+
+**Out of scope, to be described as limitations:** SegFormer-B3 in the final pipeline (about 27 h), extra seeds (about 22.8 h),
+reproduction of test11-gold, CNN + Transformer ensemble, AROI / MedSAM2 / multi-task, W&B / TensorBoard, the .mhd conversion
+script.
 
 ## Decisions recorded
 
@@ -116,7 +97,7 @@ Details and effort estimates: `docs/GAP_ANALYSIS.md` §6.
 * Inference time / VRAM: per-run numbers live in `docs/results/benchmarks.csv` (columns `machine`, `role`,
   `mode` = forward / pipeline / hybrid, `peak_vram_mb`). The 2026-11-03 runs used the pre-dedup code and ran while a
   container used the same GPU (inflated times; the only source of measured hybrid timings); the 2026-11-13 runs used
-  the current package. The thesis hybrid timings must be measured (step 4), not summed from base + expert.
+  the current package. The thesis hybrid timings must be the measured ones (2026-12-17), not sums of base + expert.
 * Comparison table: nnUNet (Eryk) vs SegFormer-B2 vs SwinUNETR 3D vs RETFound + LoRA, plus inference time / VRAM per
   model.
 * Thresholds: the reported test18/test19 snapshots use SRF/PED thresholds 0.40 and `MIN_REGION_SIZE` 50, the current
@@ -128,7 +109,7 @@ Details and effort estimates: `docs/GAP_ANALYSIS.md` §6.
 
 ## Eksperci binarni SRF/PED (zaplanowane)
 
-Kolejność: dopiero PO lukach planu. Zrobione: ablacje RETFound (test30/test31, 2026-12-17), benchmarki RTX 3060 (z wyjątkiem CPU RETFound). Pozostałe luki: SwinUNETR 3D (brak checkpointu i brak wag `outputs/pretrained/model_swinvit.pt` na zueps), benchmark CPU RETFound (niezmierzony). Decyzje (ADR, Polish): [docs/decisions/](decisions/README.md).
+Kolejność: dopiero PO lukach planu (lista „Open items” powyżej). Decyzje (ADR, Polish): [docs/decisions/](decisions/README.md).
 
 * Cel i hipoteza: ekspert binarny vs model wieloklasowy per klasa ([0001](decisions/0001-cel-eksperci-binarni.md)); priorytet ([0002](decisions/0002-priorytet-luki-planu.md)).
 * Referencje: test26/test28 ponownie ewaluowane na RTX 3060 z istniejących checkpointów, test29 obok ([0003](decisions/0003-przebiegi-referencyjne.md)); baza nowych ekspertów = test24 ([0004](decisions/0004-baza-test24.md)).

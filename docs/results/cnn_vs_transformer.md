@@ -91,8 +91,9 @@ Wszystkie wartości z logów/CSV; mIoU₃ i mDSC₃ = średnia z IRF, SRF, PED. 
 | SegFormer‑B2 (refaktoryzowany potok, baza) | M. `test20` | min. region 80, progi per klasa / 2.5D | 27,35 | 0,7125 | 0,8220 | 0,6258 | 0,7673 | 0,6914 | 0,8280 | 0,7824 | 72,63 | 25,35 |
 | SegFormer‑B2 + SAM‑AdamW | M. `test24` | j.w. / 2.5D | 27,35 | 0,7035 | 0,8142 | 0,6142 | 0,7572 | 0,6698 | 0,8383 | 0,7634 | 73,58 | 25,42 |
 | SegFormer‑B3 (najlepszy) | M. `test17-standalone` | min. region 5 / 2.5D | — | 0,7109 | 0,8224 | 0,6227 | 0,7673 | 0,7461 | 0,7788 | 0,7770 | 70,56 | 25,35 |
-| SegFormer‑B2 + ekspert MiT‑B0 IRF (hybryda, skalibrowana) | M. `test26-calib` | filtr 3D, min. region 80 / 2.5D | 27,35 + 3,71 | 0,7239 | 0,8310 | 0,6395 | 0,7783 | 0,7331 | 0,8385 | 0,7634 | 71,21 | — |
+| SegFormer‑B2 + ekspert MiT‑B0 IRF (hybryda, skalibrowana) | M. `test26-calib` | filtr 3D, min. region 80 / 2.5D | 27,35 + 3,71 | 0,7239 | 0,8310 | 0,6399 | 0,7787 | 0,7319 | 0,8387 | 0,7656 | 72,71 | 23,14 |
 | RETFound ViT‑L + LoRA | M. `test27` | min. region 80 / 2.5D | 308,4 | 0,6868 | 0,8023 | 0,5931 | 0,7418 | 0,6623 | 0,8049 | 0,7583 | 73,45 | 26,06 |
+| SwinUNETR 3D | M. `test32` | min. region 80, progi per klasa / 3D | 62,19 | 0,5695 | 0,7009 | 0,4401 | 0,6085 | 0,6474 | 0,6583 | 0,5198 | 97,09 | 32,49 |
 
 Źródła Maksymiliana: `docs/results/all_experiments.csv` (kolumny `miou`, `mdice`, `iou_*`, `dice_*`, `mhd95`, `masd`; wiersze `test2`/`test5`/`test11-gold` nie mają ASD per klasa, a `test5`/`test11-gold` nie mają `n_test_slices`). Średnia A01+A02 liczona jako zwykła średnia arytmetyczna dwóch przebiegów (nie ważona).
 

@@ -10,7 +10,7 @@ Segmentacja semantyczna płynów w obrazach OCT (RETOUCH; urządzenia Cirrus, Sp
 0 = tło, 1 = **IRF** (płyn wewnątrzsiatkówkowy), 2 = **SRF** (podsiatkówkowy), 3 = **PED** (odwarstwienie
 nabłonka barwnikowego).
 
-* Pliki: `data_folder/cropped_images/{device}_{patient}_{slice}.png` i `data_folder/cropped_masks/` (ta sama nazwa).
+* Pliki: `data_folder/cropped_images/{device}_{patient}_{slice}.tiff` i `data_folder/cropped_masks/` (ta sama nazwa).
 * **Podział** wg pacjentów, stratyfikowany po urządzeniu (`octseg/splits.py`, seed 42): 56 / 7 / 7 pacjentów
   (6922 przekroje). Podział jest zamrożony w `splits/{train,val,test}_patients.txt`; trening, ewaluacja
   i wizualizacje czytają te pliki, nie przeliczają podziału.
@@ -172,8 +172,9 @@ uczony na ImageNet, przy identycznym potoku (podział, straty, progi, TTA, czysz
   odbicie boczne (`TTA_SCALES` są ignorowane). Logity są interpolowane biliniowo do 512×512 (`AUG_SIZE`) przekrój
   po przekroju, potem softmax i **ten sam łańcuch co w 2D** (wyostrzenie PED, progi, otwarcie IRF, usuwanie
   regionów) oraz te same metryki (`skip`) na GT 512×512 — wyniki są porównywalne z modelami 2D.
-* Brak eksperta 3D i Boundary Loss (konfiguracja zgłasza błąd). Model nie był jeszcze trenowany na danych
-  RETOUCH.
+* Brak eksperta 3D i Boundary Loss (konfiguracja zgłasza błąd).
+* Wynik (`docs/EXPERIMENTS.md`, test32: 300 epok, wagi `model_swinvit.pt`, RTX 3060): mIoU 0,5695, mDice 0,7009,
+  mHD95 97,09 px, mASD 32,49 px.
 
 ## 9. Czas wnioskowania i zużycie VRAM (`octseg/benchmark.py`)
 

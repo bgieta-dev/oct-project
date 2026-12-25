@@ -1,11 +1,11 @@
 # Experiments
 
-Frozen history of the SegFormer / RETFound runs: `test2` … `test18` and `test19` … `test31` (plus
+Frozen history of the SegFormer / RETFound / SwinUNETR runs: `test2` … `test18` and `test19` … `test32` (plus
 `experiments/legacy_root/` with old root-level leftovers). Those snapshots are evidence: the older ones use the old
 flat imports and are **never edited or refactored**. They are excluded from ruff/pytest (`pyproject.toml`). Commit
 `0851b69` ("test19") removed `experiments/test2` … `test18` from the working tree; the last committed version of all of
 them is in commit `4657305` (`git show 4657305:experiments/test18/experiment.log`,
-`git checkout 4657305 -- experiments/test18`). Tracked now: `test19` … `test31`, `benchmarks/`, `reproduction_rtx3060/`, `legacy_root/` and the
+`git checkout 4657305 -- experiments/test18`). Tracked now: `test19` … `test32`, `benchmarks/`, `reproduction_rtx3060/`, `legacy_root/` and the
 `series_*.md` summaries.
 
 ## Numbering (chronological, since 2026-12-15)
@@ -14,7 +14,7 @@ Ids are assigned by the **start date of the run**, independent of the host: a hi
 Until 2026-12-15 the lab PC (zueps, RTX 3060) and the Tesla P100 numbered their runs independently, so `test19` …
 `test22` existed twice, and commit `c196a76` ("experiments_sync_test19-22_from_lab_pc") merged the lab runs into the
 directories of the P100 runs. The runs were separated and renumbered by date (`git mv` of the lab files, the P100 and
-June files restored from `c196a76^`; file contents were not edited; the next free id is `test32`):
+June files restored from `c196a76^`; file contents were not edited; the next free id is `test33`):
 
 | id | was | run | started | host | mIoU / mDice |
 |---|---|---|---|---|---|
@@ -31,6 +31,7 @@ June files restored from `c196a76^`; file contents were not edited; the next fre
 | test29 | — (new) | Hybrid: base test19 + new IRF expert (`test19-expert`), replace | 2026-12-15 | lab PC | 0.7142 / 0.8238 |
 | test30 | — (new) | RETFound + LoRA r=16 without detail branch, 25 epochs (ablation) | 2026-12-17 | lab PC | 0.6057 / 0.7333 |
 | test31 | — (new) | RETFound frozen encoder (LoRA rank 0), detail branch kept, 25 epochs (ablation) | 2026-12-17 | lab PC | 0.5801 / 0.7125 |
+| test32 | — (new) | SwinUNETR 3D, self-supervised pretrained encoder, 300 epochs | 2026-12-20 | lab PC | 0.5695 / 0.7009 |
 
 `test26-calibrated` (2026-11-02) is a post-processing calibration of test26 and has no id of its own. The full mapping
 (commits, run times, host run directories, checkpoint locations, notes) is `docs/results/test_numbering.csv`; per-record
@@ -53,7 +54,7 @@ provenance and the source of every number: `docs/results/all_experiments.csv` (r
 
 Final numbers come from the `experiment.log` of each run (the first log line names the original run directory and the
 GPU: the Windows lab machine for `test2` … `test23`, the Tesla P100 for `test24` … `test28`, zueps RTX 3060 for
-`test29` … `test31`). Column "original run" is
+`test29` … `test32`). Column "original run" is
 that run directory on the host (before the renumbering of 2026-12-15 its `_testN` suffix was the old id).
 
 | dir | original run | backbone | final mIoU / mDice |
@@ -89,6 +90,7 @@ that run directory on the host (before the renumbering of 2026-12-15 its `_testN
 | test29 | 2026-12-15_16-46-09_test19-expert (expert); 2026-12-16_08-28-20_test19-sweep | Hybrid (Base test19 mit-b2 + new IRF Expert mit-b0, replace) | 0.7142 / 0.8238 |
 | test30 | 2026-12-17_12-12-13_test30 | RETFound-OCT ViT-L/16 + LoRA r=16 without MiT-B0 detail branch, 25 epochs (ablation) | 0.6057 / 0.7333 |
 | test31 | 2026-12-17_20-33-13_test31 | RETFound-OCT ViT-L/16 frozen encoder (LoRA rank 0, MiT-B0 detail branch kept), 25 epochs (ablation) | 0.5801 / 0.7125 |
+| test32 | 2026-12-20_00-00-06_swin-unetr-3d | SwinUNETR 3D (MONAI, `feature_size` 48, pretrained `model_swinvit.pt`), 300 epochs | 0.5695 / 0.7009 |
 
 No checkpoint (`*.pth`) exists in this repository (they are gitignored). test11-gold, test18 and test19 can only be
 re-evaluated on the lab machine that holds them; the locations of all later checkpoints (zueps `outputs\runs\` and
@@ -308,20 +310,26 @@ Pipeline & Calibration Configuration:
 * **Sharpening Adjustment:** Disabled PED unsharp masking (`PED_SHARPEN_FACTOR: 0.0`), preventing noisy high-frequency RPE lifts on speckle-heavy slices.
 
 **Test results (evaluation on test set, 674 slices across Cirrus, Spectralis, Topcon):**
-* Overall: **mIoU 0.7239**, **mDice 0.8310**, **mHD95 71.21 mm** (down from 73.82 mm, **-2.61 mm improvement**)
-* Class 0 (Background): IoU 0.9757, Dice 0.9877
-* Class 1 (IRF): IoU **0.5786**, Dice **0.7331** (HD95: 52.60 mm, ASD: 8.59 mm) — *fully preserved expert fidelity*
-* Class 2 (SRF): IoU **0.7225**, Dice **0.8385**, HD95 **85.21 mm** (dropped by **-8.04 mm** from 93.25 mm)
-* Class 3 (PED): IoU **0.6174**, Dice **0.7634**, HD95 75.63 mm
+* Overall: **mIoU 0.7239**, **mDice 0.8310**, **mHD95 72.71 px**, **mASD 23.14 px** (test26: 73.82 / 24.24 px)
+* Class 0 (Background): IoU 0.9758, Dice 0.9878
+* Class 1 (IRF): IoU **0.5771**, Dice **0.7319** (HD95: 58.13 px, ASD: 8.18 px, regions GT/pred: 8.9 / 5.2)
+* Class 2 (SRF): IoU **0.7223**, Dice **0.8387** (HD95: 85.21 px, ASD: 34.59 px, regions GT/pred: 1.3 / 1.5)
+* Class 3 (PED): IoU **0.6203**, Dice **0.7656** (HD95: 74.81 px, ASD: 26.65 px, regions GT/pred: 1.3 / 1.4)
 
-**Key Takeaways & Significance:**
-- **Boundary Error Suppression:** Enforcing biological 3D fluid continuity eliminated single-slice speckle false positives in the vitreous and choroid, achieving a massive **-8.04 mm** drop in SRF HD95 and trimming overall mHD95 to **71.21 mm**.
-- **All-Time Milestone:** Pushed multi-class test performance to **0.7239 mIoU** and **0.8310 mDice**, establishing the definitive empirical record for the repository.
+**Key Takeaways:**
+- Against test26: mIoU +0.0006, mDice +0.0004, mHD95 -1.11 px, mASD -1.10 px. The gain in mHD95 comes from SRF (-8.04 px);
+  PED changes by -0.82 px, and IRF HD95 gets **worse** by 5.52 px (52.61 → 58.13).
+- IRF Dice drops slightly (0.7331 → 0.7319), so the 3D filter does not leave the expert output untouched; PED Dice rises
+  (0.7634 → 0.7656).
+- Highest mIoU / mDice of the runs made with the current `octseg` package; test11-gold (old pipeline) stays higher
+  (0.7529 / 0.8521).
 
-**Provenance:** no `metrics.yaml` / `calibration.yaml` of the figures above is committed. The P100 host holds an uncommitted
-`evaluate_hybrid` run with the 3D filter, `outputs/runs/calibrated_test22_eval/` (2026-11-03 07:13 UTC): its `metrics.yaml`
-gives mIoU 0.7239 / mDice 0.8310 and SRF HD95 85.21 mm as above, but mHD95 72.69 mm, IRF HD95 58.05 mm and PED HD95 74.80 mm
-(above: 71.21 / 52.60 / 75.63 mm). The val-only grid search is `outputs/calibration/2026-11-02_14-59-01/`.
+**Provenance and correction (2026-12-25):** the numbers above come from the re-evaluation on the RTX 3060,
+`experiments/reproduction_rtx3060/test26-calibrated/metrics.yaml` (HD95 policy `skip`). They agree with the uncommitted
+`metrics.yaml` on the P100 host (`outputs/runs/calibrated_test22_eval/`, 2026-11-03 07:13 UTC: mIoU 0.7239 / mDice 0.8310,
+mHD95 72.69, IRF / SRF / PED HD95 58.05 / 85.21 / 74.80). Until 2026-12-25 this section stated mHD95 71.21, IRF HD95 52.60,
+PED HD95 75.63, IRF Dice 0.7331 and PED Dice 0.7634; no artifact of the calibrated run supports them, and the per-class
+values are those of the uncalibrated test26. The val-only grid search is `outputs/calibration/2026-11-02_14-59-01/`.
 
 ---
 
@@ -393,14 +401,15 @@ Pipeline & Architecture:
 | test27 (RETFound alone) | 0.6868 | 0.8023 | 73.45 | 26.06 | 0.6623 | 0.8049 | 0.7583 |
 | **test28 (RETFound + expert)** | 0.7096 | 0.8211 | 72.16 | 23.39 | 0.7324 | 0.8058 | 0.7597 |
 | test26 (B2 + expert) | 0.7233 | 0.8306 | 73.82 | 24.24 | 0.7331 | 0.8383 | 0.7634 |
-| test26-calibrated | **0.7239** | **0.8310** | **71.21** | — | 0.7331 | 0.8385 | 0.7634 |
+| test26-calibrated | **0.7239** | **0.8310** | 72.71 | **23.14** | 0.7319 | **0.8387** | **0.7656** |
 
 - The expert lifts the RETFound base by **+0.0228 mIoU**, **+0.0188 mDice** and **+0.0701 IRF Dice** (0.6623 -> 0.7324), and lowers
   mHD95 by 1.29 mm and mASD by 2.67 mm.
 - IRF Dice (0.7324) is practically equal to test26 (0.7331): IRF quality is set by the shared expert, not by the base.
 - test28 improves SRF HD95 vs uncalibrated test26 (78.63 vs 93.25 mm) and mASD (23.39 vs 24.24 mm), but SRF Dice (0.8058 vs 0.8383) and
   PED Dice (0.7597 vs 0.7634) are lower.
-- **test26-calibrated (SegFormer-B2 base + expert) remains the best run**: test28 is **-0.0143 mIoU**, -0.0099 mDice and +0.95 mm mHD95 behind it.
+- **test26-calibrated (SegFormer-B2 base + expert) remains the best run on overlap metrics**: test28 is **-0.0143 mIoU** and -0.0099 mDice
+  behind it, with a slightly lower mHD95 (72.16 vs 72.71 px) and a higher mASD (23.39 vs 23.14 px).
   The RETFound base did **not** beat the SegFormer-B2 base on overlap metrics in this configuration (25 training epochs, 4.25M trainable
   parameters); the expected benefit of foundation pretraining on the small RETOUCH cohort is therefore **not confirmed** by this experiment.
 
@@ -451,7 +460,7 @@ Pipeline:
 | test19 base, recheck (current package) | 0.7058 | 0.8169 | 72.517 | 24.826 | — | — | — | — |
 | **test29 (test19 base + expert, replace)** | 0.7142 | 0.8238 | 74.55 | 24.22 | 0.5655 | 0.7224 | 55.75 | 5.6 / 8.9 |
 | test26 (test24 base + expert, replace) | 0.7233 | 0.8306 | 73.82 | 24.24 | 0.5786 | 0.7331 | 52.60 | 5.7 / 8.9 |
-| test26-calibrated | 0.7239 | 0.8310 | 71.21 | — | — | 0.7331 | 52.60 | — |
+| test26-calibrated | 0.7239 | 0.8310 | 72.71 | 23.14 | 0.5771 | 0.7319 | 58.13 | 5.2 / 8.9 |
 
 **Decision and assessment:**
 - The hybrid is **adopted** as the IRF-expert result on the test19 base: against the base recheck +0.0084 mIoU,
@@ -539,7 +548,38 @@ Artifacts committed in `experiments/test30/` and `experiments/test31/`: `metrics
 `config.yaml`, `experiment.log`, `failures/`, `splits/`, `src/` snapshot, `git.txt`, `requirements.txt` (`best_model.pth` excluded).
 
 
-## Benchmarki RTX 3060 (primary, 2026-12-17)
+## test32 — SwinUNETR 3D (2026-12-20, zueps RTX 3060)
+
+Source: `experiments/test32/` (host run directory `outputs\runs\2026-12-20_00-00-06_swin-unetr-3d`; recipe
+`configs/swin_unetr_3d.yaml`, host checkout `6e06764`). The run was started with `--name`, so zueps promoted it as
+`experiments/swin-unetr-3d`; it is filed here as test32. The checkpoint stays on zueps.
+
+Native 3D MONAI `SwinUNETR` (`feature_size` 48, 62.19M parameters, encoder initialised from `model_swinvit.pt`), one-channel
+volumes at 256x256, patches 32x160x160, 300 epochs (20 warm-up), AdamW LR 1e-4, weight decay 1e-5, batch 1 volume, AMP, seed 42.
+Evaluation at 512x512 with the 2D post-processing (0.30 / 0.80 / 0.80, 80 px, IRF opening); TTA is the lateral flip only.
+Best validation mIoU **0.5817** at epoch 230 (validated every 10 epochs); peak training VRAM 6717 MB.
+
+**Test split (674 slices), HD95 policy `skip`:** mIoU **0.5695** | mDice **0.7009** | mHD95 **97.09 px** | mASD **32.49 px**
+
+| class | IoU | Dice | HD95 | ASD | regions GT / pred |
+|---|---|---|---|---|---|
+| IRF (1) | 0.4786 | 0.6474 | 55.52 | 14.83 | 8.9 / 4.6 |
+| SRF (2) | 0.4906 | 0.6583 | 110.74 | 40.35 | 1.3 / 2.6 |
+| PED (3) | 0.3512 | 0.5198 | 125.01 | 42.27 | 1.3 / 4.0 |
+
+With the same thresholds and region size, SegFormer-B2 (test20: 0.7125 / 0.8220, mHD95 72.63) is 0.1430 mIoU and 0.1211 mDice
+higher. The two runs also differ in input (one-channel 256x256 volume vs 2.5D 512x512), TTA and training recipe, so the gap
+does not isolate the effect of 3D context.
+
+**Two runs, one result.** The same config ran twice: 2026-12-19 01:05 – 07:26
+(`outputs\runs\2026-12-19_01-05-00_swin-unetr-3d`) and 2026-12-20 00:00 – 15:46 (the promoted run). The second start was
+unintended: the scheduled task had start time 23:59 and fired again (`docs/INFRASTRUCTURE.md`). The metrics of both are
+identical, so training is reproducible with the fixed seed; this is **not** a second independent seed. Only the promoted run is
+in the repository. It took 2.5 times longer; a smoke run shared the GPU until 01:16, which does not explain the slower
+epochs after that. Do not quote either duration as the training cost.
+
+
+## Benchmarki RTX 3060 (primary, 2026-12-17; SwinUNETR 2026-12-25)
 
 Measured on zueps (NVIDIA GeForce RTX 3060 12 GB, 6 torch threads) with `octseg.benchmark` on an idle GPU: 50 measured
 repetitions after 5 warm-up iterations, mean latency per B-scan. Sources: `experiments/benchmarks/2026-12-17_*`,
@@ -553,27 +593,36 @@ sheet `docs/results/benchmarks.csv` (`machine = rtx3060`, `role = primary`). Pea
 | RETFound-OCT ViT-L | 308.40 M | 150.55 | 956.34 | — | 1730.2 |
 
 The hybrid is measured directly (`hybrid` mode: both networks with TTA, merge and post-processing), not summed from the
-single-model rows. CPU (zueps CPU, 6 threads, 20 slices, 5 warm-up; the CPU model name is not recorded by
+single-model rows.
+
+SwinUNETR 3D (`experiments/benchmarks/2026-12-25_15-45-00_bench-swin3d-gpu`, test32 checkpoint, 62.19 M parameters) is measured
+per volume and divided by the number of B-scans: 3 test volumes at 256x256 after 5 warm-up calls, forward (sliding window)
+**63.98 ms per B-scan** (8189 ms per volume), pipeline **131.13 ms per B-scan** (16785 ms per volume), peak VRAM 6335 MB. A single
+B-scan cannot be processed on its own, so the latency a user waits for is that of the whole volume.
+
+CPU (zueps CPU, 6 threads, 20 slices, 5 warm-up; the CPU model name is not recorded by
 `benchmark.yaml`), supplementary: SegFormer MiT-B2 forward 675.63 ms, pipeline 4559.50 ms
 (`2026-12-17_08-30-53_bench-segformer-cpu`); in the hybrid run forward 787.33 ms, pipeline 4538.87 ms, hybrid
 5630.87 ms (`2026-12-17_08-33-38_bench-hybrid-cpu`). The forward times of the two CPU runs differ although the model is the
 same; both are quoted as measured.
 
-Not measured: the RETFound CPU benchmark (the CPU benchmark of RETFound crashes/restarts the lab PC; suspected memory
-exhaustion, unverified: the first run started at 08:43:57 and zueps rebooted at 08:44:41, the rerun with 10 slices dropped
-the machine off the network again, no result) and the SwinUNETR 3D benchmark (no trained checkpoint and no pretrained
-weights on zueps, `outputs\pretrained` is missing). The tables below (P100, earlier CPU runs) are supplementary.
+Not measured: the RETFound CPU benchmark. The first attempt started at 08:43:57 and zueps rebooted at 08:44:41 with a GPU driver
+crash (`docs/incidents/2026-12-17-zueps-gpu-bsod.md`); the rerun with 10 slices dropped the machine off the network again. The
+cause is not established. The tables below (P100, earlier CPU runs) are supplementary.
 
 ## Reprodukcja na RTX 3060
 
 The checkpoints of the P100 hybrids (`outputs\p100_models`) were re-evaluated on the RTX 3060 with the unchanged code,
-splits and post-processing; artifacts (`metrics.yaml`, configs, logs) in `experiments/reproduction_rtx3060/{test26,test28,test29}/`.
+splits and post-processing; artifacts (`metrics.yaml`, configs, logs) in
+`experiments/reproduction_rtx3060/{test26,test26-calibrated,test28,test29}/` (test26-calibrated: 2026-12-25).
 `test29` was originally evaluated on the same RTX 3060, so its re-evaluation is a repeat on the same machine.
 
 | Run | Source | mIoU | mDice | mHD95 [px] | mASD [px] | IRF / SRF / PED Dice |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
 | test26 | P100 (`experiments/test26`) | 0.7233 | 0.8306 | 73.82 | 24.24 | — |
 | test26 | RTX 3060 (reproduction) | 0.7233 | 0.8306 | 73.83 | 24.24 | 0.7331 / 0.8383 / 0.7634 |
+| test26-calibrated | P100 (uncommitted `metrics.yaml` on the host) | 0.7239 | 0.8310 | 72.69 | — | — |
+| test26-calibrated | RTX 3060 (reproduction) | 0.7239 | 0.8310 | 72.71 | 23.14 | 0.7319 / 0.8387 / 0.7656 |
 | test28 | P100 (`experiments/test28`) | 0.7096 | 0.8211 | 72.16 | 23.39 | 0.7324 / 0.8058 / 0.7597 |
 | test28 | RTX 3060 (reproduction) | 0.7096 | 0.8211 | 72.18 | 23.39 | 0.7324 / 0.8058 / 0.7597 |
 | test29 | RTX 3060 (`experiments/test29`) | 0.7142 | 0.8238 | 74.55 | 24.22 | 0.7224 / 0.8318 / 0.7537 |

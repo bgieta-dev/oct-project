@@ -40,6 +40,7 @@ One line per file: link and when to read it. Unlisted files fail validation.
 ## Projects
 
 - [Thesis completion](projects/thesis-completion.md): deadline work.
+- [Thesis worksheet](projects/thesis-worksheet.md): corrections, missing text and messages to send (Polish).
 
 ## Templates
 

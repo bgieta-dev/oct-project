@@ -1,6 +1,6 @@
 # Infrastruktura obliczeniowa
 
-Stan na 2026-12-17. Żadnych haseł ani tokenów w tym pliku (sekrety wyłącznie w `.env`, patrz `.env.example`).
+Stan na 2026-12-25. Żadnych haseł ani tokenów w tym pliku (sekrety wyłącznie w `.env`, patrz `.env.example`).
 
 | host | rola | GPU | system | repozytorium |
 |---|---|---|---|---|
@@ -30,6 +30,8 @@ Pochodzenie (maszyna) każdego przebiegu `experiments/test*`: patrz `docs/result
   `outputs\p100_models\` oraz najstarsze przebiegi w `experiments\run_<znacznik>\` (lokalizacje sprawdzane w zadaniu
   P0-02 z `docs/GAP_ANALYSIS.md`). Pliki `*.pth` / `*.pt` nigdy nie trafiają do git (`.gitignore`,
   `promote_run_to_experiment` ich nie kopiuje).
+* Kopia poza labem (2026-12-25): stacja deweloperska, `outputs/checkpoint_backup/` (test19 baza, test20, test21, ekspert
+  test29, test30, test31, test32; `SHA256SUMS` zgodne z zueps). Checkpointy P100 mają oryginały na hoście P100.
 * Wyniki (`metrics.yaml`, logi, mapy uwagi) są commitowane; numeracja `test<N>` wynika z `docs/EXPERIMENTS.md`
   (następny wolny numer wyznacza `octseg.runs.get_next_experiment_name`).
 
@@ -43,19 +45,22 @@ zadanie harmonogramu Windows uruchamiające plik `.bat`:
 
 1. Plik `.bat` w `E:\python\oct-project` (np. `scripts\run.bat <config>`, `scripts\run_retfound_ablation.bat`, albo
    własny wrapper z jednym poleceniem `python -m octseg.<moduł> ... > outputs\<nazwa>.log 2>&1`).
-2. Utworzenie i start zadania (zweryfikowane na zuepsie 2026-12-15, oba warianty):
-   * bez `/ru` (domyślnie działa jako `student`; tak uruchomiono trening eksperta IRF):
-     `schtasks /create /tn oct_<nazwa> /tr "E:\python\oct-project\<plik>.bat" /sc once /st 00:00 /f`;
-   * z `/ru SYSTEM` (działa jako `nt authority\system`; `torch.cuda.is_available()` = True z `venv` repozytorium):
-     `schtasks /create /tn oct_<nazwa> /tr "E:\python\oct-project\<plik>.bat" /sc once /st 00:00 /ru SYSTEM /rl highest /f`.
-
-   Start: `schtasks /run /tn oct_<nazwa>`. Niezweryfikowane: cache Hugging Face i `HF_TOKEN` pod `SYSTEM` (profil
-   użytkownika niewidoczny) — przy `SYSTEM` ustawić `HF_HOME` na `E:` i wczytać `.env`; wariant bez `/ru` tego
-   problemu nie ma.
+2. Utworzenie zadania, zawsze z `/ru SYSTEM` (`torch.cuda.is_available()` = True z `venv` repozytorium):
+   `schtasks /create /tn oct_<nazwa> /tr "E:\python\oct-project\<plik>.bat" /sc once /st 00:00 /ru SYSTEM /rl highest /f`.
+   Start: `schtasks /run /tn oct_<nazwa>`.
+   * Bez `/ru SYSTEM` zadanie działa jako `student` i nie startuje, gdy nikt nie jest zalogowany.
+   * `/st` musi być godziną, która już minęła (np. `00:00`). Zadanie `/sc once` z przyszłą godziną uruchomi się o niej
+     ponownie, nawet po ręcznym `/run`; tak powstał niezamierzony drugi przebieg SwinUNETR (2026-12-20, `test32`).
+     Alternatywa: usunąć zadanie zaraz po starcie przebiegu.
+   * Niezweryfikowane: cache Hugging Face i `HF_TOKEN` pod `SYSTEM` (profil użytkownika niewidoczny) — ustawić `HF_HOME`
+     na `E:` i wczytać `.env`.
 3. Podgląd: `schtasks /query /tn oct_<nazwa> /v /fo list`, `nvidia-smi`, `type outputs\<nazwa>.log` (lub
    `outputs\runs\<katalog>\experiment.log`).
-4. Zatrzymanie: `schtasks /end /tn oct_<nazwa>`; sprzątanie: `schtasks /delete /tn oct_<nazwa> /f`.
-5. Jeśli `nvidia-smi` zgłasza „GPU is lost”: `scripts\recover_gpu.bat` (administrator) albo restart.
+4. Zatrzymanie: `schtasks /end /tn oct_<nazwa>`; sprzątanie: `schtasks /delete /tn oct_<nazwa> /f`. Stare zadania `oct*`
+   usunięto; zostały tylko `octgpulimits` i `octrecover`.
+5. Jeśli `nvidia-smi` zgłasza „GPU is lost”: `schtasks /run /tn octrecover` (uruchamia `recover_gpu.ps1`),
+   `scripts\recover_gpu.bat` (administrator) albo restart. Odzyskanie GPU przywraca limit mocy 170 W, więc potem trzeba
+   ponownie uruchomić `outputs\gpu_limits.bat` i sprawdzić w `nvidia-smi`, że limit wynosi 140 W.
    Po nieoczekiwanym restarcie zuepsa wznowić przerwany trening poleceniem
    `python -m octseg.train_expert --resume outputs\runs\<katalog>` (analogicznie `octseg.train` / `octseg.pipeline`):
    stan z końca ostatniej epoki leży w `last_state.pth`, log jest dopisywany do `experiment.log`; zakończonego przebiegu
@@ -66,7 +71,7 @@ zadanie harmonogramu Windows uruchamiające plik `.bat`:
 `scripts\run.bat` / `scripts\run.sh` kończą się `git_update` (commit, `pull --rebase`, push).
 
 Numeracja `testN` jest chronologiczna (od 2026-12-15; `docs/EXPERIMENTS.md` sekcja Numbering,
-`docs/results/test_numbering.csv`). Nowe przebiegi uruchamiać dopiero po `git pull` (następny numer: `test32`).
+`docs/results/test_numbering.csv`). Nowe przebiegi uruchamiać dopiero po `git pull` (następny numer: `test33`).
 Katalogi `outputs/runs/<ts>_testN` i `outputs/series/` na zuepsie i P100 zachowują stare nazwy; tłumaczenie: kolumna
 `host_run_dir` w `test_numbering.csv`. Lokalne `experiments\test19..22` (zueps) i `experiments/test19..24` (P100)
 różnią się od repo do czasu `git pull`.
@@ -78,12 +83,13 @@ różnią się od repo do czasu `git pull`.
   powodu trening jest wznawialny (`--resume`, punkt 5 procedury powyżej).
   Zastosowane łagodzenie (2026-12-17, skuteczność nieudowodniona): limit mocy GPU 140 W oraz blokada zegara 210-1700 MHz
   (zadanie `octgpulimits` przy starcie systemu jako SYSTEM, `outputs\gpu_limits.bat`), `TdrDelay`/`TdrDdiDelay` = 60 s.
-  Jeśli BSOD się powtórzy: wycofać sterownik do 596.36 (używany przy testach 19-24) lub sprawdzić zasilacz.
+* **Łagodzenie nie zatrzymało awarii GPU.** Kolejny bugcheck (zdarzenie 1001) 2026-12-19 o 00:25, zdarzenie 153 `nvlddmkm`
+  2026-12-24 o 14:38, a 2026-12-25 `nvidia-smi` zgłosił „GPU is lost” bez restartu komputera (system działa od 2026-12-19
+  00:24:34). GPU odzyskano zadaniem `octrecover`, po czym przywrócono limit 140 W (punkt 5 procedury). Przyczyna nadal
+  nieznana. Do sprawdzenia: sterownik 596.36 (używany przy testach 19-24) i zasilacz.
 * **Benchmark CPU modelu RETFound (ViT-L) nie został zmierzony:** przebieg wystartował 08:43:57, a zueps zrestartował się
-  08:44:41, czyli BSOD sterownika GPU (zdarzenie powyżej), a nie wyczerpanie pamięci CPU. Zapis: *niezmierzone;
-  przyczyna restartu nie została powiązana z benchmarkiem CPU*. Ponowna próba także zakończyła się utratą sieci.
-* **SwinUNETR 3D:** brak wytrenowanego checkpointu i wag pretrenowanych na zuepsie (`outputs\pretrained` nie istnieje),
-  więc benchmark 3D nie został wykonany.
+  08:44:41 z BSOD sterownika GPU (zdarzenie powyżej). Ponowna próba także zakończyła się utratą sieci. Próby zbiegły się
+  z awariami GPU, ale związku przyczynowego nie ustalono.
 * **Zueps znikał z sieci po każdym restarcie aż do zalogowania użytkownika.** Przyczyna: `ForceDaemon` w preferencjach
   Tailscale nie był ustawiony (tryb `unattended` wyłączony); usługa była `Automatic`, ale bez sesji użytkownika nie
   łączyła się. Naprawa 2026-12-17: `tailscale set --unattended` (`tailscale debug prefs` pokazuje `"ForceDaemon": true`),

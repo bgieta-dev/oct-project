@@ -22,8 +22,8 @@ maps for interpretability. Methods are described in [docs/METHODS.md](docs/METHO
 
 Test 18 trades overlap for sensitivity (Tversky 0.1/0.9, IRF threshold 0.30). The full run history is in
 [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md). Test 19 retrained the SegFormer-B2 base (mIoU 0.7029, mDice 0.8150,
-IRF / SRF / PED Dice 0.6958 / 0.8222 / 0.7564; recheck with this package: mIoU 0.7058); its IRF expert is being
-trained and the hybrid has not been evaluated yet, see [docs/ROADMAP.md](docs/ROADMAP.md). Reported numbers were produced on the Windows lab machine with the code of the
+IRF / SRF / PED Dice 0.6958 / 0.8222 / 0.7564; recheck with this package: mIoU 0.7058); its IRF-expert hybrid is test29 (mIoU 0.7142, mDice 0.8238).
+Open work: [docs/ROADMAP.md](docs/ROADMAP.md). Reported numbers were produced on the Windows lab machine with the code of the
 corresponding `experiments/test*/` snapshot, not with this refactored package.
 
 ## Layout
@@ -86,7 +86,7 @@ Hugging Face and set `HF_TOKEN` in `.env` (training only; evaluation loads the t
 ## Data
 
 Place the RETOUCH slices as `data_folder/cropped_images/` and `data_folder/cropped_masks/` (same file names,
-`{device}_{patient_id}_{slice_id}.png`, masks: 0 = background, 1 = IRF, 2 = SRF, 3 = PED). Use another location with
+`{device}_{patient_id}_{slice_id}.tiff`, masks: 0 = background, 1 = IRF, 2 = SRF, 3 = PED). Use another location with
 `OCT_DATA_DIR=/path/to/data`. The split is read from `splits/*.txt`; regenerate it only deliberately with
 `python -m octseg.splits`.
 
