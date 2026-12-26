@@ -729,6 +729,10 @@ Test split, fluid Dice per patient:
 +0.0311 [-0.0366, +0.0899]. The interval of the 50/50 mean excludes 0, but the checkpoints and the calibration were chosen on
 these patients, so this is optimistic. The gain did not carry over to test.
 
+**Post hoc** (not registered, computed after the test results were known): with the same clean-up, base test24 is below test20
+on the same measure: -0.0229 [-0.0408, -0.0065], 7 patients. The 50/50 mean, and test26 as well, therefore build on a base that
+scores lower here than the reference. Source: `docs/results/patient_counts_{test20,test24}_cal_test.csv`.
+
 Limits: 7 test patients, SRF in 3 and PED in 2; one seed; the IRF expert has another loss and host, and its test score was
 already known from test26; three MiT-B0 networks against one MiT-B2 without a capacity control (ADR 0017). Inference time of
 the three-expert fusion was not measured.
