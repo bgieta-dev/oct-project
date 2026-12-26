@@ -199,6 +199,10 @@ EXTRA_NOTES = {
         "the same config and seed with identical metrics (docs/EXPERIMENTS.md); "
         "validated every 10 epochs; the 3D model ignores USE_25D and TTA_SCALES"
     ),
+    "test33": (
+        "2D ablation of test20: NEIGHBOR_OFFSET 0 repeats the centre slice in "
+        "all three channels (config.yaml has USE_25D: true)"
+    ),
     CALIBRATION_ID: (
         "metrics taken from the EXPERIMENTS.md section, which quotes the "
         "2026-12-25 RTX 3060 re-evaluation "
@@ -460,8 +464,13 @@ def metric_cells(metrics: dict[str, object]) -> dict[str, object]:
 
 
 def config_cells(cfg: dict[str, object]) -> dict[str, object]:
-    """Flatten a config dict into the hyperparameter columns."""
+    """Flatten a config dict into the hyperparameter columns.
+
+    ``NEIGHBOR_OFFSET: 0`` repeats the centre slice, so it counts as 2D input.
+    """
     cells = {col: cfg.get(key) for col, key in CONFIG_MAP.items()}
+    if cfg.get("NEIGHBOR_OFFSET") == 0:
+        cells["use_25d"] = False
     cells.update(split_thresholds(cfg))
     if cfg.get("ARCH") not in LORA_ARCHES:
         cells["lora_rank"] = None

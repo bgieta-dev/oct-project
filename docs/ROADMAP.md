@@ -1,6 +1,6 @@
 # Roadmap
 
-State of 2026-12-25. What is still missing for the thesis (requirement matrix, inconsistencies, effort estimates):
+State of 2026-12-26. What is still missing for the thesis (requirement matrix, inconsistencies, effort estimates):
 `docs/GAP_ANALYSIS.md`. Hosts, access and the Windows run procedure: `docs/INFRASTRUCTURE.md`. Past runs and results:
 `docs/EXPERIMENTS.md`, `docs/results/*.csv`.
 
@@ -27,12 +27,13 @@ The P100 checkpoints are on zueps in `outputs\p100_models\` (`p100_test20_base` 
 | RETFound-OCT + LoRA (test21 lab 80 ep., test27 P100 25 ep.) and foundation hybrid (test28) | done | done: test21 mIoU 0.6744, test27 mIoU 0.6868, test28 mIoU 0.7096 |
 | RETFound ablations `retfound_lora_nodetail.yaml`, `retfound_frozen.yaml` | done | **done 2026-12-17** on zueps (first attempt test22, test23 failed: C: disk full): test30 (no detail branch) mIoU 0.6057 / mDice 0.7333, test31 (frozen encoder) 0.5801 / 0.7125, test27 reference 0.6868 / 0.8023 (P100); 25 epochs, below the 80-epoch minimum of the supervisor plan; `docs/EXPERIMENTS.md` |
 | Scanner comparison, calibrated test26 vs test24 (`octseg.evaluate_patients`, P1-02) | done | **done 2026-12-25**, inconclusive: mean fluid Dice per patient +0.0175, 95% interval [-0.0323, +0.0689], 7 test patients; `docs/EXPERIMENTS.md` "Scanner comparison" |
-| 2D ablation (P1-05), then binary SRF and PED experts | done | queued on zueps since 2026-12-25 19:55, in the order 2D, SRF, PED; no results yet |
+| 2D vs 2.5D ablation (`configs/base_2d.yaml`, P1-05) | done | **done 2026-12-26** (`test33`), inconclusive: mean fluid Dice per patient, 2D minus 2.5D (test20), -0.0304, 95% interval [-0.0970, +0.0205], 7 test patients; pooled mIoU 0.7203 / mDice 0.8277 against 0.7125 / 0.8220; `docs/EXPERIMENTS.md` "test33" |
+| Binary SRF and PED experts | done | SRF training on zueps since 2026-12-26 08:12, PED next; no results yet |
 | More training data (`Maksymilian.tex`) | out of scope | — |
 
 ## Open items
 
-The only list of remaining work; ids and effort estimates: `docs/GAP_ANALYSIS.md` §6. Next free experiment id: `test33`.
+The only list of remaining work; ids and effort estimates: `docs/GAP_ANALYSIS.md` §6. Next free experiment id: `test34`.
 
 Experiments and evaluation (zueps, one GPU job at a time):
 
@@ -41,10 +42,10 @@ by then becomes a limitation in the thesis ([ADR 0018](decisions/0018-kolejnosc-
 
 1. **P1-02** scanner comparison: done 2026-12-25, inconclusive ([ADR 0016](decisions/0016-porownanie-skanerow.md),
    `docs/EXPERIMENTS.md` "Scanner comparison"). Pasting it into the thesis belongs to P0-07.
-2. **P1-05** 2D vs 2.5D (queued on zueps since 2026-12-25 19:55, runs first): the same slice repeated three times, otherwise the
-   test20 recipe, compared with test20 (about 11.4 h).
-   Without it the 2.5D claim in the thesis stays a hypothesis ([ADR 0015](decisions/0015-ablacja-2d-powtorzony-przekroj.md)).
-3. **Three binary experts without a base** (SRF, then PED training queued after the 2D run): reuse the IRF expert of test26, calibrate on validation, compare
+2. **P1-05** 2D vs 2.5D: done 2026-12-26 (`test33`), inconclusive ([ADR 0015](decisions/0015-ablacja-2d-powtorzony-przekroj.md),
+   `docs/EXPERIMENTS.md` "test33"). The thesis keeps 2.5D as a design choice whose benefit was not confirmed; pasting it into the
+   thesis belongs to P0-07.
+3. **Three binary experts without a base** (SRF training since 2026-12-26 08:12, PED next): reuse the IRF expert of test26, calibrate on validation, compare
    with test20. See "Eksperci binarni SRF/PED" below.
 4. **P1-01** cross-device Spectralis → Cirrus, only if time remains: needs a configurable split directory, then about 3 h of GPU
    time.
@@ -123,7 +124,7 @@ script.
 
 ## Eksperci binarni SRF/PED (zaplanowane)
 
-Plan z 2026-12-25, zapisany przed wynikami. Treningi SRF i PED czekają w kolejce na zueps od 2026-12-25 19:55, po ablacji 2D. Kolejność: po porównaniu skanerów (zrobione) i ablacji 2D (lista „Open items” powyżej, [0018](decisions/0018-kolejnosc-i-koniec-eksperymentow.md)). Wszystkie decyzje: [docs/decisions/](decisions/README.md).
+Plan z 2026-12-25, zapisany przed wynikami. Trening SRF trwa na zueps od 2026-12-26 08:12, PED jest następny. Kolejność: po porównaniu skanerów i ablacji 2D (oba zrobione; lista „Open items” powyżej, [0018](decisions/0018-kolejnosc-i-koniec-eksperymentow.md)). Wszystkie decyzje: [docs/decisions/](decisions/README.md).
 
 * Cel: modele binarne kontra model wieloklasowy ([0001](decisions/0001-cel-eksperci-binarni.md)).
 * Eksperyment główny: trzej osobni eksperci (IRF, SRF, PED) bez bazy; drugorzędny: baza test24 + ci sami eksperci ([0011](decisions/0011-trzej-eksperci-bez-bazy.md)).

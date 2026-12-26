@@ -3,16 +3,18 @@
 ## [Unreleased]
 ### Changed
 - `docs/ROADMAP.md`, `docs/GAP_ANALYSIS.md`: remaining experiments reordered (scanner comparison, 2D ablation, SRF and PED experts, then Spectralis → Cirrus if time remains); experiments stop at the end of 2026-12-30.
-- `docs/ROADMAP.md` has one list of open items; `docs/GAP_ANALYSIS.md` closes P0-03b, P0-04 and P2-09. Next free id `test33`.
+- `docs/ROADMAP.md` has one list of open items; `docs/GAP_ANALYSIS.md` closes P0-03b, P0-04, P1-05 and P2-09. Next free id `test34`.
 - AI-oriented docs layout: `docs/INDEX.md`, `docs/knowledge/`, `docs/incidents/`, `docs/projects/`, `docs/templates/`; `AGENTS.md` points to the index. No existing file moved.
 
 ### Fixed
+- `scripts/build_results_csv.py`: a run with `NEIGHBOR_OFFSET: 0` is listed as 2D input (`use_25d` false).
 - test26-calibrated: mHD95 71.21 → 72.71, IRF HD95 52.60 → 58.13, PED HD95 75.63 → 74.81, IRF Dice 0.7331 → 0.7319, mASD 23.14 added; the old values had no artifact. Re-evaluated on the RTX 3060 (`experiments/reproduction_rtx3060/test26-calibrated/`).
 - `scripts/build_results_csv.py`: epoch count and number of test slices are read correctly for runs that validate every N epochs and for 3D logs.
 - zueps docs: GPU faults continued after the mitigations; recovery resets the power limit; scheduled tasks need `/ru SYSTEM` and a past start time.
 - zueps: Tailscale `unattended` enabled (host dropped off the network after each reboot until a user logged in); GPU BSOD (`0x116`, nvlddmkm) mitigations (140 W limit, clock lock, TDR delay); see docs/INFRASTRUCTURE.md.
 
 ### Added
+- **test33, 2D vs 2.5D ablation** (`experiments/test33/`, `docs/results/ablation_2d_*`, `docs/EXPERIMENTS.md`): the test20 recipe with the centre slice repeated three times. Mean fluid Dice per test patient, 2D minus 2.5D: -0.0304, 95% interval [-0.0970, +0.0205], 7 patients, inconclusive under ADR 0014 and 0015; pooled mIoU 0.7203 / mDice 0.8277 against 0.7125 / 0.8220. `docs/projects/thesis-worksheet.md` has the LaTeX table, the discussion and corrections of thesis claims about 2.5D.
 - **Scanner comparison** (calibrated test26 vs test24, `docs/results/scanner_*`, `docs/results/patient_counts_*.csv`, `docs/EXPERIMENTS.md`): mean fluid Dice per test patient +0.0175, 95% interval [-0.0323, +0.0689], 7 patients, inconclusive under ADR 0014; no conclusion about scanner difficulty. `docs/projects/thesis-worksheet.md` has the LaTeX tables and corrections of thesis claims about the hybrid.
 - **Decision records 0011–0018** (`docs/decisions/`, Polish): design of the three binary experts without a base, the 2D vs 2.5D ablation and the scanner comparison, with the success criterion fixed before any test result. They replace parts of ADR 0004 and 0007 and refine 0006; ADR 0004 now states that test20 beats test24.
 - `docs/knowledge/dataset-limits.md`: fluid per test and validation patient; about 87% of the test SRF pixels and of the test PED pixels come from one patient each. Matching limitation added to `docs/projects/thesis-worksheet.md`.

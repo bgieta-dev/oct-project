@@ -1,7 +1,7 @@
 # Arkusz roboczy pracy inżynierskiej
 
 Status: active
-Updated: 2026-12-25
+Updated: 2026-12-26
 
 Numery linii: `docs/thesis/Maksymilian.tex`, commit `be242d8`. Po pierwszej wklejce się przesuną, więc szukaj po cytacie.
 `I-xx` = pozycja z [GAP_ANALYSIS](../GAP_ANALYSIS.md) §5.1, `NOWE` = błąd, którego tam nie ma. CSV = `docs/results/all_experiments.csv`,
@@ -79,7 +79,7 @@ BENCH = `docs/results/benchmarks.csv`, CNN = `docs/results/cnn_eryk_experiments.
 - [ ] **K-10** · I-10 · L212: `W~ramach eksperymentów z~modelami transformerowymi wykorzystano rozszerzony zestaw cech wejściowych.` → zamień całą treść punktu po nagłówku:
 
   ```latex
-  W~Teście~14, w~którym wyłączono kontekst 2.5D, trzy kanały wejściowe tworzyły: oryginalny B-skan, obraz odszumiony i~mapa krawędzi. Pozostałe modele transformerowe z~tabeli~\ref{tab:results_all} korzystały z~wejścia 2.5D albo (SwinUNETR) z~wolumenu jednokanałowego.
+  W~Teście~14, w~którym wyłączono kontekst 2.5D, trzy kanały wejściowe tworzyły: oryginalny B-skan, obraz odszumiony i~mapa krawędzi. Pozostałe modele transformerowe z~tabeli~\ref{tab:results_all} korzystały z~wejścia 2.5D, z~wyjątkiem Testu~33 (ten sam przekrój we wszystkich trzech kanałach) i~modelu SwinUNETR (wolumen jednokanałowy).
   ```
 
   Źródło: `octseg/dataset.py` (`if USE_25D … elif USE_MULTIMODAL`), CSV kolumna `use_25d`. Brakuje: potwierdzenia, że w Teście 14 na zueps istniały `denoised_images` i `edge_map_images` (bez nich kod powiela oryginał).
@@ -185,12 +185,13 @@ BENCH = `docs/results/benchmarks.csv`, CNN = `docs/results/cnn_eryk_experiments.
           29 (baza: 19) & RTX 3060 & 60 (ekspert) & 0,25/0,80/0,80 & 12/80/80 \\
           30, 31 (RETFound) & RTX 3060 & 25 & 0,30/0,80/0,80 & 80 \\
           32 (SwinUNETR 3D) & RTX 3060 & 300 & 0,30/0,80/0,80 & 80 \\
+          33 (2D) & RTX 3060 & 80 & 0,30/0,80/0,80 & 80 \\
           \bottomrule
       \end{tabular}
   \end{table}
   ```
 
-  Źródło: CSV (`gpu`, `epochs_logged`, `expert_epochs_logged`, `thr_*`, `min_region_size`), `docs/EXPERIMENTS.md` (test19, test26, test29), `git show 4657305:experiments/test{9,10,11-gold,13,14,18}/{config,eval}.py`, `experiments/test32/{config.yaml,experiment.log}`.
+  Źródło: CSV (`gpu`, `epochs_logged`, `expert_epochs_logged`, `thr_*`, `min_region_size`), `docs/EXPERIMENTS.md` (test19, test26, test29), `git show 4657305:experiments/test{9,10,11-gold,13,14,18}/{config,eval}.py`, `experiments/test32/{config.yaml,experiment.log}`, `experiments/test33/{config.yaml,experiment.log}`.
 
 - [ ] **K-20** · NOWE, I-21 · L309: `pochodzą z~późniejszych warstw enkodera (\textbf{indeksy 6 lub 7})` → wstaw (MiT-B2 ma etapy po 3, 4, 6 i 3 bloki, więc 6 i 7 to środek enkodera):
 
@@ -289,7 +290,8 @@ BENCH = `docs/results/benchmarks.csv`, CNN = `docs/results/cnn_eryk_experiments.
           SegFormer-B3 & 34 epoki (Test 10) & 0,6844 & 0,8014 & 0,5883 & 0,7398 & 0,7524 & 0,7750 & 0,6921 \\
           \midrule
           \multicolumn{9}{l}{\textbf{Modele transformerowe -- bieżący potok}} \\
-          SegFormer-B2 & punkt odniesienia (Test 20) & 0,7125 & 0,8220 & 0,6258 & 0,7673 & 0,6914 & 0,8280 & 0,7824 \\
+          SegFormer-B2 & 2.5D, punkt odniesienia (Test 20) & 0,7125 & 0,8220 & 0,6258 & 0,7673 & 0,6914 & 0,8280 & 0,7824 \\
+          SegFormer-B2 & 2D, ablacja Testu 20 (Test 33) & 0,7203 & 0,8277 & 0,6360 & 0,7747 & 0,6957 & 0,8370 & 0,7914 \\
           SegFormer-B2 & SAM-AdamW, $\rho=0{,}05$ (Test 24) & 0,7035 & 0,8142 & 0,6142 & 0,7572 & 0,6698 & 0,8383 & 0,7634 \\
           SegFormer-B2 & ASAM (Test 25) & 0,7005 & 0,8127 & 0,6094 & 0,7547 & 0,7056 & 0,8338 & 0,7246 \\
           Hybryda B2 + B0 & Test 24 + ekspert IRF (Test 26) & 0,7233 & 0,8306 & 0,6392 & 0,7783 & 0,7331 & 0,8383 & 0,7634 \\
@@ -305,7 +307,7 @@ BENCH = `docs/results/benchmarks.csv`, CNN = `docs/results/cnn_eryk_experiments.
       \end{tabularx}
   ```
 
-  Źródło: CSV, `experiments/test32/metrics.yaml`, `experiments/reproduction_rtx3060/test26-calibrated/metrics.yaml` (wiersz „Test 26 + filtr 3D”), CNN (A01, A02, A12, A06, A15; `docs/results/cnn_vs_transformer.md` §3). Średnie 3-klasowe modeli transformerowych obliczone z kolumn per klasa.
+  Źródło: CSV, `experiments/test32/metrics.yaml`, `experiments/test33/metrics.yaml`, `experiments/reproduction_rtx3060/test26-calibrated/metrics.yaml` (wiersz „Test 26 + filtr 3D”), CNN (A01, A02, A12, A06, A15; `docs/results/cnn_vs_transformer.md` §3). Średnie 3-klasowe modeli transformerowych obliczone z kolumn per klasa.
   - [ ] Przed wklejeniem: zgoda Eryka na zamianę dotychczasowych ośmiu wierszy CNN (B-01).
 
 - [ ] **K-29** · I-13 · nowa podsekcja po tekście Testu 28, czyli po L403: `ponieważ wizualizator obsługuje wyłącznie enkoder SegFormer.`:
@@ -477,10 +479,10 @@ BENCH = `docs/results/benchmarks.csv`, CNN = `docs/results/cnn_eryk_experiments.
 - [ ] **K-46** · I-16 · L493: `Wprowadzenie logiki 2.5D (agregacji przekrojów $t-1, t, t+1$) w~Teście 12 odegrało zasadniczą rolę w~redukcji fałszywych detekcji na granicy z~ciałem szklistym.` → wstaw:
 
   ```latex
-  Kontekst 2.5D (przekroje $t-1, t, t+1$) stosowano od Testu~7, z~wyjątkiem Testu~14. Jego wpływu nie zmierzono w~osobnej ablacji, dlatego traktuje się go jako element konfiguracji, a~nie potwierdzone źródło poprawy.
+  Kontekst 2.5D (przekroje $t-1, t, t+1$) stosowano od Testu~7, z~wyjątkiem Testów~14 i~33. Jego wpływ zmierzono w~ablacji (Test~33 wobec Testu~20), ale różnica nie została rozstrzygnięta (podrozdział~\ref{sec:ablation2d}). Kontekst 2.5D traktuje się więc jako element konfiguracji, a~nie potwierdzone źródło poprawy.
   ```
 
-  Źródło: CSV (`use_25d`: true w test7), `docs/GAP_ANALYSIS.md` R-11.
+  Źródło: CSV (`use_25d`: true w test7), `docs/results/ablation_2d_test.md`. Następne zdanie tej linii zmienia K-67.
 
 - [ ] **K-47** · I-06, I-07 · L497: `przyniosła radykalną redukcję błędów brzegowych` → zamień cały akapit:
 
@@ -529,18 +531,18 @@ BENCH = `docs/results/benchmarks.csv`, CNN = `docs/results/cnn_eryk_experiments.
 - [ ] **K-52** · I-14, I-15, I-16 · wnioski końcowe. L600: `Zastosowanie podejścia 2.5D znacząco poprawiło wyniki segmentacji`, L601: `Wykazano, że dalsze zwiększanie liczby parametrów (skalowanie do B3) prowadzi do szybkiego przeuczenia modelu`, L603: `pozwoliło na osiągnięcie najwyższej jakości segmentacji w~projekcie` → zamień te trzy punkty:
 
   ```latex
-   \item \textbf{Kontekst przestrzenny:} Podejście 2.5D zastosowano w~większości modeli, ale bez osobnej ablacji. Natywny model 3D (SwinUNETR) nie poprawił wyników. Wpływ kontekstu wolumetrycznego pozostaje otwarty.
+   \item \textbf{Kontekst przestrzenny:} Podejście 2.5D zastosowano w~większości modeli jako decyzję projektową, ale jego korzyści nie potwierdzono. W~ablacji (Test~33 wobec Testu~20) średnia różnica Dice płynu na pacjenta (2D minus 2.5D) wyniosła $-0{,}0304$, a~jej 95-procentowy przedział ufności od $-0{,}0970$ do $+0{,}0205$ zawiera zero (7~pacjentów, po jednym treningu na wariant), więc wynik jest nierozstrzygnięty. Nie potwierdzono też korzyści dla klasy SRF: jej łączne DSC było bez sąsiednich przekrojów wyższe (0,8370 wobec 0,8280). Natywny model 3D (SwinUNETR) nie poprawił wyników. Wpływ kontekstu wolumetrycznego pozostaje otwarty.
    \item \textbf{Skala architektury:} SegFormer-B3 nie przewyższył wariantu B2 (mIoU 0,7109 wobec 0,7125), dlatego przy 56~pacjentach treningowych wybrano mniejszy model B2.
    \item \textbf{Zespoły hybrydowe i~filtracja 3D:} Ekspert binarny IRF podniósł łączne DSC klasy IRF z~0,6698 do 0,7331, a~hybryda (Test~26) uzyskała najwyższe łączne mIoU w~bieżącym potoku (0,7233; 0,7239 z~filtrem 3D). Średni zysk na pacjenta względem modelu bazowego nie jest jednak rozstrzygnięty ($+0{,}0175$; 95-procentowy przedział ufności od $-0{,}0323$ do $+0{,}0689$; 7~pacjentów), więc przewagi hybrydy nie potwierdzono. Filtr obniżył HD95 klasy SRF o~8,04~px. Najwyższe mIoU spośród wszystkich transformerów (0,7529) ma Test~11-gold z~wcześniejszej wersji potoku.
   ```
 
-  Źródło: CSV (test11-gold, test17-standalone, test20, test24, test26), `experiments/reproduction_rtx3060/test26-calibrated/metrics.yaml`.
+  Źródło: CSV (test11-gold, test17-standalone, test20, test24, test26, test33), `experiments/reproduction_rtx3060/test26-calibrated/metrics.yaml`, `docs/results/ablation_2d_test.md`.
 
 - [ ] **K-53** · I-17, I-13, I-20, NOWE (przedtrenowanie) · kierunki dalszych prac. L610: `\textbf{1,6 miliona nieetykietowanych tomogramów OCT siatkówki}`, L610: `Pełna ocena wymaga dłuższego treningu (próba trwała 25 z~planowanych 80 epok)`, L611: `Dalsza optymalizacja pamięciowa architektury SwinUNETR 3D`, L612: `jest około 4,4 razy wolniejszy w~przejściu w~przód (175,84 wobec 39,89~ms)` → zamień L610–L612:
 
   ```latex
    \item \textbf{Modele fundamentalne (RETFound-OCT):} Ograniczeniem badań była niewielka liczba pacjentów treningowych (56). Zbadano więc model RETFound-OCT~\cite{zhou2023retfound}, przedtrenowany metodą maskowanego autokodowania (MAE) na 736\,442 nieetykietowanych skanach OCT i~dostosowany adapterami LoRA~\cite{hu2021lora}. Nie potwierdzono oczekiwanej przewagi: po 25~epokach uzyskano mIoU 0,6868, po 80~epokach 0,6744, wobec 0,7125 dla SegFormer-B2 (Test~20). Dalsze badania mogłyby objąć inny harmonogram szybkości uczenia oraz zbieżne, 80-epokowe ablacje gałęzi detali i~zamrożonego enkodera.
-   \item \textbf{Natywna segmentacja wolumetryczna 3D:} Wytrenowany SwinUNETR 3D (mIoU 0,5695) ustępuje modelom 2.5D. Kierunkiem dalszych prac jest trening w~wyższej rozdzielczości niż $256 \times 256$ i~na większej liczbie wolumenów.
+   \item \textbf{Natywna segmentacja wolumetryczna 3D:} Wytrenowany SwinUNETR 3D (mIoU 0,5695) ustępuje modelom SegFormer-B2 z~wejściem 2.5D (Test~20: 0,7125) i~2D (Test~33: 0,7203). Kierunkiem dalszych prac jest trening w~wyższej rozdzielczości niż $256 \times 256$ i~na większej liczbie wolumenów.
    \item \textbf{Systemy hybrydowe:} Ekspert IRF podniósł łączne DSC klasy IRF zarówno dla bazy SegFormer-B2 (Test~26), jak i~RETFound-OCT (Test~28: mIoU 0,7096). Dla bazy SegFormer-B2 zysk per pacjent nie jest rozstrzygnięty, a~Testu~28 nie oceniono w~ten sposób, dlatego potrzebna jest ocena na większej liczbie pacjentów. Baza RETFound jest jednak ok.~5,1 razy wolniejsza w~przejściu w~przód (150,55 wobec 29,52~ms na RTX~3060). Otwarte pozostaje połączenie modelu konwolucyjnego z~transformerowym.
   ```
 
@@ -613,6 +615,30 @@ Wspólne źródło: `docs/results/scanner_comparison_test.md`, `docs/EXPERIMENTS
 
   ```latex
   zwiększyło współczynnik Dice klasy IRF, liczony łącznie po wszystkich pikselach testowych, z~0,6698 (Test 24)
+  ```
+
+### Kontekst 2.5D (po ablacji 2D, 2026-12-26)
+
+Zmienione po tej ablacji: K-10 (L212), K-19 (tabela ustawień), K-28 (Tab. 5.1), K-46 (L493), K-52 (L600), K-53 (L611). Bez zmian wystarczają: K-27 (L362: usuwa 2.5D z opisu „modelu optymalnego”) i K-28 (L394: Test 9 nie jest wariantem 2D, bo miał `USE_25D = True`; w tabeli nie wolno go nazywać „Single-slice Baseline”).
+Test 14 też nie jest ablacją 2.5D: oprócz sąsiednich przekrojów zmienia cechy wejściowe, stratę i progi. Jedyną ablacją jest Test 33.
+Wspólne źródło: `docs/results/ablation_2d_test.md`, `docs/EXPERIMENTS.md` „test33”. Odwołanie `sec:ablation2d` wymaga wklejenia podrozdziału z części 2, rozdz. 5.
+
+- [ ] **K-65** · I-16 · L211: `dostarcza modelowi lokalnego kontekstu wolumetrycznego, co ułatwia odróżnienie szumu od rzeczywistych, ciągłych struktur płynowych (Rysunek~\ref{fig:logic_25d}).` → wstaw:
+
+  ```latex
+  dostarcza modelowi lokalnego kontekstu wolumetrycznego (Rysunek~\ref{fig:logic_25d}). Założono, że ułatwi to odróżnienie szumu od rzeczywistych, ciągłych struktur płynowych. Ablacja tego założenia nie potwierdziła ani nie wykluczyła (podrozdział~\ref{sec:ablation2d}), dlatego wejście 2.5D jest decyzją projektową, a~nie wykazaną zaletą metody.
+  ```
+
+- [ ] **K-66** · NOWE (niezmierzony efekt) · L490: `wprowadza naturalne wygładzenie sygnału przestrzennego` → wstaw (resztę linii zmienia K-45):
+
+  ```latex
+  może wprowadzać wygładzenie sygnału przestrzennego, czego jednak nie zmierzono
+  ```
+
+- [ ] **K-67** · NOWE („nawet” zakłada przewagę 2.5D) · L493: `Jednak weryfikacja operacyjna wykazała, że nawet modele 2.5D generują sporadyczne, izolowane artefakty segmentacji` → wstaw:
+
+  ```latex
+  Modele 2.5D generują sporadyczne, izolowane artefakty segmentacji
   ```
 
 ### Bibliografia (`docs/thesis/bibliografia.bib`)
@@ -822,6 +848,45 @@ Po każdym rozdziale skompiluj pracę i zapisz liczbę stron: rozdz. 2 ___ · 3 
 
   - bez pacjenta 041 średnia różnica wynosi +0,0373, a bez pacjenta 007 −0,0033; to obliczenia post hoc, nie używać ich jako dowodu poprawy
   - źródło: `docs/results/scanner_comparison_test.md`, `docs/results/scanner_comparison_val.md`, `docs/results/scanner_*.csv`, `docs/results/patient_counts_*.csv`, ADR 0014 i 0016
+- [ ] **Ablacja 2D kontra 2.5D** (gotowe do wklejenia, po podrozdziale „Wyniki per pacjent i per aparat”)
+
+  ```latex
+  \subsection{Ablacja: wejście 2.5D a~pojedynczy przekrój (Test 33)}
+  \label{sec:ablation2d}
+  Aby zmierzyć wpływ sąsiednich przekrojów, w~Teście~33 powtórzono trening Testu~20, ale we wszystkich trzech kanałach wejściowych umieszczono ten sam przekrój $t$ zamiast przekrojów $t-1$, $t$ i~$t+1$. Architektura, liczba parametrów, podział danych, ziarno losowe, harmonogram i~post-processing pozostały bez zmian. Zastosowano tę samą miarę i~to samo, ustalone przed poznaniem wyników kryterium co w~podrozdziale~\ref{sec:scanners}: średnią różnicę Dice płynu na pacjenta z~95-procentowym przedziałem ufności.
+
+  \begin{table}[htbp]
+      \centering
+      \footnotesize
+      \caption{Dice płynu na pacjenta testowego dla wejścia 2.5D (Test~20) i~2D (Test~33). Udział oznacza część wszystkich referencyjnych pikseli płynu w~zbiorze testowym po przeskalowaniu do $512 \times 512$. Różnice (2D minus 2.5D) obliczono z~wartości niezaokrąglonych.}
+      \label{tab:ablation2d}
+      \begin{tabular}{llcccc}
+          \toprule
+          Aparat & Pacjent & Udział [\%] & 2.5D (Test 20) & 2D (Test 33) & Różnica \\
+          \midrule
+          Cirrus & 007 & 7,96 & 0,5925 & 0,5965 & $+0{,}0040$ \\
+          Cirrus & 008 & 10,51 & 0,8365 & 0,8374 & $+0{,}0009$ \\
+          Cirrus & 020 & 38,42 & 0,7466 & 0,7667 & $+0{,}0201$ \\
+          Spectralis & 034 & 0,48 & 0,6330 & 0,5430 & $-0{,}0900$ \\
+          Spectralis & 041 & 0,01 & 0,3650 & 0,1607 & $-0{,}2043$ \\
+          Topcon & 057 & 41,97 & 0,8392 & 0,8388 & $-0{,}0004$ \\
+          Topcon & 062 & 0,65 & 0,5055 & 0,5623 & $+0{,}0568$ \\
+          \midrule
+          \multicolumn{2}{l}{Średnia ($n=7$)} & & 0,6455 & 0,6151 & $-0{,}0304$ \\
+          \bottomrule
+      \end{tabular}
+  \end{table}
+
+  Wynik jest nierozstrzygnięty. Średni Dice płynu na pacjenta był w~wariancie 2D o~0,0304 niższy, co przemawia za wejściem 2.5D, ale 95-procentowy przedział ufności różnicy (od $-0{,}0970$ do $+0{,}0205$) zawiera zero. Wyniki łączne, liczone po wszystkich pikselach zbioru testowego, wskazują w~przeciwną stronę: wariant 2D uzyskał mIoU 0,7203 wobec 0,7125 i~mDice 0,8277 wobec 0,8220, a~DSC było nieznacznie wyższe w~każdej klasie płynu (tabela~\ref{tab:results_all}). Rozbieżność wynika ze sposobu ważenia. O~wyniku łącznym decydują pacjenci z~dużą ilością płynu: na pacjentów 020 i~057 przypada ok.~80\% referencyjnych pikseli płynu, a~na obu pacjentów z~aparatu Spectralis łącznie ok.~0,5\%. W~średniej po pacjentach każdy ma tę samą wagę, więc ci dwaj ostatni stanowią dwie siódme wyniku.
+
+  Wariant 2D był lepszy u~czterech pacjentów, u~pacjenta 057 praktycznie równy, a~gorszy u~obu pacjentów z~aparatu Spectralis (tabela~\ref{tab:ablation2d}). U~tych dwóch oznaczył więcej fałszywych pikseli IRF (62\,800 wobec 35\,670 oraz 10\,309 wobec 3561). Średnia silnie zależy przy tym od pacjenta 041, który ma w~oryginalnych maskach tylko 384~piksele IRF. Przyczyny tych różnic nie badano, a~dwóch pacjentów nie wystarcza do wniosków o~aparacie.
+
+  Każdy wariant wytrenowano jeden raz, więc rozrzut wynikający z~losowości treningu pozostaje nieznany. Brak rozstrzygnięcia nie oznacza też, że oba warianty są równoważne. Wejście 2.5D pozostaje w~pracy decyzją projektową, której korzyści nie potwierdzono.
+  ```
+
+  - bez pacjenta 041 średnia różnica wynosi −0,0014; to obliczenie post hoc, nie używać go jako dowodu równoważności
+  - nie tłumaczyć wyniku odstępem między przekrojami (Spectralis: 49 przekrojów na wolumen): tego nie sprawdzano
+  - źródło: `docs/results/ablation_2d_test.md`, `docs/results/ablation_2d_*_test.csv`, `docs/results/patient_counts_{test20,test33}_std_test.csv`, `experiments/test{20,33}/metrics.yaml`, ADR 0014 i 0015
 - [ ] **Hybrydy na dwóch bazach**
   - Test 26 (baza 24) i Test 29 (baza 19), wybór `replace` na walidacji
   - zysk Testu 26 per pacjent nierozstrzygnięty (podrozdział „Wyniki per pacjent i per aparat”); Testu 29 tak nie oceniono
@@ -856,8 +921,9 @@ Po każdym rozdziale skompiluj pracę i zapisz liczbę stron: rozdz. 2 ___ · 3 
 ### Rozdział 7
 
 - [ ] **Ograniczenia badań**
-  - 7 pacjentów testowych, jedno ziarno; przedział ufności tylko dla Testu 26 (skalibrowanego) wobec Testu 24, wyniki per aparat opisowe (1–3 pacjentów w komórce)
-  - brak testu Spectralis → Cirrus i ablacji 2D/2.5D; Test 11-gold nieodtworzony
+  - 7 pacjentów testowych, jedno ziarno; przedziały ufności tylko dla Testu 26 (skalibrowanego) wobec Testu 24 i Testu 33 (2D) wobec Testu 20, oba zawierają zero; wyniki per aparat opisowe (1–3 pacjentów w komórce)
+  - korzyść z wejścia 2.5D niepotwierdzona: ablacja nierozstrzygnięta, po jednym treningu na wariant
+  - brak testu Spectralis → Cirrus; Test 11-gold nieodtworzony
   - HD95/ASD w pikselach; ablacje RETFound tylko 25 epok
   - nnU-Net, jeśli B-02 pozostanie otwarte
   - źródło: `docs/GAP_ANALYSIS.md` §4 i §6 (P2)
@@ -912,6 +978,7 @@ Kolory w `predictions.png` i `failures/`: IRF błękitny, SRF żółty, PED ciem
 - [ ] **T-07** Skład podziału na urządzenia → `splits/{train,val,test}_patients.txt`
 - [ ] **T-08** Czasy i VRAM na RTX 3060 → gotowa w K-34
 - [ ] **T-09** Dice per pacjent i per aparat → gotowe w części 2, rozdz. 5 „Wyniki per pacjent i per aparat”
+- [ ] **T-10** Ablacja 2D kontra 2.5D → gotowa w części 2, rozdz. 5 „Ablacja 2D kontra 2.5D”
 
 ---
 

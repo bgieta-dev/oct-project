@@ -1,11 +1,11 @@
 # Experiments
 
-Frozen history of the SegFormer / RETFound / SwinUNETR runs: `test2` … `test18` and `test19` … `test32` (plus
+Frozen history of the SegFormer / RETFound / SwinUNETR runs: `test2` … `test18` and `test19` … `test33` (plus
 `experiments/legacy_root/` with old root-level leftovers). Those snapshots are evidence: the older ones use the old
 flat imports and are **never edited or refactored**. They are excluded from ruff/pytest (`pyproject.toml`). Commit
 `0851b69` ("test19") removed `experiments/test2` … `test18` from the working tree; the last committed version of all of
 them is in commit `4657305` (`git show 4657305:experiments/test18/experiment.log`,
-`git checkout 4657305 -- experiments/test18`). Tracked now: `test19` … `test32`, `benchmarks/`, `reproduction_rtx3060/`, `legacy_root/` and the
+`git checkout 4657305 -- experiments/test18`). Tracked now: `test19` … `test33`, `benchmarks/`, `reproduction_rtx3060/`, `legacy_root/` and the
 `series_*.md` summaries.
 
 ## Numbering (chronological, since 2026-12-15)
@@ -14,7 +14,7 @@ Ids are assigned by the **start date of the run**, independent of the host: a hi
 Until 2026-12-15 the lab PC (zueps, RTX 3060) and the Tesla P100 numbered their runs independently, so `test19` …
 `test22` existed twice, and commit `c196a76` ("experiments_sync_test19-22_from_lab_pc") merged the lab runs into the
 directories of the P100 runs. The runs were separated and renumbered by date (`git mv` of the lab files, the P100 and
-June files restored from `c196a76^`; file contents were not edited; the next free id is `test33`):
+June files restored from `c196a76^`; file contents were not edited; the next free id is `test34`):
 
 | id | was | run | started | host | mIoU / mDice |
 |---|---|---|---|---|---|
@@ -32,6 +32,7 @@ June files restored from `c196a76^`; file contents were not edited; the next fre
 | test30 | — (new) | RETFound + LoRA r=16 without detail branch, 25 epochs (ablation) | 2026-12-17 | lab PC | 0.6057 / 0.7333 |
 | test31 | — (new) | RETFound frozen encoder (LoRA rank 0), detail branch kept, 25 epochs (ablation) | 2026-12-17 | lab PC | 0.5801 / 0.7125 |
 | test32 | — (new) | SwinUNETR 3D, self-supervised pretrained encoder, 300 epochs | 2026-12-20 | lab PC | 0.5695 / 0.7009 |
+| test33 | — (new) | SegFormer-B2, 2D input: test20 recipe with the centre slice repeated three times (ablation) | 2026-12-25 | lab PC | 0.7203 / 0.8277 |
 
 `test26-calibrated` (2026-11-02) is a post-processing calibration of test26 and has no id of its own. The full mapping
 (commits, run times, host run directories, checkpoint locations, notes) is `docs/results/test_numbering.csv`; per-record
@@ -54,7 +55,7 @@ provenance and the source of every number: `docs/results/all_experiments.csv` (r
 
 Final numbers come from the `experiment.log` of each run (the first log line names the original run directory and the
 GPU: the Windows lab machine for `test2` … `test23`, the Tesla P100 for `test24` … `test28`, zueps RTX 3060 for
-`test29` … `test32`). Column "original run" is
+`test29` … `test33`). Column "original run" is
 that run directory on the host (before the renumbering of 2026-12-15 its `_testN` suffix was the old id).
 
 | dir | original run | backbone | final mIoU / mDice |
@@ -91,6 +92,7 @@ that run directory on the host (before the renumbering of 2026-12-15 its `_testN
 | test30 | 2026-12-17_12-12-13_test30 | RETFound-OCT ViT-L/16 + LoRA r=16 without MiT-B0 detail branch, 25 epochs (ablation) | 0.6057 / 0.7333 |
 | test31 | 2026-12-17_20-33-13_test31 | RETFound-OCT ViT-L/16 frozen encoder (LoRA rank 0, MiT-B0 detail branch kept), 25 epochs (ablation) | 0.5801 / 0.7125 |
 | test32 | 2026-12-20_00-00-06_swin-unetr-3d | SwinUNETR 3D (MONAI, `feature_size` 48, pretrained `model_swinvit.pt`), 300 epochs | 0.5695 / 0.7009 |
+| test33 | 2026-12-25_19-55-29_test33 | mit-b2, 2D input (centre slice repeated three times, `configs/base_2d.yaml`), 80 epochs (ablation of test20) | 0.7203 / 0.8277 |
 
 No checkpoint (`*.pth`) exists in this repository (they are gitignored). test11-gold, test18 and test19 can only be
 re-evaluated on the lab machine that holds them; the locations of all later checkpoints (zueps `outputs\runs\` and
@@ -579,6 +581,60 @@ in the repository. It took 2.5 times longer; a smoke run shared the GPU until 01
 epochs after that. Do not quote either duration as the training cost.
 
 
+## test33 — SegFormer-B2, 2D input: ablation of 2.5D (2026-12-25, zueps RTX 3060)
+
+Source: `experiments/test33/` (host run directory `outputs\runs\2026-12-25_19-55-29_test33`; recipe
+`configs/base_2d.yaml`, host checkout `3e0b80b`; 2026-12-25 19:55 – 2026-12-26 08:12). The checkpoint stays on zueps.
+Design: [ADR 0015](decisions/0015-ablacja-2d-powtorzony-przekroj.md); measure and success criterion, fixed before the result:
+[ADR 0014](decisions/0014-jeden-dice-na-pacjenta.md).
+
+The test20 recipe with `NEIGHBOR_OFFSET: 0`: the three input channels hold the same slice (t, t, t) instead of (t-1, t, t+1).
+Architecture, 27.35M parameters, split (56 / 7 / 7 patients), seed 42, 80 epochs and the post-processing of
+`configs/base.yaml` are the same. `config.yaml` still says `USE_25D: true`, because the 2.5D input path is used with offset 0.
+Best validation mIoU **0.7227** at epoch 75 (test20: 0.7233 at epoch 73); peak training VRAM 9375 MB.
+
+**Test split (674 slices), HD95 policy `skip`:** mIoU **0.7203** | mDice **0.8277** | mHD95 **69.81 px** | mASD **24.40 px**
+(test20: 0.7125 / 0.8220, 72.63 px, 25.35 px)
+
+| class | IoU | Dice | HD95 | ASD | regions GT / pred | Dice test20 (2.5D) |
+|---|---|---|---|---|---|---|
+| IRF (1) | 0.5334 | 0.6957 | 47.85 | 11.69 | 8.9 / 4.1 | 0.6914 |
+| SRF (2) | 0.7197 | 0.8370 | 89.05 | 36.56 | 1.3 / 1.6 | 0.8280 |
+| PED (3) | 0.6548 | 0.7914 | 72.55 | 24.93 | 1.3 / 1.4 | 0.7824 |
+
+**Result of the ablation: inconclusive.** The mean fluid Dice per patient is 0.6151 for 2D and 0.6455 for 2.5D: 2D minus 2.5D
+**-0.0304, 95% interval [-0.0970, +0.0205]**, 7 patients. The point estimate favours 2.5D, but the interval contains 0, so by
+ADR 0015 the thesis reports "nierozstrzygnięte".
+
+Test split, fluid Dice per patient (share = part of all fluid reference pixels at the 512x512 evaluation size):
+
+| patient | share | 2.5D (test20) | 2D (test33) | 2D minus 2.5D |
+|---|---:|---:|---:|---:|
+| Cirrus_TRAIN007 | 7.96% | 0.5925 | 0.5965 | +0.0040 |
+| Cirrus_TRAIN008 | 10.51% | 0.8365 | 0.8374 | +0.0009 |
+| Cirrus_TRAIN020 | 38.42% | 0.7466 | 0.7667 | +0.0201 |
+| Spectralis_TRAIN034 | 0.48% | 0.6330 | 0.5430 | -0.0900 |
+| Spectralis_TRAIN041 | 0.01% | 0.3650 | 0.1607 | -0.2043 |
+| Topcon_TRAIN057 | 41.97% | 0.8392 | 0.8388 | -0.0004 |
+| Topcon_TRAIN062 | 0.65% | 0.5055 | 0.5623 | +0.0568 |
+
+* **Pooled and per-patient scores point in opposite directions.** Pooled scores count pixels, so patients with much fluid dominate:
+  Cirrus_TRAIN020 and Topcon_TRAIN057 hold 80% of the fluid reference pixels, both Spectralis patients together 0.5%. The
+  per-patient mean gives each patient 1/7, so the two Spectralis patients weigh 2/7. The criterion uses the per-patient mean; the
+  pooled advantage of 2D is not a result in favour of 2D.
+* 2D is higher on 4 of 7 patients, practically equal on Topcon_TRAIN057 and lower on both Spectralis patients. There it marks more
+  false IRF pixels (TRAIN034: 35670 to 62800, TRAIN041: 3561 to 10309), while the correctly found IRF pixels change little (37421
+  to 40231, 1061 to 1005). The cause was not studied.
+* Post hoc, not evidence: without Spectralis_TRAIN041, which has only 384 IRF pixels in the original masks (1191 at the evaluation
+  size), the mean difference is -0.0014.
+* One seed per variant: the spread between training runs is not measured. An inconclusive result is not evidence that 2D and 2.5D
+  are equal.
+
+Full tables: [ablation_2d_test.md](results/ablation_2d_test.md); unrounded values in
+`docs/results/ablation_2d_{patients,scanners,bootstrap}_test.csv`, pixel confusion matrices in
+`docs/results/patient_counts_{test20,test33}_std_test.csv`. These files are not written by `scripts/build_results_csv.py`.
+
+
 ## Scanner comparison: calibrated test26 vs test24 per patient (2026-12-25, zueps RTX 3060)
 
 Design: [ADR 0016](decisions/0016-porownanie-skanerow.md); measure and success criterion:
@@ -805,3 +861,4 @@ Test 11-Gold remains the absolute leader in terms of pure spatial overlap and bo
 ### 2026-05-29 (test11 - The Golden Model)
 **Results:** mIoU: **0.7529** (Record), mDice: **0.8521**, mHD95: **67.30**.
 **Conclusion:** Confirmed that 2.5D context + heavy regularization (Dropout 0.2) is the optimal setup for Transformer-based OCT segmentation.
+**Correction (2026-12-26):** this run did not isolate the effect of 2.5D. The only ablation that does is test33, and it is inconclusive (see "test33" above).
