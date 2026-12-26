@@ -232,7 +232,7 @@ Source: `experiments/test24/` (host run directory `outputs/runs/2026-10-27_14-57
 Snapshot `config.yaml`: `nvidia/mit-b2`, 2.5D, LR 5e-5, 80 epochs, 15 warm-up epochs, dropout 0.2, Focal (γ = 3,
 dynamic weights) + Tversky (α = 0.1, β = 0.9), `USE_SAM: true`, `SAM_RHO: 0.05`, `BATCH_SIZE: 10`,
 `ACCUMULATION_STEPS: 3` (effective batch 30, saturated 15.1 GB / 16.0 GB VRAM), TTA scales 0.8 / 1.0 / 1.2,
-clinical post-processing (thresholds: IRF 0.35, SRF 0.50, PED 0.40).
+clinical post-processing (thresholds: IRF 0.30, SRF 0.80, PED 0.80, `MIN_REGION_SIZE` 80).
 
 **Test results (evaluation on test set, 674 slices across Cirrus, Spectralis, Topcon):**
 * Overall: **mIoU 0.7035**, **mDice 0.8142**, **mHD95 73.58 mm**, **mASD 25.42 mm**
