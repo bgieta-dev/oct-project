@@ -1,0 +1,10 @@
+mode: calibrated
+split: test
+threshold: 0.5
+fluid_pixels: 7763703
+contested_pixels: 418
+contested_share: 5.3840287295894756e-05
+contested_wins:
+  1: 0
+  2: 179
+  3: 239

@@ -13,6 +13,8 @@ One line per file: link and when to read it. Unlisted files fail validation.
 - [Scanner comparison, test](results/scanner_comparison_test.md): Dice per patient and per scanner, calibrated test26 vs test24; read with the "Scanner comparison" section of EXPERIMENTS.
 - [Scanner comparison, validation](results/scanner_comparison_val.md): the same on validation patients; optimistic, the hybrid was selected on them.
 - [2D vs 2.5D ablation, test](results/ablation_2d_test.md): Dice per patient and per scanner, test33 (2D) vs test20 (2.5D); read with the "test33" section of EXPERIMENTS.
+- [Three experts, test](results/three_experts_test.md): Dice per patient and per scanner, three fusion modes of test34 vs test20; read with the "test34" section of EXPERIMENTS.
+- [Three experts, validation](results/three_experts_val.md): the same on validation patients; optimistic, checkpoints and calibration were chosen on them.
 - [Thesis outline](thesis/plan_projektu.md): target table of contents.
 - [Guardrail sources](guardrails/SOURCES.md): provenance of tooling rules.
 

@@ -1,6 +1,6 @@
 # Infrastruktura obliczeniowa
 
-Stan na 2026-12-25. Żadnych haseł ani tokenów w tym pliku (sekrety wyłącznie w `.env`, patrz `.env.example`).
+Stan na 2026-12-26. Żadnych haseł ani tokenów w tym pliku (sekrety wyłącznie w `.env`, patrz `.env.example`).
 
 | host | rola | GPU | system | repozytorium |
 |---|---|---|---|---|
@@ -30,8 +30,10 @@ Pochodzenie (maszyna) każdego przebiegu `experiments/test*`: patrz `docs/result
   `outputs\p100_models\` oraz najstarsze przebiegi w `experiments\run_<znacznik>\` (lokalizacje sprawdzane w zadaniu
   P0-02 z `docs/GAP_ANALYSIS.md`). Pliki `*.pth` / `*.pt` nigdy nie trafiają do git (`.gitignore`,
   `promote_run_to_experiment` ich nie kopiuje).
-* Kopia poza labem (2026-12-25): stacja deweloperska, `outputs/checkpoint_backup/` (test19 baza, test20, test21, ekspert
-  test29, test30, test31, test32; `SHA256SUMS` zgodne z zueps). Checkpointy P100 mają oryginały na hoście P100.
+* Kopia poza labem (2026-12-26): stacja deweloperska, `outputs/checkpoint_backup/` (test19 baza, test20, test21, ekspert
+  test29, test30, test31, test32 — `SHA256SUMS` zgodne z zueps; od 2026-12-26 także `test33_2d`, `test34_srf_expert`
+  i `test34_ped_expert`, sumy w tym samym pliku). Checkpointy P100, w tym ekspert IRF użyty w test34, mają oryginały na
+  hoście P100.
 * Wyniki (`metrics.yaml`, logi, mapy uwagi) są commitowane; numeracja `test<N>` wynika z `docs/EXPERIMENTS.md`
   (następny wolny numer wyznacza `octseg.runs.get_next_experiment_name`).
 
@@ -71,7 +73,7 @@ zadanie harmonogramu Windows uruchamiające plik `.bat`:
 `scripts\run.bat` / `scripts\run.sh` kończą się `git_update` (commit, `pull --rebase`, push).
 
 Numeracja `testN` jest chronologiczna (od 2026-12-15; `docs/EXPERIMENTS.md` sekcja Numbering,
-`docs/results/test_numbering.csv`). Nowe przebiegi uruchamiać dopiero po `git pull` (następny numer: `test34`).
+`docs/results/test_numbering.csv`). Nowe przebiegi uruchamiać dopiero po `git pull` (następny numer: `test35`).
 Katalogi `outputs/runs/<ts>_testN` i `outputs/series/` na zuepsie i P100 zachowują stare nazwy; tłumaczenie: kolumna
 `host_run_dir` w `test_numbering.csv`. Lokalne `experiments\test19..22` (zueps) i `experiments/test19..24` (P100)
 różnią się od repo do czasu `git pull`.

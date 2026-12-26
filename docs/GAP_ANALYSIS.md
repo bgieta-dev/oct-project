@@ -21,7 +21,12 @@ uporządkowana chronologicznie (`docs/results/test_numbering.csv`, sekcja „Num
 >
 > **Aktualizacja 2026-12-26.** Ablacja 2D kontra 2.5D (P1-05, R-11 = `test33`) jest zrobiona, wynik nierozstrzygnięty: średni Dice płynu na pacjenta, 2D minus 2.5D (test20),
 > −0,0304, 95% przedział [−0,0970; +0,0205], 7 pacjentów. Wyniki łączne wskazują w przeciwną stronę (mIoU 0,7203 / mDice 0,8277 wobec 0,7125 / 0,8220), bo dominują w nich
-> pacjenci z dużą ilością płynu (`docs/EXPERIMENTS.md` „test33”). Ekspert SRF trenuje na zueps od 2026-12-26 08:12, następny jest PED.
+> pacjenci z dużą ilością płynu (`docs/EXPERIMENTS.md` „test33”).
+>
+> **Trzej eksperci binarni, 2026-12-26 (`test34`).** Zrobione, wynik nierozstrzygnięty: średni Dice płynu na pacjenta, skalibrowani eksperci minus test20,
+> −0,0126, 95% przedział [−0,0844; +0,0607], 7 pacjentów. Wynik łączny jest wyższy (mIoU 0,7282 / mDice 0,8324 wobec 0,7132 / 0,8225 przy tym samym czyszczeniu),
+> ale nie jest kryterium (`docs/EXPERIMENTS.md` „test34”). Z planu GPU zostaje tylko opcjonalny test Spectralis → Cirrus (P1-01); eksperymenty kończą się
+> z końcem dnia 2026-12-30 (ADR 0018).
 
 > **Aktualizacja 2026-12-15 (po renumeracji i potwierdzeniu terminu).** (1) Identyfikatory `testN` w całym dokumencie są już **nowe, chronologiczne**
 > (dawny „nowy test19” z RTX 3060 = `test20`, dawny P100-`test20` = `test24`; `test19` = przebieg z czerwca); dawne numery pojawiają się tylko
@@ -67,7 +72,7 @@ maps CNN, pracy ≥ 50 stron i prezentacji 15–20 slajdów. Dziesięć najważn
    w pracy wymaga jeszcze przebudowy (P0-07): czasy „hybrydy” są tam sumami, nie pomiarami, a liczby CPU są niespójne (8,11 s vs 1,07 s).
    SwinUNETR 3D zmierzony 2026-12-25 (forward 64,0 / pipeline 131,1 ms na B-skan). Niezmierzone: RETFound na CPU zuepsa (próby zbiegły się z awariami
    sterownika GPU; przyczyna nieustalona).
-7. **Rygor statystyczny:** jedno ziarno, zbiór testowy = 7 pacjentów (3 Cirrus / 2 Topcon / 2 Spectralis), przedziały ufności tylko dla par test26-calibrated i test24 oraz test33 (2D) i test20 (oba zawierają 0);
+7. **Rygor statystyczny:** jedno ziarno, zbiór testowy = 7 pacjentów (3 Cirrus / 2 Topcon / 2 Spectralis), przedziały ufności na teście tylko dla porównań test26-calibrated z test24 i test20, test33 (2D) z test20 oraz wariantów test34 z test20 i test26-calibrated (wszystkie zawierają 0);
    różnica między test19 (czerwiec) a test20 (październik) (+0,0096 mIoU, częściowo z innego post-processingu) jest większa niż raportowane „zyski” SAM/ASAM
    (względem test20: SAM = test24 −0,0090, ASAM = test25 −0,0120).
 8. **Wnioski rozdz. 7 niepoparte lub sprzeczne z danymi:** 2.5D (ablacja `test33` nie potwierdziła korzyści; „Single-slice Baseline (Test 9)” ma `USE_25D = True`),
@@ -187,7 +192,7 @@ przez liczbę epok [W].
 | X2 | Augmentacje specyficzne dla OCT (symulacja artefaktów, zmiany jasności warstw) | BRAK | Tylko CLAHE/Elastic/GridDistortion (`train.py:112-118`), bez ablacji |
 | X3 | TTA | ZROBIONE (bez ablacji) | Skale 0,8/1,0/1,2 + odbicie (`METHODS.md` §3), praca §5.3.2; brak tabeli „z/bez TTA” |
 | X4 | Ensemble CNN + Transformer | BRAK | Istniejące zespoły to Transformer + Transformer (B2 + ekspert B0; RETFound + ekspert B0; `octseg/hybrid_inference.py`) |
-| X5 | (poza planem) ekspert IRF, SAM/ASAM, filtr 3D, RETFound + LoRA | ZROBIONE, wymaga rzetelnego raportowania | patrz §5 |
+| X5 | (poza planem) ekspert IRF, trzej eksperci binarni bez bazy (`test34`), SAM/ASAM, filtr 3D, RETFound + LoRA | ZROBIONE, wymaga rzetelnego raportowania | patrz §5 |
 
 ### 2.6 Narzędzia, repo, infrastruktura (PLAN §6 Etap I, §7, §8)
 
@@ -207,7 +212,7 @@ przez liczbę epok [W].
 
 | ID | Kryterium | Status | Ocena |
 |---|---|---|---|
-| K1 | Jakość modelu: DSC Transformer ≥ DSC CNN baseline **lub** pogłębiona analiza dlaczego nie | CZĘŚCIOWO (ryzyko) | Tab. 5.1: mDice nnU-Net 0,8332, U-Net ResNet34 0,8459; transformery: test11-gold 0,8521 (stary pipeline, niepowtarzalny na obecnym kodzie), nowsze SegFormer-B2 (test20, test24–test26) 0,8127–0,8310 (test26-calibrated 0,8310 < nnU-Net). Warunek „≥” spełnia tylko test11-gold. Brak sekcji „dlaczego nie”. Definicja mDice po stronie CNN [N] |
+| K1 | Jakość modelu: DSC Transformer ≥ DSC CNN baseline **lub** pogłębiona analiza dlaczego nie | CZĘŚCIOWO (ryzyko) | Tab. 5.1: mDice nnU-Net 0,8332, U-Net ResNet34 0,8459; transformery: test11-gold 0,8521 (stary pipeline, niepowtarzalny na obecnym kodzie), nowsze SegFormer-B2 (test20, test24–test26) 0,8127–0,8310 (test26-calibrated 0,8310 < nnU-Net), trzej eksperci B0 (test34) 0,8324 (też < nnU-Net). Warunek „≥” spełnia tylko test11-gold. Brak sekcji „dlaczego nie”. Definicja mDice po stronie CNN [N] |
 | K2 | Kompleksowa tabela CNN vs Transformer: DSC / HD95 / czas / parametry | CZĘŚCIOWO | patrz E3 |
 | K3 | Porównanie ≥ 3 architektur transformer-based; analiza attention maps | CZĘŚCIOWO | Wytrenowane i ocenione: SegFormer MiT-B2, MiT-B3 (+ B0 jako ekspert), RETFound ViT-L/16 oraz SwinUNETR 3D (`test32`) → 3 rodziny; SwinUNETR (planowany wprost w §6, w zakresie pracy TEX:118) jeszcze nieopisany w pracy; mapy uwagi tylko SegFormer |
 | K4 | Analiza wyników: porównanie ze Studentem 1; kiedy transformery wygrywają/przegrywają | CZĘŚCIOWO / BRAK | patrz E4, C7 |
@@ -264,7 +269,7 @@ Odniesienie: `docs/thesis/plan_projektu.md` (spis docelowy) oraz PLAN §6 „Str
 
 Czasy GPU wyprowadzone z logów (Aneks B) dla **RTX 3060 (zueps)**; „[N]” = brak pomiaru na tej maszynie. Zasada wspólna dla wszystkich
 nowych przebiegów: (1) ten sam post-processing (`base.yaml`: 0,30/0,80/0,80, 80 px), (2) zapis statystyk **per przekrój** (nie tylko
-agregatów), (3) nazwy przebiegów z identyfikatorem hosta, (4) następny wolny numer to `test34` (numeracja chronologiczna; `git pull` przed startem przebiegu). „dev” = stacja deweloperska (Linux; trening
+agregatów), (3) nazwy przebiegów z identyfikatorem hosta, (4) następny wolny numer to `test35` (numeracja chronologiczna; `git pull` przed startem przebiegu). „dev” = stacja deweloperska (Linux; trening
 nie jest tu planowany).
 
 | ID | Brakujący wynik | Wymaganie | Wymagania wstępne | Maszyna / czas | Uwagi |
@@ -273,7 +278,7 @@ nie jest tu planowany).
 | R-2 | Dane CNN: nnUNet 2D, U-Net ResNet34, Attention U-Net — per klasa DSC/IoU, HD95, ASD, parametry, czas GPU/CPU, predykcje testowe, definicja mIoU | PLAN §6 Etap III–IV; §9 K1, K2, K4 | Eryk (lista pytań w §7); **dane dostarczy użytkownik później (ustalenie 2026-12-15) — zależność nieblokująca** | Eryk / użytkownik; 0,5 h prośba + 2–4 h integracja | Bez tego nie da się zrealizować C6, C7, E3, E4, E5 |
 | R-3 | **Cross-device Spectralis → Cirrus** | PLAN §6 Etap IV | Zmiana kodu: konfigurowalny split (np. pole konfiguracji zamiast stałego `SPLIT_DIR`) i testy; trening B2 na pacjentach Spectralis z `train` (19 wolumenów × 49 przekrojów) | zueps; trening ≈ 2–3 h [W: zakładam czas epoki ∝ liczbie przekrojów; 8,5 min/epokę dla pełnego `train`] + ewaluacja; kod ≈ 0,5 dnia | Ewaluować na **wszystkich 24 wolumenach Cirrus** (żaden nie był w treningu) i na Spectralis-test jako kontroli; porównać z modelem trenowanym na wszystkich urządzeniach |
 | R-4 | **ZROBIONE 2026-12-25** (`docs/results/scanner_comparison_test.md`, `docs/results/scanner_comparison_val.md`; opisowe, bez wniosku o trudności aparatów). Rozbicie wyników per urządzenie (Cirrus/Spectralis/Topcon): skalibrowany test26 kontra test24 (ADR 0016) | PLAN §6 Etap IV (generalizacja); `plan_projektu` 5.1.2 | Macierz pomyłek per pacjent + checkpointy na zueps | zueps; ≈ 0,5 dnia kodu | Test: Cirrus 3, Topcon 2, Spectralis 2 pacjentów — małe n, porównanie tylko opisowe; walidacja w osobnej tabeli; u pacjentów Spectralis w teście brak SRF i PED |
-| R-5 | **CZĘŚCIOWO 2026-12-25:** sparowany bootstrap po pacjentach dla test26-calibrated kontra test24: +0,0175 [−0,0323; +0,0689], nierozstrzygnięte; **2026-12-26:** test33 (2D) kontra test20: −0,0304 [−0,0970; +0,0205], nierozstrzygnięte; eksperci po zakończeniu treningów. Przedziały ufności i testy istotności | PLAN §9 K1 („pogłębiona analiza”) | Statystyki per przekrój/pacjent z R-4; bootstrap po pacjentach (7 klastrów) i/lub po przekrojach w klastrach | CPU, ≈ 1 dzień | Dla n = 7 dwustronny dokładny test Wilcoxona ma minimalne p = 2/2⁷ = 0,0156 [obliczenie] — wynik istotny tylko przy zgodności wszystkich 7 pacjentów |
+| R-5 | **CZĘŚCIOWO 2026-12-25:** sparowany bootstrap po pacjentach dla test26-calibrated kontra test24: +0,0175 [−0,0323; +0,0689], nierozstrzygnięte; **2026-12-26:** test33 (2D) kontra test20: −0,0304 [−0,0970; +0,0205], oraz skalibrowani eksperci (test34) kontra test20: −0,0126 [−0,0844; +0,0607], oba nierozstrzygnięte. Przedziały ufności i testy istotności | PLAN §9 K1 („pogłębiona analiza”) | Statystyki per przekrój/pacjent z R-4; bootstrap po pacjentach (7 klastrów) i/lub po przekrojach w klastrach | CPU, ≈ 1 dzień | Dla n = 7 dwustronny dokładny test Wilcoxona ma minimalne p = 2/2⁷ = 0,0156 [obliczenie] — wynik istotny tylko przy zgodności wszystkich 7 pacjentów |
 | R-6 | Wariancja między ziarnami (≥ 2 dodatkowe ziarna recepty bazowej) | PLAN §9 K1 | `SEED` w configu | zueps; 2 × ≈ 11,4 h | Alternatywa: zadeklarować w „Ograniczeniach”. Różnica test19 (czerwiec) vs test20 (październik) (+0,0096) jest zmieszana ze zmianą post-processingu, więc nie jest czystą miarą wariancji |
 | R-7 | SegFormer-B3 w finalnym pipeline (`base.yaml` + `MODEL_NAME: nvidia/mit-b3`), 80 epok | PLAN §6 Model 2; §9 K2 | — | zueps; ≈ 27 h (test17: 19,5–20 min/epokę) | Daje B3 per klasa/HD95/ASD/czas i uczciwe B2 vs B3 (I-15). `mit_b3_sam.yaml` (SAM = 2× koszt) nierealne [W] |
 | R-8 | **ZROBIONE 2026-12-17 (`test30`: bez gałęzi detali, mIoU 0,6057 / mDice 0,7333, DSC 0,5480 / 0,7446 / 0,6632; `test31`: zamrożony enkoder, 0,5801 / 0,7125, DSC 0,6106 / 0,5876 / 0,6742; referencja test27 0,6868 / 0,8023; 25 epok każdy, poniżej minimum 80 epok z planu — otwarte: powtórka 80-epokowa ≈ 27 h + 11 h; wyniki nie są zbieżne).** Ablacje RETFound: bez gałęzi detali, zamrożony enkoder (powtórka nieudanych test22/test23) | `EXP` „test30 / test31”; `ROADMAP.md` | Uruchamiać z `E:\python\oct-project`. Notatki zueps: C: wolne ≈ 25,5 GB (E: ≈ 434 GB), a przyczyną crashu test22/23 był pełny C: podczas `torch.save` | zueps; dla budżetu 25 epok (`retfound_lora.yaml`): LoRA ≈ 7,5 h + nodetail ≈ 7,2 h + frozen ≈ 3 h + 3 × 11 min eval ≈ **18,3 h** (`scripts/run_retfound_ablation.sh` zaczyna od powtórki LoRA). Budżet 80 epok: ≈ 24 + 23 + 9,6 h | Referencja powinna być z tej samej maszyny (test21 = 80 epok na RTX 3060; test27 = 25 epok na P100) |
@@ -385,7 +390,7 @@ brakuje proweniencji wierszy CNN w Tab. 5.1 (patrz §7 „Do zapytania Eryka”)
 | 5 | Ablacje RETFound: nodetail + frozen (P1-04) — **ZROBIONE** 2026-12-17 (`test30`, `test31`; 25 epok) | ≈ 18,3 h | z `E:\python\oct-project` (dysk C: był pełny) |
 | 6 | Porównanie skanerów: skalibrowany test26 kontra test24 (P1-02) — **ZROBIONE** 2026-12-25 | minuty | bez treningu; wynik nierozstrzygnięty |
 | 7 | Ablacja 2D vs 2.5D (P1-05) — **ZROBIONE** 2026-12-26 (`test33`) | 12 h 17 min [Z: log] | wynik nierozstrzygnięty |
-| 8 | Eksperci binarni SRF i PED, po 60 epok (ADR 0013), potem kalibracja i ocena | ≈ 10,6 h [W: 2 × 5,3 h, jak `test19-expert`] | SRF w treningu od 2026-12-26 08:12, potem PED |
+| 8 | Eksperci binarni SRF i PED, po 60 epok (ADR 0013), potem kalibracja i ocena — **ZROBIONE** 2026-12-26 (`test34`) | 3 h 21 min i 3 h 19 min trening, ≈ 20 min kalibracja i ocena [Z: logi] | wynik nierozstrzygnięty |
 | 9 | Cross-device Spectralis → Cirrus (P1-01) | ≈ 3 h | tylko, jeśli zostanie czas do 2026-12-30; po zmianie kodu (konfigurowalny split) |
 | – | B3 w finalnym pipeline, dodatkowe ziarna, reprodukcja test11-gold (P1-06, P1-12, P2-08) | ≈ 61 h | **poza zakresem** — opisać jako ograniczenia |
 
@@ -416,7 +421,7 @@ Suma wysiłku P0 ≈ 11–12 dni roboczych [W] przy ≈ 10 dniach roboczych w ho
 | ID | Zadanie | Powód | Wysiłek | Kto / gdzie | Zależności |
 |---|---|---|---|---|---|
 | P1-01 | Cross-device Spectralis → Cirrus (R-3) | PLAN Etap IV | 1 d kod/analiza + ≈ 3 h GPU | `ml-training-engineer` + `segmentation-eval-specialist`; zueps | P0-02 |
-| P1-02 | **ZROBIONE 2026-12-25** (`docs/EXPERIMENTS.md` „Scanner comparison”; wynik nierozstrzygnięty; wklejenie do pracy w P0-07; ta sama ocena dla ablacji 2D i ekspertów należy do tych zadań). Ewaluacja per urządzenie, opisowa (R-4, ADR 0016), oraz Dice płynu per pacjent ze sparowanym bootstrapem (R-5, ADR 0014) | PLAN §9 K1; rygor | 1,5 d + minuty GPU | `segmentation-eval-specialist`; zueps | P0-02 |
+| P1-02 | **ZROBIONE 2026-12-25** (`docs/EXPERIMENTS.md` „Scanner comparison”; wynik nierozstrzygnięty; wklejenie do pracy w P0-07; ta sama ocena dla ablacji 2D i ekspertów jest w `test33` i `test34`). Ewaluacja per urządzenie, opisowa (R-4, ADR 0016), oraz Dice płynu per pacjent ze sparowanym bootstrapem (R-5, ADR 0014) | PLAN §9 K1; rygor | 1,5 d + minuty GPU | `segmentation-eval-specialist`; zueps | P0-02 |
 | P1-04 | **ZROBIONE 2026-12-17 (test30, test31; 25 epok — otwarte: 80 epok wg planu).** Ablacje RETFound (R-8), z `E:` — rerun test22/test23 | Zamknięcie planu EXP | 0,25 d + ≈ 18,3 h GPU | `ml-training-engineer`; zueps | P0-04 (GPU) |
 | P1-05 | **ZROBIONE 2026-12-26 (`test33`; wynik nierozstrzygnięty; wklejenie do pracy w P0-07).** Ablacja 2D vs 2.5D (R-11); tezę §7.2 pkt 1 zastąpić opisem wyniku | Teza §7.2 pkt 1 | 0,25 d + ≈ 11,4 h GPU | `ml-training-engineer`; zueps | P1-04 |
 | P1-08 | Attention: analiza ilościowa + feature maps CNN (R-12); część CNN po dostawie danych | PLAN Etap III–IV | 1–2 d | `interpretability-and-viz-specialist` | P0-05 |
@@ -439,7 +444,7 @@ Suma wysiłku P0 ≈ 11–12 dni roboczych [W] przy ≈ 10 dniach roboczych w ho
 | P2-08 | Reprodukcja test11-gold na bieżącym kodzie | **poza zakresem – opisać:** Test 11-gold to wynik ze starego pipeline'u, niepowtarzalny na obecnym kodzie (I-14) | ≈ 11,4 h GPU |
 | P2-09 | Dodać `docs/source/` do git (źródło wymagań) | **ZROBIONE:** katalog jest w git | — |
 
-**Budżet GPU na zueps (RTX 3060)** w horyzoncie (jeden przebieg naraz): ekspert ≈ 5,3 h (zrobione); P0-10, P0-08, P0-03b, P0-04, P1-04 i P1-05 zrobione; pozostają eksperci SRF/PED **≈ 10,6 h** [W] (SRF w treningu od 2026-12-26 08:12, potem PED), plus ≈ 3 h na P1-01, jeśli zostanie czas. P1-02 zrobione.
+**Budżet GPU na zueps (RTX 3060)** w horyzoncie (jeden przebieg naraz): ekspert ≈ 5,3 h (zrobione); P0-10, P0-08, P0-03b, P0-04, P1-04 i P1-05 zrobione, tak samo P1-02 i eksperci SRF/PED (`test34`); pozostaje tylko opcjonalne P1-01, ≈ 3 h, do końca dnia 2026-12-30.
 Zostawić zapas na awarie (pełny dysk C:, „GPU is lost”, `docs/INFRASTRUCTURE.md`). Pozycje poza zakresem (P1-06 ≈ 27 h, P1-12 ≈ 22,8 h, P2-08 ≈ 11,4 h) to dodatkowe ≈ 61 h.
 
 **Kolejność wykonania:** aktualna lista w `docs/ROADMAP.md` „Open items”. Pomiar z 2026-11-03 miał zawyżone czasy przez kontener
@@ -517,6 +522,7 @@ Obliczenia własne z kolumn per klasa `docs/results/all_experiments.csv`. W kodz
 | test28 RETFound + ekspert (P100) | 0,7096 | 0,6217 | 0,8211 | 0,7660 |
 | test32 SwinUNETR 3D (RTX 3060) | 0,5695 | 0,4401 | 0,7009 | 0,6085 |
 | test33 B2, wejście 2D (RTX 3060) | 0,7203 | 0,6360 | 0,8277 | 0,7747 |
+| test34 trzej eksperci B0, kalibracja Platta (RTX 3060) | 0,7282 | 0,6447 | 0,8324 | 0,7801 |
 
 Dla porównania z CNN (nnU-Net 0,7141 / 0,8332; U-Net ResNet34 0,7446 / 0,8459) potrzebna jest definicja po stronie Eryka [N].
 

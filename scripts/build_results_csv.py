@@ -39,6 +39,19 @@ OLD_HISTORY_REV = "4657305"
 CALIBRATION_ID = "test26-calib"
 CALIBRATION_SECTION = "test26-calibrated"
 CLASS_KEYS = {0: "bg", 1: "irf", 2: "srf", 3: "ped"}
+FUSION_ID = "test34"
+FUSION_MODE = "calibrated"
+FUSION_CLEANUP_COLUMNS = (
+    "thr_irf",
+    "thr_srf",
+    "thr_ped",
+    "min_region_size",
+    "class_min_region_sizes",
+    "irf_open",
+    "ped_sharpen",
+    "volumetric_filter",
+    "volumetric_min_slices",
+)
 
 IDENTITY_COLUMNS = [
     "experiment",
@@ -202,6 +215,14 @@ EXTRA_NOTES = {
     "test33": (
         "2D ablation of test20: NEIGHBOR_OFFSET 0 repeats the centre slice in "
         "all three channels (config.yaml has USE_25D: true)"
+    ),
+    FUSION_ID: (
+        "calibrated fusion of three binary experts, the pre-registered main "
+        "result; the other two modes are in experiments/test34/test/base_average "
+        "(mean with base test24) and experiments/test34/test/raw (ablation without "
+        "calibration); training settings are listed where the three experts agree; "
+        "thresholds apply to calibrated confidence; minimum IRF region 12 px; GPU "
+        "is not in the logs (docs/EXPERIMENTS.md)"
     ),
     CALIBRATION_ID: (
         "metrics taken from the EXPERIMENTS.md section, which quotes the "
@@ -701,6 +722,43 @@ def md_record(
     return record
 
 
+def fusion_record(
+    source: Source, original_run: str, notes: list[str]
+) -> dict[str, object]:
+    """Build the test34 record: shared expert settings plus the calibrated result."""
+    base = f"experiments/{FUSION_ID}/test"
+    config_file = f"{base}/config.yaml"
+    metrics_file = f"{base}/{FUSION_MODE}/metrics.yaml"
+    log_file = f"{base}/evaluate.log"
+    expert_files = [f"{base}/{name}_expert_config.yaml" for name in ("irf", "srf", "ped")]
+    fusion = config_cells(yaml.safe_load(source.text(config_file)))
+    first, *others = (
+        config_cells(yaml.safe_load(source.text(rel))) for rel in expert_files
+    )
+    record = {
+        col: value
+        for col, value in first.items()
+        if all(other[col] == value for other in others)
+    }
+    record.update({col: fusion[col] for col in FUSION_CLEANUP_COLUMNS})
+    record.update(metric_cells(yaml.safe_load(source.text(metrics_file))))
+    record.update(
+        {
+            "experiment": FUSION_ID,
+            "kind": "fusion",
+            "status": "ok",
+            "date": FIRST_DATE_RE.search(source.text(log_file)).group(1),
+            "original_run": original_run,
+            "config_file": config_file,
+            "recipe_config": "configs/three_experts.yaml",
+            "hybrid_mode": FUSION_MODE,
+            "source": "; ".join([config_file, *expert_files, log_file, metrics_file]),
+            "notes": " | ".join(notes),
+        }
+    )
+    return record
+
+
 def build_experiments() -> tuple[list[dict[str, object]], list[str]]:
     """Return all experiment records plus diagnostics for missing data."""
     md_text = EXPERIMENTS_MD.read_text(encoding="utf-8")
@@ -727,7 +785,10 @@ def build_experiments() -> tuple[list[dict[str, object]], list[str]]:
         extra = EXTRA_NOTES.get(name)
         if extra:
             notes.append(extra)
-        record = loader.load(name, name, notes, row["original_run"], md_text)
+        if name == FUSION_ID:
+            record = fusion_record(loader.source, row["original_run"], notes)
+        else:
+            record = loader.load(name, name, notes, row["original_run"], md_text)
         records.append(record)
         by_name[name] = record
         if loader is history:

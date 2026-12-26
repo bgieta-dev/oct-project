@@ -1,0 +1,10 @@
+mode: base_average
+split: test
+threshold: 0.5
+fluid_pixels: 10456316
+contested_pixels: 51
+contested_share: 4.877434844165e-06
+contested_wins:
+  1: 0
+  2: 26
+  3: 25

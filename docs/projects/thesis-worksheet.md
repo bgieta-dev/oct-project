@@ -114,7 +114,7 @@ BENCH = `docs/results/benchmarks.csv`, CNN = `docs/results/cnn_eryk_experiments.
 - [ ] **K-14** · I-11, I-12, NOWE (SwinUNETR) · L275: `po których następowało wielomianowe zanikanie szybkości uczenia` → zamień cały akapit:
 
   ```latex
-  W~bieżącym potoku modele SegFormer uczono optymalizatorem AdamW z~szybkością uczenia $5 \times 10^{-5}$ i~zanikaniem wag $5 \times 10^{-2}$, z~automatyczną mieszaną precyzją (ang.~\textit{Automatic Mixed Precision}, AMP) i~przycinaniem normy gradientu do 1,0. Akumulacja gradientu dawała efektywny rozmiar paczki 32 na karcie RTX~3060 (12~GB) i~30 na Tesla~P100 (Testy~24 i~25). Harmonogram obejmował 15~epok rozgrzewki (\textit{warmup}), a~następnie zanikanie cosinusowe, łącznie 80~epok bez wczesnego zatrzymania. Wcześniejsze przebiegi (Testy 3--15) kończono wcześniej, gdy metryka walidacyjna przestawała rosnąć; liczbę wykonanych epok podano w~tabeli~\ref{tab:run_settings}. Model SwinUNETR uczono przez 300~epok (20~epok rozgrzewki) z~szybkością uczenia $1 \times 10^{-4}$, zanikaniem wag $1 \times 10^{-5}$ i~paczką obejmującą jeden wolumen.
+  W~bieżącym potoku modele SegFormer uczono optymalizatorem AdamW z~szybkością uczenia $5 \times 10^{-5}$ i~zanikaniem wag $5 \times 10^{-2}$, z~automatyczną mieszaną precyzją (ang.~\textit{Automatic Mixed Precision}, AMP) i~przycinaniem normy gradientu do 1,0. Akumulacja gradientu dawała efektywny rozmiar paczki 32 na karcie RTX~3060 (12~GB) i~30 na Tesla~P100 (Testy~24 i~25). Harmonogram obejmował 15~epok rozgrzewki (\textit{warmup}), a~następnie zanikanie cosinusowe, łącznie 80~epok (60 dla ekspertów binarnych) bez wczesnego zatrzymania. Wcześniejsze przebiegi (Testy 3--15) kończono wcześniej, gdy metryka walidacyjna przestawała rosnąć; liczbę wykonanych epok podano w~tabeli~\ref{tab:run_settings}. Model SwinUNETR uczono przez 300~epok (20~epok rozgrzewki) z~szybkością uczenia $1 \times 10^{-4}$, zanikaniem wag $1 \times 10^{-5}$ i~paczką obejmującą jeden wolumen.
   ```
 
   Źródło: `configs/base.yaml`, `octseg/train.py`, CSV (`epochs_logged`, `batch_size`, `accum_steps`), `experiments/test32/config.yaml`.
@@ -142,7 +142,7 @@ BENCH = `docs/results/benchmarks.csv`, CNN = `docs/results/cnn_eryk_experiments.
 - [ ] **K-17** · I-27 · po L292: `co oznacza dziewięciokrotnie silniejsze karanie pominięcia patologii` dopisz akapit:
 
   ```latex
-  Obie składowe łączono z~wagami 0,5. Wagi klas $\alpha_t$ wyznaczano jako odwrotność liczby pikseli danej klasy z~wygładzaniem Laplace'a, z~ograniczeniem wagi tła do 0,2 (dla zbioru RETOUCH waga tła wynosi ok.~0,009, więc ograniczenie nie jest aktywne). Wyjątkiem jest Test~25, w~którym użyto stałych wag 0,2, 5,0, 2,0 i~2,0, $\gamma = 2$ oraz $\alpha = 0{,}2$ i~$\beta = 0{,}8$. Funkcja \textit{Boundary Loss} nie wchodzi w~skład końcowej konfiguracji ze względu na niestabilność treningu zaobserwowaną w~Teście~13.
+  Obie składowe łączono z~wagami 0,5. Wagi klas $\alpha_t$ wyznaczano jako odwrotność liczby pikseli danej klasy z~wygładzaniem Laplace'a, z~ograniczeniem wagi tła do 0,2 (dla zbioru RETOUCH waga tła wynosi ok.~0,009, więc ograniczenie nie jest aktywne). Wyjątkiem jest Test~25, w~którym użyto stałych wag 0,2, 5,0, 2,0 i~2,0, $\gamma = 2$ oraz $\alpha = 0{,}2$ i~$\beta = 0{,}8$. Osobne ustawienia mają też eksperci binarni: ekspert IRF używa stałych wag 1 i~8, $\gamma = 2$, $\alpha = 0{,}3$ i~$\beta = 0{,}7$, a~eksperci SRF i~PED z~Testu~34 straty Dice i~entropii krzyżowej bez wag klas. Funkcja \textit{Boundary Loss} nie wchodzi w~skład końcowej konfiguracji ze względu na niestabilność treningu zaobserwowaną w~Teście~13.
   ```
 
   Źródło: `octseg/train.py` (`calculate_dynamic_weights`), `configs/base.yaml`, `experiments/test25/config.yaml`, CSV (`use_boundary_loss`: true w test13).
@@ -163,7 +163,7 @@ BENCH = `docs/results/benchmarks.csv`, CNN = `docs/results/cnn_eryk_experiments.
   \begin{table}[htbp]
       \centering
       \footnotesize
-      \caption{Ustawienia przebiegów transformerowych. Progi i~minimalny rozmiar regionu w~kolejności IRF/SRF/PED; jedna wartość oznacza wspólne ustawienie. W~Teście~28 i~w~wariancie Testu~26 z~filtrem 3D dodatkowo usuwano komponenty obejmujące mniej niż 2~przekroje i~wyłączono wyostrzanie PED.}
+      \caption{Ustawienia przebiegów transformerowych. Progi i~minimalny rozmiar regionu w~kolejności IRF/SRF/PED; jedna wartość oznacza wspólne ustawienie. W~Testach 28 i~34 oraz w~wariancie Testu~26 z~filtrem 3D dodatkowo usuwano komponenty obejmujące mniej niż 2~przekroje i~wyłączono wyostrzanie PED. Próg w~Teście~34 dotyczy pewności po kalibracji. $^*$~Ekspert IRF: Tesla~P100.}
       \label{tab:run_settings}
       \begin{tabular}{lllll}
           \toprule
@@ -186,12 +186,13 @@ BENCH = `docs/results/benchmarks.csv`, CNN = `docs/results/cnn_eryk_experiments.
           30, 31 (RETFound) & RTX 3060 & 25 & 0,30/0,80/0,80 & 80 \\
           32 (SwinUNETR 3D) & RTX 3060 & 300 & 0,30/0,80/0,80 & 80 \\
           33 (2D) & RTX 3060 & 80 & 0,30/0,80/0,80 & 80 \\
+          34 (3 eksperci) & RTX 3060$^*$ & 60 & 0,50 & 12/80/80 \\
           \bottomrule
       \end{tabular}
   \end{table}
   ```
 
-  Źródło: CSV (`gpu`, `epochs_logged`, `expert_epochs_logged`, `thr_*`, `min_region_size`), `docs/EXPERIMENTS.md` (test19, test26, test29), `git show 4657305:experiments/test{9,10,11-gold,13,14,18}/{config,eval}.py`, `experiments/test32/{config.yaml,experiment.log}`, `experiments/test33/{config.yaml,experiment.log}`.
+  Źródło: CSV (`gpu`, `epochs_logged`, `expert_epochs_logged`, `thr_*`, `min_region_size`), `docs/EXPERIMENTS.md` (test19, test26, test29), `git show 4657305:experiments/test{9,10,11-gold,13,14,18}/{config,eval}.py`, `experiments/test32/{config.yaml,experiment.log}`, `experiments/test33/{config.yaml,experiment.log}`, `experiments/test34/test/config.yaml`, `experiments/test34/experts/*/experiment.log`.
 
 - [ ] **K-20** · NOWE, I-21 · L309: `pochodzą z~późniejszych warstw enkodera (\textbf{indeksy 6 lub 7})` → wstaw (MiT-B2 ma etapy po 3, 4, 6 i 3 bloki, więc 6 i 7 to środek enkodera):
 
@@ -260,14 +261,16 @@ BENCH = `docs/results/benchmarks.csv`, CNN = `docs/results/cnn_eryk_experiments.
 - [ ] **K-27** · I-14 · L362: `Model optymalny wykorzystuje kontekst 2.5D oraz funkcję kosztu Tversky Loss.` → wstaw:
 
   ```latex
-  Najwyższe wartości mIoU i~mDice wśród modeli transformerowych uzyskał Test~11-gold (0,7529 i~0,8521), pochodzący z~wcześniejszej wersji potoku i~nieodtworzony w~bieżącej. Najwyższe łączne wartości w~bieżącym potoku ma hybryda z~Testu~26 z~filtrem 3D (0,7239 i~0,8310), jednak w~ocenie per pacjent jej przewaga nad Testem~24 nie jest rozstrzygnięta (podrozdział~\ref{sec:scanners}). Ustawienia przebiegów zebrano w~tabeli~\ref{tab:run_settings}.
+  Najwyższe wartości mIoU i~mDice wśród modeli transformerowych uzyskał Test~11-gold (0,7529 i~0,8521), pochodzący z~wcześniejszej wersji potoku i~nieodtworzony w~bieżącej. W~bieżącym potoku łączne mIoU i~mDice hybrydy z~Testu~26 z~filtrem 3D wyniosły 0,7239 i~0,8310, a~trzech ekspertów binarnych z~Testu~34 w~ustalonym z~góry wariancie głównym 0,7282 i~0,8324. W~ocenie per pacjent żaden z~tych układów nie ma jednak rozstrzygniętej przewagi nad pojedynczym modelem wieloklasowym z~Testu~20 (podrozdział~\ref{sec:experts}), dlatego nie wskazano najlepszego modelu bieżącego potoku. Ustawienia przebiegów zebrano w~tabeli~\ref{tab:run_settings}.
   ```
 
-  Źródło: CSV, `experiments/reproduction_rtx3060/test26-calibrated/metrics.yaml`.
+  Źródło: CSV, `experiments/reproduction_rtx3060/test26-calibrated/metrics.yaml`, `docs/results/three_experts_test.md`.
 
 - [ ] **K-28** · I-05, I-08, I-12, I-14, I-16, I-28 · Tab. 5.1. L373: `\textbf{U-Net ResNet34} & \textbf{Wagi dynamiczne, CLAHE, TTA}`, L385: `Baseline referencyjny (Test 19)`, L394: `Single-slice Baseline (Test 9)` (Test 9 miał `USE_25D = True`), L389: `\textbf{0,7331} & \textbf{0,8385} & \textbf{0,7634}` (DSC skalibrowanego Testu 26 bez pokrycia w plikach) → zamień L368–L397 na:
 
   ```latex
+      \scriptsize
+      \setlength{\tabcolsep}{2.5pt}
       \begin{tabularx}{\textwidth}{lXccccccc}
           \toprule
           Metoda & Opis & mIoU & mDice & $\text{mIoU}_3$ & $\text{mDSC}_3$ & $\text{DSC}_{\text{IRF}}$ & $\text{DSC}_{\text{SRF}}$ & $\text{DSC}_{\text{PED}}$ \\
@@ -297,6 +300,9 @@ BENCH = `docs/results/benchmarks.csv`, CNN = `docs/results/cnn_eryk_experiments.
           Hybryda B2 + B0 & Test 24 + ekspert IRF (Test 26) & 0,7233 & 0,8306 & 0,6392 & 0,7783 & 0,7331 & 0,8383 & 0,7634 \\
           Hybryda B2 + B0 & Test 26 + filtr 3D & 0,7239 & 0,8310 & 0,6399 & 0,7787 & 0,7319 & 0,8387 & 0,7656 \\
           Hybryda B2 + B0 & Test 19 + ekspert IRF (Test 29) & 0,7142 & 0,8238 & 0,6274 & 0,7693 & 0,7224 & 0,8318 & 0,7537 \\
+          3 $\times$ SegFormer-B0 & eksperci IRF, SRF, PED po kalibracji (Test 34) & 0,7282 & 0,8324 & 0,6447 & 0,7801 & 0,7041 & 0,8697 & 0,7664 \\
+          B2 + 3 $\times$ B0 & Test 34, średnia z~Testem 24 & 0,7363 & 0,8394 & 0,6560 & 0,7897 & 0,7161 & 0,8535 & 0,7994 \\
+          3 $\times$ SegFormer-B0 & Test 34 bez kalibracji (ablacja) & 0,7396 & 0,8417 & 0,6603 & 0,7927 & 0,7398 & 0,8701 & 0,7682 \\
           RETFound ViT-L/16 & LoRA + gałąź detali, 25 epok (Test 27) & 0,6868 & 0,8023 & 0,5931 & 0,7418 & 0,6623 & 0,8049 & 0,7583 \\
           RETFound ViT-L/16 & LoRA + gałąź detali, 80 epok (Test 21) & 0,6744 & 0,7936 & 0,5764 & 0,7302 & 0,6767 & 0,7595 & 0,7544 \\
           RETFound ViT-L/16 & LoRA bez gałęzi detali (Test 30) & 0,6057 & 0,7333 & 0,4889 & 0,6519 & 0,5480 & 0,7446 & 0,6632 \\
@@ -307,7 +313,8 @@ BENCH = `docs/results/benchmarks.csv`, CNN = `docs/results/cnn_eryk_experiments.
       \end{tabularx}
   ```
 
-  Źródło: CSV, `experiments/test32/metrics.yaml`, `experiments/test33/metrics.yaml`, `experiments/reproduction_rtx3060/test26-calibrated/metrics.yaml` (wiersz „Test 26 + filtr 3D”), CNN (A01, A02, A12, A06, A15; `docs/results/cnn_vs_transformer.md` §3). Średnie 3-klasowe modeli transformerowych obliczone z kolumn per klasa.
+  Nie pogrubiaj wierszy Testu 34 i nie nazywaj ich najlepszym modelem: wynik per pacjent jest nierozstrzygnięty, a wariant bez kalibracji to ablacja.
+  Źródło: CSV, `experiments/test32/metrics.yaml`, `experiments/test33/metrics.yaml`, `experiments/test34/test/*/metrics.yaml`, `experiments/reproduction_rtx3060/test26-calibrated/metrics.yaml` (wiersz „Test 26 + filtr 3D”), CNN (A01, A02, A12, A06, A15; `docs/results/cnn_vs_transformer.md` §3). Średnie 3-klasowe modeli transformerowych obliczone z kolumn per klasa.
   - [ ] Przed wklejeniem: zgoda Eryka na zamianę dotychczasowych ośmiu wierszy CNN (B-01).
 
 - [ ] **K-29** · I-13 · nowa podsekcja po tekście Testu 28, czyli po L403: `ponieważ wizualizator obsługuje wyłącznie enkoder SegFormer.`:
@@ -509,10 +516,10 @@ BENCH = `docs/results/benchmarks.csv`, CNN = `docs/results/cnn_eryk_experiments.
 - [ ] **K-50** · I-30, NOWE (rekord IRF) · L513: `wewnątrzsiatkowkowym` → `wewnątrzsiatkówkowym`; L513: `do rekordowej wartości \textbf{0,7331} (+6,33\% bezwzględnego zysku), ustanawiając nowy punkt odniesienia dla całego projektu` → wstaw (wyższy DSC IRF mają m.in. test2 0,7566, test11-gold 0,7483, U-Net A01 0,7520):
 
   ```latex
-  do 0,7331 (wzrost o~6,33~punktu procentowego), czyli najwyższej wartości wśród modeli ocenionych w~bieżącym potoku. Nie przekracza ona wyniku Testu~11-gold (0,7483). W~ocenie per pacjent (wariant z~filtrem 3D) zysk nie jest rozstrzygnięty: średnia różnica Dice płynu wynosi $+0{,}0175$, a~jej 95-procentowy przedział ufności od $-0{,}0323$ do $+0{,}0689$ (podrozdział~\ref{sec:scanners})
+  do 0,7331 (wzrost o~6,33~punktu procentowego), czyli najwyższej wartości wśród hybryd z~jednym ekspertem IRF. Nie przekracza ona wyniku Testu~11-gold (0,7483). Wynik zależy też od progu i~czyszczenia masek: ten sam ekspert uzyskał w~Teście~34 0,7041 po kalibracji i~0,7398 bez niej. W~ocenie per pacjent (wariant z~filtrem 3D) zysk nie jest rozstrzygnięty: średnia różnica Dice płynu wynosi $+0{,}0175$, a~jej 95-procentowy przedział ufności od $-0{,}0323$ do $+0{,}0689$ (podrozdział~\ref{sec:scanners})
   ```
 
-  Źródło: CSV, CNN.
+  Źródło: CSV, CNN, `experiments/test34/test/{calibrated,raw}/metrics.yaml`.
 
 - [ ] **K-51** · I-13 · L594: `oraz wstępną walidację architektury SwinUNETR na standaryzowanym zbiorze danych RETOUCH.\@` → wstaw:
 
@@ -533,17 +540,18 @@ BENCH = `docs/results/benchmarks.csv`, CNN = `docs/results/cnn_eryk_experiments.
   ```latex
    \item \textbf{Kontekst przestrzenny:} Podejście 2.5D zastosowano w~większości modeli jako decyzję projektową, ale jego korzyści nie potwierdzono. W~ablacji (Test~33 wobec Testu~20) średnia różnica Dice płynu na pacjenta (2D minus 2.5D) wyniosła $-0{,}0304$, a~jej 95-procentowy przedział ufności od $-0{,}0970$ do $+0{,}0205$ zawiera zero (7~pacjentów, po jednym treningu na wariant), więc wynik jest nierozstrzygnięty. Nie potwierdzono też korzyści dla klasy SRF: jej łączne DSC było bez sąsiednich przekrojów wyższe (0,8370 wobec 0,8280). Natywny model 3D (SwinUNETR) nie poprawił wyników. Wpływ kontekstu wolumetrycznego pozostaje otwarty.
    \item \textbf{Skala architektury:} SegFormer-B3 nie przewyższył wariantu B2 (mIoU 0,7109 wobec 0,7125), dlatego przy 56~pacjentach treningowych wybrano mniejszy model B2.
-   \item \textbf{Zespoły hybrydowe i~filtracja 3D:} Ekspert binarny IRF podniósł łączne DSC klasy IRF z~0,6698 do 0,7331, a~hybryda (Test~26) uzyskała najwyższe łączne mIoU w~bieżącym potoku (0,7233; 0,7239 z~filtrem 3D). Średni zysk na pacjenta względem modelu bazowego nie jest jednak rozstrzygnięty ($+0{,}0175$; 95-procentowy przedział ufności od $-0{,}0323$ do $+0{,}0689$; 7~pacjentów), więc przewagi hybrydy nie potwierdzono. Filtr obniżył HD95 klasy SRF o~8,04~px. Najwyższe mIoU spośród wszystkich transformerów (0,7529) ma Test~11-gold z~wcześniejszej wersji potoku.
+   \item \textbf{Zespoły hybrydowe i~filtracja 3D:} Ekspert binarny IRF podniósł łączne DSC klasy IRF z~0,6698 do 0,7331, a~łączne mIoU z~0,7035 do 0,7233 (Test~26; 0,7239 z~filtrem 3D). Średni zysk na pacjenta względem modelu bazowego nie jest jednak rozstrzygnięty ($+0{,}0175$; 95-procentowy przedział ufności od $-0{,}0323$ do $+0{,}0689$; 7~pacjentów), więc przewagi hybrydy nie potwierdzono. Filtr obniżył HD95 klasy SRF o~8,04~px. Najwyższe mIoU spośród wszystkich transformerów (0,7529) ma Test~11-gold z~wcześniejszej wersji potoku.
+   \item \textbf{Eksperci binarni zamiast modelu wieloklasowego:} Nie wykazano, że trzy osobne modele binarne (Test~34) są lepsze od jednego modelu wieloklasowego (Test~20). Średnia różnica Dice płynu na pacjenta wyniosła $-0{,}0126$, a~jej 95-procentowy przedział ufności od $-0{,}0844$ do $+0{,}0607$ zawiera zero, więc wynik jest nierozstrzygnięty i~nie dowodzi też, że eksperci są gorsi. Eksperci prawie nigdy nie zgłaszali tego samego piksela (0,0054\% pikseli zgłoszonych jako płyn), dlatego o~wyniku decydują sami eksperci i~próg pewności, a~nie reguła łączenia.
   ```
 
-  Źródło: CSV (test11-gold, test17-standalone, test20, test24, test26, test33), `experiments/reproduction_rtx3060/test26-calibrated/metrics.yaml`, `docs/results/ablation_2d_test.md`.
+  Źródło: CSV (test11-gold, test17-standalone, test20, test24, test26, test33), `experiments/reproduction_rtx3060/test26-calibrated/metrics.yaml`, `docs/results/ablation_2d_test.md`, `docs/results/three_experts_test.md`, `experiments/test34/test/calibrated/overlap.yaml`.
 
 - [ ] **K-53** · I-17, I-13, I-20, NOWE (przedtrenowanie) · kierunki dalszych prac. L610: `\textbf{1,6 miliona nieetykietowanych tomogramów OCT siatkówki}`, L610: `Pełna ocena wymaga dłuższego treningu (próba trwała 25 z~planowanych 80 epok)`, L611: `Dalsza optymalizacja pamięciowa architektury SwinUNETR 3D`, L612: `jest około 4,4 razy wolniejszy w~przejściu w~przód (175,84 wobec 39,89~ms)` → zamień L610–L612:
 
   ```latex
    \item \textbf{Modele fundamentalne (RETFound-OCT):} Ograniczeniem badań była niewielka liczba pacjentów treningowych (56). Zbadano więc model RETFound-OCT~\cite{zhou2023retfound}, przedtrenowany metodą maskowanego autokodowania (MAE) na 736\,442 nieetykietowanych skanach OCT i~dostosowany adapterami LoRA~\cite{hu2021lora}. Nie potwierdzono oczekiwanej przewagi: po 25~epokach uzyskano mIoU 0,6868, po 80~epokach 0,6744, wobec 0,7125 dla SegFormer-B2 (Test~20). Dalsze badania mogłyby objąć inny harmonogram szybkości uczenia oraz zbieżne, 80-epokowe ablacje gałęzi detali i~zamrożonego enkodera.
    \item \textbf{Natywna segmentacja wolumetryczna 3D:} Wytrenowany SwinUNETR 3D (mIoU 0,5695) ustępuje modelom SegFormer-B2 z~wejściem 2.5D (Test~20: 0,7125) i~2D (Test~33: 0,7203). Kierunkiem dalszych prac jest trening w~wyższej rozdzielczości niż $256 \times 256$ i~na większej liczbie wolumenów.
-   \item \textbf{Systemy hybrydowe:} Ekspert IRF podniósł łączne DSC klasy IRF zarówno dla bazy SegFormer-B2 (Test~26), jak i~RETFound-OCT (Test~28: mIoU 0,7096). Dla bazy SegFormer-B2 zysk per pacjent nie jest rozstrzygnięty, a~Testu~28 nie oceniono w~ten sposób, dlatego potrzebna jest ocena na większej liczbie pacjentów. Baza RETFound jest jednak ok.~5,1 razy wolniejsza w~przejściu w~przód (150,55 wobec 29,52~ms na RTX~3060). Otwarte pozostaje połączenie modelu konwolucyjnego z~transformerowym.
+   \item \textbf{Systemy hybrydowe:} Ekspert IRF podniósł łączne DSC klasy IRF zarówno dla bazy SegFormer-B2 (Test~26), jak i~RETFound-OCT (Test~28: mIoU 0,7096). Dla bazy SegFormer-B2 zysk per pacjent nie jest rozstrzygnięty, a~Testu~28 nie oceniono w~ten sposób. Zastąpienie modelu wieloklasowego trzema ekspertami binarnymi (Test~34) i~uśrednienie ich z~modelem bazowym także nie dało rozstrzygniętej poprawy. Dalsze prace powinny objąć ocenę na większej liczbie pacjentów, powtórzenia z~różnymi ziarnami losowymi, porównanie modeli o~zbliżonej liczbie parametrów oraz dobór progu pod kątem Dice na danych niezależnych od zbioru testowego. Baza RETFound jest jednak ok.~5,1 razy wolniejsza w~przejściu w~przód (150,55 wobec 29,52~ms na RTX~3060). Otwarte pozostaje połączenie modelu konwolucyjnego z~transformerowym.
   ```
 
   Źródło: CSV, BENCH, `experiments/test32/metrics.yaml`; 736 442 OCT (1,6 mln to łącznie zdjęcia dna oka i OCT): <https://pmc.ncbi.nlm.nih.gov/articles/PMC10550819/>.
@@ -568,7 +576,7 @@ Wspólne źródło: `docs/results/scanner_comparison_test.md`, `docs/EXPERIMENTS
 - [ ] **K-59** · NOWE (najlepszy model, ekspert) · L403: `ustępuje najlepszemu zespołowi opartemu na SegFormer-B2` → wstaw `ustępuje zespołowi opartemu na SegFormer-B2`; L403: `Jakość segmentacji IRF wynika zatem z~wyspecjalizowanego eksperta, a~nie z~modelu bazowego.` → wstaw:
 
   ```latex
-  Obie hybrydy korzystają z~tego samego eksperta, co tłumaczy zbliżone łączne wartości $\text{DSC}_{\text{IRF}}$. Są to wartości liczone po wszystkich pikselach zbioru testowego; Testu~28 nie oceniono per pacjent.
+  Obie hybrydy korzystają z~tego samego eksperta i~tego samego progu 0,25, co tłumaczy zbliżone łączne wartości $\text{DSC}_{\text{IRF}}$. Są to wartości liczone po wszystkich pikselach zbioru testowego; Testu~28 nie oceniono per pacjent.
   ```
 
 - [ ] **K-60** · NOWE (najlepszy model) · L463: `Stanowi optymalny kompromis pomiędzy głębokością reprezentacji semantycznej a~szybkością obliczeń.` → wstaw:
@@ -641,7 +649,52 @@ Wspólne źródło: `docs/results/ablation_2d_test.md`, `docs/EXPERIMENTS.md` �
   Modele 2.5D generują sporadyczne, izolowane artefakty segmentacji
   ```
 
+### Trzej eksperci binarni (Test 34, 2026-12-26)
+
+Zmienione po tym teście: K-14 (L275), K-17 (L292), K-19 (tabela ustawień), K-27 (L362), K-28 (Tab. 5.1), K-50 (L513), K-52 (L603, nowy punkt), K-53 (L612), K-59 (L403). Poprzednie wersje K-27, K-50 i K-52 podawały hybrydę z Testu 26 jako najwyższy wynik bieżącego potoku; to już nieprawda.
+Bez zmian wystarczają: K-26, K-44 i K-51 (dotyczą Testu 11-gold), K-61 (zakres dla hybrydy), K-63 i K-64 (L510, L511, L513).
+Wspólne źródło: `docs/results/three_experts_test.md`, `docs/EXPERIMENTS.md` „test34”. Odwołanie `sec:experts` wymaga wklejenia podrozdziału z części 2, rozdz. 5.
+
+- [ ] **K-68** · NOWE (odejście od modelu wieloklasowego) · L511: `stało się bezpośrednią motywacją do odejścia od paradygmatu monolitycznego modelu wieloklasowego.` → wstaw (dalszy ciąg linii zmienia K-63):
+
+  ```latex
+  było motywacją do sprawdzenia osobnych modeli binarnych. Wyniki nie rozstrzygają, czy takie modele mogą zastąpić model wieloklasowy (podrozdział~\ref{sec:experts}).
+  ```
+
+- [ ] **K-69** · NOWE (rola MiT-B0) · L462: `Taka charakterystyka predestynuje ten wariant do roli wyspecjalizowanego, pomocniczego modelu eksperckiego.` → wstaw:
+
+  ```latex
+  W~pracy użyto tego wariantu jako eksperta binarnego. Przewagi układów z~ekspertami nad pojedynczym modelem wieloklasowym nie potwierdzono (podrozdział~\ref{sec:experts}).
+  ```
+
 ### Bibliografia (`docs/thesis/bibliografia.bib`)
+
+- [ ] **K-70** · NOWE · kalibracja Platta (podrozdział `sec:experts`): dodaj dwa wpisy:
+
+  ```bibtex
+  @incollection{platt2000probabilities,
+    title={Probabilities for {SV} Machines},
+    author={Platt, John C.},
+    booktitle={Advances in Large-Margin Classifiers},
+    publisher={The MIT Press},
+    pages={61--74},
+    year={2000},
+    doi={10.7551/mitpress/1113.003.0008}
+  }
+
+  @article{mehrtash2020calibration,
+    title={Confidence Calibration and Predictive Uncertainty Estimation for Deep Medical Image Segmentation},
+    author={Mehrtash, Alireza and Wells, William M. and Tempany, Clare M. and Abolmaesumi, Purang and Kapur, Tina},
+    journal={IEEE Transactions on Medical Imaging},
+    volume={39},
+    number={12},
+    pages={3868--3878},
+    year={2020},
+    doi={10.1109/TMI.2020.3006437}
+  }
+  ```
+
+  Źródło: rekordy Crossref obu DOI.
 
 - [ ] **K-54** · I-23 · wpis `hatamizadeh2022swinunetr` ma złe miejsce i strony (l. 50–56: „WACV”, „574–584”). Zamień go i dodaj wpis `tang2022swin`:
 
@@ -691,6 +744,7 @@ Po każdym rozdziale skompiluj pracę i zapisz liczbę stron: rozdz. 2 ___ · 3 
 - [ ] **Streszczenie i abstract**
   - cel, dane (RETOUCH, podział 56/7/7), porównywane rodziny modeli
   - główny wynik: SegFormer-B2 i U-Net ResNet34 bez rozstrzygniętej przewagi, SwinUNETR 3D wyraźnie słabszy
+  - trzej eksperci binarni zamiast modelu wieloklasowego: wynik nierozstrzygnięty
   - słowa kluczowe po polsku i angielsku
   - źródło: K-28, K-51
 - [ ] **Wykaz skrótów**
@@ -703,6 +757,7 @@ Po każdym rozdziale skompiluj pracę i zapisz liczbę stron: rozdz. 2 ___ · 3 
   - kontekst globalny pomaga w SRF i PED, cechy lokalne w IRF
   - większy model i przedtrenowanie na OCT poprawiają wynik przy małym zbiorze
   - model 3D korzysta z ciągłości między przekrojami
+  - trzy osobne modele binarne mogą zastąpić jeden model wieloklasowy (Test 34: nierozstrzygnięte)
   - źródło: `docs/source/plan_pracy_OCT_segmentacja.docx` §6, `docs/results/cnn_vs_transformer.md` §1
 - [ ] **Podział pracy między autorów**
   - które rozdziały i eksperymenty są czyje; po odpowiedzi promotora
@@ -770,6 +825,7 @@ Po każdym rozdziale skompiluj pracę i zapisz liczbę stron: rozdz. 2 ___ · 3 
   - model binarny MiT-B0, wagi 1:8, Tversky 0,3/0,7
   - 14 wariantów łączenia, reguła wyboru na walidacji, jednorazowa ocena testowa
   - filtr spójności 3D (przenieść opis algorytmu z §6.3)
+  - eksperci SRF i PED oraz kalibracja Platta: opis metody jest w gotowym podrozdziale „Trzej eksperci binarni” (rozdz. 5)
   - źródło: `docs/METHODS.md` §4, `configs/irf_expert.yaml`, `experiments/test26/sweep.yaml`, `experiments/test29/sweep.yaml`
 
 ### Rozdział 5
@@ -887,6 +943,94 @@ Po każdym rozdziale skompiluj pracę i zapisz liczbę stron: rozdz. 2 ___ · 3 
   - bez pacjenta 041 średnia różnica wynosi −0,0014; to obliczenie post hoc, nie używać go jako dowodu równoważności
   - nie tłumaczyć wyniku odstępem między przekrojami (Spectralis: 49 przekrojów na wolumen): tego nie sprawdzano
   - źródło: `docs/results/ablation_2d_test.md`, `docs/results/ablation_2d_*_test.csv`, `docs/results/patient_counts_{test20,test33}_std_test.csv`, `experiments/test{20,33}/metrics.yaml`, ADR 0014 i 0015
+- [ ] **Trzej eksperci binarni bez modelu bazowego** (gotowe do wklejenia, po podrozdziale „Ablacja 2D kontra 2.5D”)
+
+  ```latex
+  \subsection{Trzej eksperci binarni bez modelu bazowego (Test 34)}
+  \label{sec:experts}
+  W~Teście~34 sprawdzono, czy trzy osobne modele binarne mogą zastąpić jeden model wieloklasowy. Każdy ekspert to SegFormer MiT-B0 z~wejściem 2.5D, który rozróżnia tło i~jeden rodzaj płynu. Eksperta IRF przejęto bez zmian z~Testu~26 (strata Focal i~Tversky, karta Tesla~P100). Ekspertów SRF i~PED wytrenowano na karcie RTX~3060 przez 60~epok, z~sumą straty Dice i~entropii krzyżowej o~wagach po 0,5. Najlepsze walidacyjne mIoU, liczone dla tła i~danego płynu, wyniosło 0,8736 (SRF, epoka~42) i~0,8862 (PED, epoka~35).
+
+  Ekspertów uczono osobno i~z~różnymi funkcjami straty, a~sieci segmentacyjne uczone stratą Dice bywają źle skalibrowane~\cite{mehrtash2020calibration}. Pewność każdego eksperta przekształcono więc metodą Platta~\cite{platt2000probabilities}:
+  \begin{equation}
+      q_c = \sigma\left(a_c \ln\frac{p_c}{1-p_c} + b_c\right), \qquad \sigma(z) = \frac{1}{1+e^{-z}},
+      \label{eq:platt}
+  \end{equation}
+  gdzie $p_c$ to prawdopodobieństwo płynu $c$ po uśrednieniu logitów TTA, a~$q_c$ pewność skalibrowana. Parametry dopasowano na siedmiu pacjentach walidacyjnych przez minimalizację ujemnej log-wiarygodności i~zamrożono przed oceną testową: $a = 0{,}5075$ i~$b = -1{,}3913$ dla IRF, $a = 0{,}5188$ i~$b = -0{,}3935$ dla SRF oraz $a = 0{,}4482$ i~$b = -1{,}3294$ dla PED. Klasę piksela wyznacza reguła najwyższej pewności:
+  \begin{equation}
+      \hat{y} =
+      \begin{cases}
+          \arg\max_{c} q_c, & \text{gdy } \max_{c} q_c \geq 0{,}5, \\
+          0 \text{ (tło)}, & \text{w~przeciwnym razie,}
+      \end{cases}
+      \qquad c \in \{\text{IRF}, \text{SRF}, \text{PED}\}.
+      \label{eq:fusion}
+  \end{equation}
+  Czyszczenie masek jest takie samo jak w~Teście~26 z~filtrem 3D. Tamten wariant bywa nazywany skalibrowanym, ale dotyczy to doboru post-processingu, a~nie kalibracji prawdopodobieństw.
+
+  Wariant główny (kalibracja i~reguła~\eqref{eq:fusion}) uzupełniają dwa inne: wariant drugorzędny, w~którym $q_c$ zastąpiono średnią z~$q_c$ i~prawdopodobieństwa modelu bazowego z~Testu~24, oraz ablacja z~surową pewnością $p_c$ zamiast $q_c$. Warianty, miarę i~kryterium sukcesu z~podrozdziału~\ref{sec:scanners} ustalono przed poznaniem wyników, a~punktem odniesienia był Test~20 z~tym samym czyszczeniem masek. Ocenę testową wykonano raz.
+
+  \begin{table}[htbp]
+      \centering
+      \footnotesize
+      \setlength{\tabcolsep}{2pt}
+      \caption{Trzej eksperci binarni na zbiorze testowym. Wszystkie wiersze mają to samo czyszczenie masek, dlatego wynik Testu~20 różni się od podanego w~tabeli~\ref{tab:results_all}. mIoU i~mDice policzono łącznie po wszystkich pikselach dla czterech klas, z~tłem. Dice płynu to średnia po siedmiu pacjentach. Wariant główny to eksperci z~kalibracją, a~wariant bez kalibracji to ablacja. Dwie ostatnie kolumny to różnice Dice płynu z~95-procentowymi przedziałami ufności; T26 oznacza Test~26 z~filtrem 3D. Dla ablacji nie podano różnicy względem T26.}
+      \label{tab:experts_modes}
+      \begin{tabular}{lccccc}
+          \toprule
+          Układ & mIoU & mDice & Dice płynu & Wobec T20 & Wobec T26 \\
+          \midrule
+          Test 20 & 0,7132 & 0,8225 & 0,6176 & -- & -- \\
+          Test 26 z~filtrem 3D & 0,7239 & 0,8310 & 0,6122 & \shortstack{$-0{,}0054$ \\ $[-0{,}0687;\ +0{,}0461]$} & -- \\
+          \midrule
+          Eksperci, kalibracja & 0,7282 & 0,8324 & 0,6050 & \shortstack{$-0{,}0126$ \\ $[-0{,}0844;\ +0{,}0607]$} & \shortstack{$-0{,}0072$ \\ $[-0{,}0477;\ +0{,}0294]$} \\
+          Eksperci i~Test 24, średnia & 0,7363 & 0,8394 & 0,6174 & \shortstack{$-0{,}0002$ \\ $[-0{,}0616;\ +0{,}0418]$} & \shortstack{$+0{,}0052$ \\ $[-0{,}0159;\ +0{,}0229]$} \\
+          Eksperci bez kalibracji & 0,7396 & 0,8417 & 0,6226 & \shortstack{$+0{,}0050$ \\ $[-0{,}0646;\ +0{,}0665]$} & -- \\
+          \bottomrule
+      \end{tabular}
+  \end{table}
+
+  \begin{table}[htbp]
+      \centering
+      \footnotesize
+      \setlength{\tabcolsep}{4pt}
+      \caption{Dice płynu na pacjenta testowego. T26 oznacza Test~26 z~filtrem 3D. Różnica to wariant główny (kalibracja) minus Test~20, obliczona z~wartości niezaokrąglonych.}
+      \label{tab:experts_patients}
+      \begin{tabular}{llcccccc}
+          \toprule
+          & & & & \multicolumn{3}{c}{Eksperci (Test 34)} & \\
+          \cmidrule(lr){5-7}
+          Aparat & Pacjent & T20 & T26 & kalibracja & średnia z~T24 & bez kalibracji & Różnica \\
+          \midrule
+          Cirrus & 007 & 0,5900 & 0,6947 & 0,7492 & 0,6453 & 0,7279 & $+0{,}1592$ \\
+          Cirrus & 008 & 0,8364 & 0,8492 & 0,8000 & 0,8472 & 0,8437 & $-0{,}0364$ \\
+          Cirrus & 020 & 0,7481 & 0,7542 & 0,8045 & 0,7931 & 0,8146 & $+0{,}0564$ \\
+          Spectralis & 034 & 0,6328 & 0,6577 & 0,5612 & 0,6899 & 0,6575 & $-0{,}0716$ \\
+          Spectralis & 041 & 0,1692 & 0,0000 & 0,0000 & 0,0000 & 0,0000 & $-0{,}1692$ \\
+          Topcon & 057 & 0,8404 & 0,8232 & 0,7882 & 0,8300 & 0,7902 & $-0{,}0522$ \\
+          Topcon & 062 & 0,5059 & 0,5064 & 0,5316 & 0,5164 & 0,5241 & $+0{,}0257$ \\
+          \midrule
+          \multicolumn{2}{l}{Średnia ($n=7$)} & 0,6176 & 0,6122 & 0,6050 & 0,6174 & 0,6226 & $-0{,}0126$ \\
+          \bottomrule
+      \end{tabular}
+  \end{table}
+
+  Kryterium sukcesu nie zostało spełnione, a~wynik jest nierozstrzygnięty. Średni Dice płynu na pacjenta był dla ekspertów o~0,0126 niższy niż dla Testu~20, ale 95-procentowy przedział ufności (od $-0{,}0844$ do $+0{,}0607$) zawiera zero (tabela~\ref{tab:experts_modes}). Nie wykazano więc przewagi ekspertów, ale nie dowiedziono też, że są gorsi. Przedziały dla pozostałych wariantów również zawierają zero. Łączne mIoU i~mDice są we wszystkich trzech wariantach wyższe niż w~Teście~20, jednak decydują o~nich pacjenci z~dużą ilością płynu i~nie były one kryterium. Z~tego powodu nie wskazano średniej z~Testem~24 ani wariantu bez kalibracji jako najlepszego modelu: byłby to wybór na zbiorze testowym.
+
+  Reguła najwyższej pewności prawie nigdy nie jest potrzebna, bo eksperci rzadko zgłaszają ten sam piksel. Przed czyszczeniem masek co najmniej dwóch skalibrowanych ekspertów wskazało 418 z~7\,763\,703 pikseli zgłoszonych jako płyn (0,0054\%), a~bez kalibracji 1919 z~9\,327\,893 (0,0206\%). W~żadnym z~tych pikseli nie wygrał ekspert IRF. O~wyniku decydują zatem sami eksperci i~próg pewności, a~nie sposób rozstrzygania sporów.
+
+  Kalibracja zmniejszyła oczekiwany błąd kalibracji (ang.~\textit{Expected Calibration Error}, ECE) 5,3~raza dla IRF, 3,7~raza dla SRF i~2,9~raza dla PED, lecz zmierzono to na tych samych pacjentach walidacyjnych, na których dopasowano parametry. Próg $q_c \geq 0{,}5$ odpowiada surowej pewności $\sigma(-b_c/a_c)$, czyli ok.~0,94 dla IRF, 0,68 dla SRF i~0,95 dla PED. Skalibrowani eksperci oznaczyli po czyszczeniu obszar równy 81\% powierzchni płynu w~maskach referencyjnych, a~bez kalibracji 97\%. Wariant bez kalibracji ma na zbiorze testowym wyższe wyniki łączne i~wyższą średnią na pacjenta, co jest zgodne z~działaniem ostrzejszego progu. Jest to jednak interpretacja, a~nie sprawdzona przyczyna. Dobrze skalibrowane prawdopodobieństwa nie oznaczają, że próg 0,5 jest najlepszy dla współczynnika Dice.
+
+  Wariant główny był lepszy od Testu~20 u~trzech pacjentów (007, 020 i~062), a~gorszy u~czterech (tabela~\ref{tab:experts_patients}). U~pacjenta 008 Dice klasy SRF spadł z~0,8522 do 0,5880. U~pacjenta 020 wzrósł dla PED (z~0,3719 do 0,4885) i~SRF (z~0,8398 do 0,8971), a~spadł dla IRF (z~0,6682 do 0,5180). Są to obserwacje pojedynczych pacjentów. U~pacjenta 041 ekspert IRF nie oznaczył żadnego piksela, a~wynik 0 jest taki sam jak w~Teście~26, w~którym użyto tego samego eksperta.
+
+  Na zbiorze walidacyjnym średnia ekspertów i~Testu~24 była lepsza od Testu~20 o~0,0312 (przedział od $+0{,}0185$ do $+0{,}0459$), ale na tych samych pacjentach wybierano punkty kontrolne i~dopasowano kalibrację. Oszacowanie to jest optymistyczne i~nie potwierdziło się na zbiorze testowym.
+
+  Wnioski ogranicza mała liczba pacjentów testowych: siedmiu, w~tym trzech z~SRF i~dwóch z~PED. Każdego eksperta wytrenowano jeden raz. Ekspert IRF powstał z~inną funkcją straty i~na innej karcie, a~jego wynik testowy był znany z~Testu~26. Trzy sieci MiT-B0 (ok.~3,7~mln parametrów każda) porównano z~jedną siecią MiT-B2 (27,35~mln) bez modelu kontrolnego o~zbliżonej liczbie parametrów. Różnica dotyczy więc dwóch gotowych układów, a~nie samego podziału zadania na klasy. Czasu wnioskowania trzech ekspertów nie zmierzono.
+  ```
+
+  - nie pisać „eksperci są gorsi” ani „eksperci poprawiają wynik łączny”, bez podania wyniku per pacjent
+  - na walidacji wariant z kalibracją ma wyższą średnią na pacjenta niż bez niej (+0,0379 wobec +0,0311), a niższe wyniki łączne (mIoU 0,7246 wobec 0,7283); przewagi braku kalibracji nie uogólniać
+  - mHD95 61,40 px (Test 26 z filtrem 3D: 72,71 px) nie jest dowodem lepszych granic: polityka `skip` pomija przekroje, w których klasa została całkiem przeoczona
+  - źródło: `docs/results/three_experts_test.md`, `docs/results/three_experts_val.md`, `docs/results/three_experts_*.csv`, `docs/results/patient_counts_{test20,test26}_cal_test.csv`, `experiments/test34/calibration_val/calibration.yaml`, `experiments/test34/test/*/{metrics.yaml,overlap.yaml,patient_counts.csv}`, ADR 0011–0014 i 0017
 - [ ] **Hybrydy na dwóch bazach**
   - Test 26 (baza 24) i Test 29 (baza 19), wybór `replace` na walidacji
   - zysk Testu 26 per pacjent nierozstrzygnięty (podrozdział „Wyniki per pacjent i per aparat”); Testu 29 tak nie oceniono
@@ -906,6 +1050,7 @@ Po każdym rozdziale skompiluj pracę i zapisz liczbę stron: rozdz. 2 ___ · 3 
   - źródło: `experiments/test20/failures/`, `experiments/test32/failures/`, siatki `predictions.png`
 - [ ] **Kiedy wygrywa transformer, a kiedy CNN**
   - SRF: U-Net A01 0,8681 wobec 0,8489 (Test 11-gold); PED: 0,8044 wobec 0,8220; IRF prawie równo
+  - SRF: trzej eksperci (Test 34) mają łączne DSC 0,8697, ale ok. 87% pikseli SRF pochodzi od jednego pacjenta; nie traktować tego jako przewagi nad CNN
   - różnice mieszczą się w skali losowości; brak testu per pacjent
   - źródło: `docs/results/cnn_vs_transformer.md` §1, §4
 - [ ] **Dlaczego SwinUNETR 3D wypadł słabiej**
@@ -921,8 +1066,9 @@ Po każdym rozdziale skompiluj pracę i zapisz liczbę stron: rozdz. 2 ___ · 3 
 ### Rozdział 7
 
 - [ ] **Ograniczenia badań**
-  - 7 pacjentów testowych, jedno ziarno; przedziały ufności tylko dla Testu 26 (skalibrowanego) wobec Testu 24 i Testu 33 (2D) wobec Testu 20, oba zawierają zero; wyniki per aparat opisowe (1–3 pacjentów w komórce)
+  - 7 pacjentów testowych, jedno ziarno; przedziały ufności na teście tylko dla Testu 26 (z filtrem 3D) wobec Testów 24 i 20, Testu 33 (2D) wobec Testu 20 i wariantów Testu 34 wobec Testów 20 i 26, wszystkie zawierają zero; wyniki per aparat opisowe (1–3 pacjentów w komórce)
   - korzyść z wejścia 2.5D niepotwierdzona: ablacja nierozstrzygnięta, po jednym treningu na wariant
+  - trzej eksperci binarni: wynik nierozstrzygnięty, bez kontroli liczby parametrów (3 × MiT-B0 wobec MiT-B2), jeden trening na eksperta
   - brak testu Spectralis → Cirrus; Test 11-gold nieodtworzony
   - HD95/ASD w pikselach; ablacje RETFound tylko 25 epok
   - nnU-Net, jeśli B-02 pozostanie otwarte
@@ -979,6 +1125,7 @@ Kolory w `predictions.png` i `failures/`: IRF błękitny, SRF żółty, PED ciem
 - [ ] **T-08** Czasy i VRAM na RTX 3060 → gotowa w K-34
 - [ ] **T-09** Dice per pacjent i per aparat → gotowe w części 2, rozdz. 5 „Wyniki per pacjent i per aparat”
 - [ ] **T-10** Ablacja 2D kontra 2.5D → gotowa w części 2, rozdz. 5 „Ablacja 2D kontra 2.5D”
+- [ ] **T-11** Trzej eksperci binarni: warianty i Dice per pacjent → gotowe w części 2, rozdz. 5 „Trzej eksperci binarni bez modelu bazowego”
 
 ---
 

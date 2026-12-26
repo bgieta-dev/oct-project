@@ -3,7 +3,7 @@
 ## [Unreleased]
 ### Changed
 - `docs/ROADMAP.md`, `docs/GAP_ANALYSIS.md`: remaining experiments reordered (scanner comparison, 2D ablation, SRF and PED experts, then Spectralis → Cirrus if time remains); experiments stop at the end of 2026-12-30.
-- `docs/ROADMAP.md` has one list of open items; `docs/GAP_ANALYSIS.md` closes P0-03b, P0-04, P1-05 and P2-09. Next free id `test34`.
+- `docs/ROADMAP.md` has one list of open items; `docs/GAP_ANALYSIS.md` closes P0-03b, P0-04, P1-05 and P2-09. The only GPU experiment left in the plan is the optional Spectralis → Cirrus test (P1-01). Next free id `test35`.
 - AI-oriented docs layout: `docs/INDEX.md`, `docs/knowledge/`, `docs/incidents/`, `docs/projects/`, `docs/templates/`; `AGENTS.md` points to the index. No existing file moved.
 
 ### Fixed
@@ -14,6 +14,7 @@
 - zueps: Tailscale `unattended` enabled (host dropped off the network after each reboot until a user logged in); GPU BSOD (`0x116`, nvlddmkm) mitigations (140 W limit, clock lock, TDR delay); see docs/INFRASTRUCTURE.md.
 
 ### Added
+- **test34, three binary experts without a base model** (`experiments/test34/`, `docs/results/three_experts_*`, `docs/EXPERIMENTS.md`, `docs/METHODS.md` §4): IRF expert of test26 plus new SRF and PED experts, Platt calibration, highest confidence wins. Mean fluid Dice per test patient, experts minus test20: -0.0126, 95% interval [-0.0844, +0.0607], 7 patients, inconclusive under ADR 0014; pooled mIoU 0.7282 / mDice 0.8324. `scripts/build_results_csv.py` lists the calibrated result. `docs/projects/thesis-worksheet.md` has the LaTeX subsection and corrections of thesis claims about the experts and the best model.
 - **test33, 2D vs 2.5D ablation** (`experiments/test33/`, `docs/results/ablation_2d_*`, `docs/EXPERIMENTS.md`): the test20 recipe with the centre slice repeated three times. Mean fluid Dice per test patient, 2D minus 2.5D: -0.0304, 95% interval [-0.0970, +0.0205], 7 patients, inconclusive under ADR 0014 and 0015; pooled mIoU 0.7203 / mDice 0.8277 against 0.7125 / 0.8220. `docs/projects/thesis-worksheet.md` has the LaTeX table, the discussion and corrections of thesis claims about 2.5D.
 - **Scanner comparison** (calibrated test26 vs test24, `docs/results/scanner_*`, `docs/results/patient_counts_*.csv`, `docs/EXPERIMENTS.md`): mean fluid Dice per test patient +0.0175, 95% interval [-0.0323, +0.0689], 7 patients, inconclusive under ADR 0014; no conclusion about scanner difficulty. `docs/projects/thesis-worksheet.md` has the LaTeX tables and corrections of thesis claims about the hybrid.
 - **Decision records 0011–0018** (`docs/decisions/`, Polish): design of the three binary experts without a base, the 2D vs 2.5D ablation and the scanner comparison, with the success criterion fixed before any test result. They replace parts of ADR 0004 and 0007 and refine 0006; ADR 0004 now states that test20 beats test24.

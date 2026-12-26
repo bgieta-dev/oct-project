@@ -1,0 +1,10 @@
+mode: base_average
+split: val
+threshold: 0.5
+fluid_pixels: 7509467
+contested_pixels: 0
+contested_share: 0.0
+contested_wins:
+  1: 0
+  2: 0
+  3: 0

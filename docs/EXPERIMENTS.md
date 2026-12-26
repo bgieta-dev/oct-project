@@ -1,11 +1,11 @@
 # Experiments
 
-Frozen history of the SegFormer / RETFound / SwinUNETR runs: `test2` … `test18` and `test19` … `test33` (plus
+Frozen history of the SegFormer / RETFound / SwinUNETR runs: `test2` … `test18` and `test19` … `test34` (plus
 `experiments/legacy_root/` with old root-level leftovers). Those snapshots are evidence: the older ones use the old
 flat imports and are **never edited or refactored**. They are excluded from ruff/pytest (`pyproject.toml`). Commit
 `0851b69` ("test19") removed `experiments/test2` … `test18` from the working tree; the last committed version of all of
 them is in commit `4657305` (`git show 4657305:experiments/test18/experiment.log`,
-`git checkout 4657305 -- experiments/test18`). Tracked now: `test19` … `test33`, `benchmarks/`, `reproduction_rtx3060/`, `legacy_root/` and the
+`git checkout 4657305 -- experiments/test18`). Tracked now: `test19` … `test34`, `benchmarks/`, `reproduction_rtx3060/`, `legacy_root/` and the
 `series_*.md` summaries.
 
 ## Numbering (chronological, since 2026-12-15)
@@ -14,7 +14,7 @@ Ids are assigned by the **start date of the run**, independent of the host: a hi
 Until 2026-12-15 the lab PC (zueps, RTX 3060) and the Tesla P100 numbered their runs independently, so `test19` …
 `test22` existed twice, and commit `c196a76` ("experiments_sync_test19-22_from_lab_pc") merged the lab runs into the
 directories of the P100 runs. The runs were separated and renumbered by date (`git mv` of the lab files, the P100 and
-June files restored from `c196a76^`; file contents were not edited; the next free id is `test34`):
+June files restored from `c196a76^`; file contents were not edited; the next free id is `test35`):
 
 | id | was | run | started | host | mIoU / mDice |
 |---|---|---|---|---|---|
@@ -33,6 +33,7 @@ June files restored from `c196a76^`; file contents were not edited; the next fre
 | test31 | — (new) | RETFound frozen encoder (LoRA rank 0), detail branch kept, 25 epochs (ablation) | 2026-12-17 | lab PC | 0.5801 / 0.7125 |
 | test32 | — (new) | SwinUNETR 3D, self-supervised pretrained encoder, 300 epochs | 2026-12-20 | lab PC | 0.5695 / 0.7009 |
 | test33 | — (new) | SegFormer-B2, 2D input: test20 recipe with the centre slice repeated three times (ablation) | 2026-12-25 | lab PC | 0.7203 / 0.8277 |
+| test34 | — (new) | Three binary MiT-B0 experts without a base: IRF of test26, new SRF and PED; Platt calibration, highest confidence wins | 2026-12-26 | lab PC | 0.7282 / 0.8324 |
 
 `test26-calibrated` (2026-11-02) is a post-processing calibration of test26 and has no id of its own. The full mapping
 (commits, run times, host run directories, checkpoint locations, notes) is `docs/results/test_numbering.csv`; per-record
@@ -55,7 +56,7 @@ provenance and the source of every number: `docs/results/all_experiments.csv` (r
 
 Final numbers come from the `experiment.log` of each run (the first log line names the original run directory and the
 GPU: the Windows lab machine for `test2` … `test23`, the Tesla P100 for `test24` … `test28`, zueps RTX 3060 for
-`test29` … `test33`). Column "original run" is
+`test29` … `test34`; the test34 numbers come from `test/calibrated/metrics.yaml`). Column "original run" is
 that run directory on the host (before the renumbering of 2026-12-15 its `_testN` suffix was the old id).
 
 | dir | original run | backbone | final mIoU / mDice |
@@ -93,6 +94,7 @@ that run directory on the host (before the renumbering of 2026-12-15 its `_testN
 | test31 | 2026-12-17_20-33-13_test31 | RETFound-OCT ViT-L/16 frozen encoder (LoRA rank 0, MiT-B0 detail branch kept), 25 epochs (ablation) | 0.5801 / 0.7125 |
 | test32 | 2026-12-20_00-00-06_swin-unetr-3d | SwinUNETR 3D (MONAI, `feature_size` 48, pretrained `model_swinvit.pt`), 300 epochs | 0.5695 / 0.7009 |
 | test33 | 2026-12-25_19-55-29_test33 | mit-b2, 2D input (centre slice repeated three times, `configs/base_2d.yaml`), 80 epochs (ablation of test20) | 0.7203 / 0.8277 |
+| test34 | 2026-12-26_08-12-25_srf_expert; 2026-12-26_11-33-28_ped_expert; outputs/three_experts/{calibration_val,test,val} | Three binary mit-b0 experts without a base (IRF of test26, new SRF and PED), Platt calibration, `configs/three_experts.yaml` | 0.7282 / 0.8324 (calibrated, the registered main result) |
 
 No checkpoint (`*.pth`) exists in this repository (they are gitignored). test11-gold, test18 and test19 can only be
 re-evaluated on the lab machine that holds them; the locations of all later checkpoints (zueps `outputs\runs\` and
@@ -296,7 +298,7 @@ Pipeline & Architecture:
 **Key Takeaways & Significance:**
 - **Best-of-Both-Worlds Performance:** Solves the multi-class trade-off by decoupling macro-lesion detection (SRF Dice 0.8383, PED Dice 0.7634 preserved exactly from test24) from micro-cystic IRF detection.
 - **Massive IRF Breakthrough:** IRF Dice jumped from 0.6698 (test24) to **0.7331** (+6.33% absolute) and IRF IoU rose to **0.5786** (+7.51% absolute). IRF predicted regions rose to 5.7 per slice (closest to 8.9 GT of all runs).
-- **New Project Milestone:** Overall mIoU reached **0.7233** and mDice reached **0.8306**, establishing the highest overall multi-class metric scores across all reproducible modern pipeline runs.
+- **New Project Milestone:** Overall mIoU reached **0.7233** and mDice reached **0.8306**, establishing the highest overall multi-class metric scores across all reproducible modern pipeline runs at that time (test34 is higher since 2026-12-26: 0.7282 / 0.8324).
 
 Artifacts committed in `experiments/test26/`: `metrics.yaml`, `sweep.yaml`, `predictions.png`, `expert/` snapshot (`best_model.pth` excluded), `expert_config.yaml`, `src/` snapshot.
 
@@ -323,8 +325,9 @@ Pipeline & Calibration Configuration:
   PED changes by -0.82 px, and IRF HD95 gets **worse** by 5.52 px (52.61 → 58.13).
 - IRF Dice drops slightly (0.7331 → 0.7319), so the 3D filter does not leave the expert output untouched; PED Dice rises
   (0.7634 → 0.7656).
-- Highest mIoU / mDice of the runs made with the current `octseg` package; test11-gold (old pipeline) stays higher
-  (0.7529 / 0.8521).
+- Highest pooled mIoU / mDice of the runs made with the current `octseg` package until test34 (0.7282 / 0.8324);
+  test11-gold (old pipeline) stays higher (0.7529 / 0.8521). The mean fluid Dice per test patient is not higher than that of
+  test20 with the same clean-up (-0.0054, 95% interval [-0.0687, +0.0461]).
 
 **Provenance and correction (2026-12-25):** the numbers above come from the re-evaluation on the RTX 3060,
 `experiments/reproduction_rtx3060/test26-calibrated/metrics.yaml` (HD95 policy `skip`). They agree with the uncommitted
@@ -633,6 +636,108 @@ Test split, fluid Dice per patient (share = part of all fluid reference pixels a
 Full tables: [ablation_2d_test.md](results/ablation_2d_test.md); unrounded values in
 `docs/results/ablation_2d_{patients,scanners,bootstrap}_test.csv`, pixel confusion matrices in
 `docs/results/patient_counts_{test20,test33}_std_test.csv`. These files are not written by `scripts/build_results_csv.py`.
+
+
+## test34 — Three binary experts without a base model (2026-12-26, zueps RTX 3060)
+
+Source: `experiments/test34/` (`experts/{srf,ped}/`: training, host checkout `3e0b80b`; `calibration_val/`; `test/` and `val/`:
+evaluation of three fusion modes; `report_*`: per-patient comparison). Recipes: `configs/three_experts.yaml`,
+`configs/{irf,srf,ped}_expert.yaml`. Design, fixed before the test:
+[ADR 0011](decisions/0011-trzej-eksperci-bez-bazy.md), [0012](decisions/0012-scalanie-kalibracja-platta.md),
+[0013](decisions/0013-trening-trzech-ekspertow.md), [0014](decisions/0014-jeden-dice-na-pacjenta.md) and
+[0017](decisions/0017-bez-kontroli-pojemnosci.md). The test evaluation ran once and nothing was changed after it.
+
+Each expert is a two-class SegFormer MiT-B0 (background and one fluid) with 2.5D input:
+
+| expert | training | loss | best validation mIoU (background and the fluid) |
+|---|---|---|---|
+| IRF | test26, P100, 60 epochs, not retrained | Focal (γ = 2, weights 1:8) + Tversky 0.3 / 0.7 | see test26 |
+| SRF | RTX 3060, 60 epochs, 3 h 21 min | Dice + cross-entropy | 0.8736 at epoch 42 |
+| PED | RTX 3060, 60 epochs, 3 h 19 min | Dice + cross-entropy | 0.8862 at epoch 35 |
+
+Peak training VRAM of SRF and PED: 6435 MB each. The checkpoints are on zueps, with a copy off the lab
+(`docs/INFRASTRUCTURE.md`).
+
+**Fusion.** Platt scaling turns the raw confidence p of an expert into q = sigmoid(a · logit(p) + b). An expert claims a pixel
+at q ≥ 0.5, the highest q wins, and an unclaimed pixel is background. The clean-up is that of the calibrated test26 (minimum
+region 12 px for IRF, 80 px for SRF and PED, 3D filter). The pairs (a, b) were fitted on the 7 validation patients and frozen:
+
+| expert | a | b | ECE before | ECE after | raw p that equals q = 0.5 |
+|---|---:|---:|---:|---:|---:|
+| IRF | 0.5075 | -1.3913 | 0.00328 | 0.00061 | 0.9394 |
+| SRF | 0.5188 | -0.3935 | 0.00157 | 0.00043 | 0.6810 |
+| PED | 0.4482 | -1.3294 | 0.00630 | 0.00218 | 0.9510 |
+
+ECE (expected calibration error) falls 2.9 to 5.3 times, but it is measured on the patients used for the fit.
+
+**Test split (674 slices), HD95 policy `skip`, calibrated experts:** mIoU **0.7282** | mDice **0.8324** | mHD95 **61.40 px** |
+mASD **13.14 px**
+
+| class | IoU | Dice | HD95 | ASD | regions GT / pred |
+|---|---|---|---|---|---|
+| IRF (1) | 0.5433 | 0.7041 | 66.37 | 4.61 | 8.9 / 5.0 |
+| SRF (2) | 0.7695 | 0.8697 | 43.27 | 15.29 | 1.3 / 1.4 |
+| PED (3) | 0.6212 | 0.7664 | 74.57 | 19.51 | 1.3 / 1.4 |
+
+**Result: inconclusive, the ADR 0014 criterion is not met.** The mean fluid Dice per patient is 0.6050 for the calibrated
+experts and 0.6176 for test20: **-0.0126, 95% interval [-0.0844, +0.0607]**, 7 patients. This does not show that experts are
+better, and it does not prove that they are worse.
+
+All modes on the test split. Every row uses the same clean-up, so test20 differs slightly from its published 0.7125 / 0.8220.
+Pooled scores come from the confusion matrix summed over all test pixels and are the mean of 4 classes with background:
+
+| model | pooled mIoU / mDice | fluid Dice per patient | minus test20 [95% interval] | minus calibrated test26 [95% interval] |
+|---|---|---:|---|---|
+| test20 | 0.7132 / 0.8225 | 0.6176 | — | — |
+| test26-calibrated | 0.7239 / 0.8310 | 0.6122 | -0.0054 [-0.0687, +0.0461] | — |
+| experts, calibrated (main) | 0.7282 / 0.8324 | 0.6050 | -0.0126 [-0.0844, +0.0607] | -0.0072 [-0.0477, +0.0294] |
+| base test24 and experts, mean 50/50 (secondary) | 0.7363 / 0.8394 | 0.6174 | -0.0002 [-0.0616, +0.0418] | +0.0052 [-0.0159, +0.0229] |
+| experts, raw confidence (ablation) | 0.7396 / 0.8417 | 0.6226 | +0.0050 [-0.0646, +0.0665] | not reported |
+
+**Do not quote the 50/50 mean or the raw mode as the new best model.** Neither meets the criterion, picking them now would be a
+choice on the test set, and raw was registered as an ablation. Pooled scores are higher for all three modes, but they are not
+the criterion and are dominated by patients with much fluid.
+
+Test split, fluid Dice per patient:
+
+| patient | test20 | test26-calibrated | experts, calibrated | 50/50 mean | experts, raw | calibrated minus test20 |
+|---|---:|---:|---:|---:|---:|---:|
+| Cirrus_TRAIN007 | 0.5900 | 0.6947 | 0.7492 | 0.6453 | 0.7279 | +0.1592 |
+| Cirrus_TRAIN008 | 0.8364 | 0.8492 | 0.8000 | 0.8472 | 0.8437 | -0.0364 |
+| Cirrus_TRAIN020 | 0.7481 | 0.7542 | 0.8045 | 0.7931 | 0.8146 | +0.0564 |
+| Spectralis_TRAIN034 | 0.6328 | 0.6577 | 0.5612 | 0.6899 | 0.6575 | -0.0716 |
+| Spectralis_TRAIN041 | 0.1692 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | -0.1692 |
+| Topcon_TRAIN057 | 0.8404 | 0.8232 | 0.7882 | 0.8300 | 0.7902 | -0.0522 |
+| Topcon_TRAIN062 | 0.5059 | 0.5064 | 0.5316 | 0.5164 | 0.5241 | +0.0257 |
+
+* **The rule "highest confidence wins" almost never acts.** Two or more calibrated experts claim the same pixel in 418 of
+  7,763,703 claimed fluid pixels (0.0054%, before clean-up); IRF wins none of them. For raw confidence it is 1919 of 9,327,893
+  (0.0206%). On validation the calibrated experts never overlap. The score is decided by the experts and the cutoff, not by the
+  rule or by a common confidence scale.
+* **Calibration mostly makes the cutoff stricter.** q ≥ 0.5 needs a raw confidence of about 0.94 for IRF, 0.68 for SRF and 0.95
+  for PED. After clean-up the calibrated experts mark 81% of the reference fluid area, raw 97%. Raw is also higher in the pooled
+  scores and in the point estimate on test. That fits the stricter cutoff, but this is an interpretation, not a tested cause. A
+  well calibrated confidence does not make 0.5 the best cutoff for Dice.
+* The calibrated experts are better than test20 on Cirrus_TRAIN007, Cirrus_TRAIN020 and Topcon_TRAIN062 and worse on the other
+  four. On Cirrus_TRAIN008 the SRF Dice falls from 0.8522 to 0.5880. On Cirrus_TRAIN020 PED rises from 0.3719 to 0.4885 and SRF
+  from 0.8398 to 0.8971, while IRF falls from 0.6682 to 0.5180. Single patients, descriptive.
+* Spectralis_TRAIN041 gets 0, as with test26: the IRF expert is the same and here it marks nothing.
+* mHD95 is lower than for test26-calibrated (61.40 against 72.71 px), but policy `skip` ignores slices where a class is missed
+  completely, so a model that marks less can gain.
+
+**Validation** (7 patients, minus test20): calibrated +0.0379 [-0.0342, +0.1028], 50/50 mean +0.0312 [+0.0185, +0.0459], raw
++0.0311 [-0.0366, +0.0899]. The interval of the 50/50 mean excludes 0, but the checkpoints and the calibration were chosen on
+these patients, so this is optimistic. The gain did not carry over to test.
+
+Limits: 7 test patients, SRF in 3 and PED in 2; one seed; the IRF expert has another loss and host, and its test score was
+already known from test26; three MiT-B0 networks against one MiT-B2 without a capacity control (ADR 0017). Inference time of
+the three-expert fusion was not measured.
+
+Full tables: [test](results/three_experts_test.md), [validation](results/three_experts_val.md); unrounded values in
+`docs/results/three_experts_{patients,scanners}_{test,val}.csv` and
+`docs/results/three_experts_bootstrap_vs_{test20,test26}_{test,val}.csv`; confusion matrices per patient in
+`experiments/test34/{test,val}/<mode>/patient_counts.csv` and `docs/results/patient_counts_{test20,test26}_cal_{test,val}.csv`.
+`scripts/build_results_csv.py` writes only the calibrated row of `all_experiments.csv`, not these files.
 
 
 ## Scanner comparison: calibrated test26 vs test24 per patient (2026-12-25, zueps RTX 3060)

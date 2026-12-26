@@ -100,6 +100,26 @@ mDice 0,8169, mHD95 72,517, mASD 24,826. Hybryda jest przyjęta (poprawa mIoU i 
 raportowanego test19), ale nie osiąga celów z `docs/ROADMAP.md` (IRF IoU > 0,65, IRF Dice > 0,73, mHD95 < 68) i pogarsza
 mHD95 względem bazy; wartości domyślne w `configs/hybrid.yaml` (`HYBRID_ENSEMBLE_MODE: replace`) są zgodne z tą decyzją.
 
+### Trzej eksperci bez modelu bazowego (`octseg/expert_fusion.py`, `evaluate_experts.py`)
+
+Osobny układ (test34, `configs/three_experts.yaml`): po jednym binarnym SegFormerze MiT-B0 dla IRF, SRF i PED, wszystkie z tym
+samym wejściem 2.5D. Ekspert IRF pochodzi z test26; eksperci SRF i PED (`configs/srf_expert.yaml`, `configs/ped_expert.yaml`)
+mają stratę `0,5 · Dice + 0,5 · entropia krzyżowa`, zapisaną jako Tversky 0,5/0,5 i Focal z γ = 0, bez wag klas.
+
+1. **Pewność surowa** eksperta: `p` = prawdopodobieństwo softmax klasy 1 po uśrednieniu logitów TTA.
+2. **Kalibracja Platta**: `q = sigmoid(a · logit(p) + b)`, jedna para `(a, b)` na eksperta. `calibrate` minimalizuje ujemną
+   log-wiarygodność po pikselach pacjentów walidacyjnych i odrzuca pacjentów spoza walidacji; wynik (`calibration.yaml`) jest
+   zamrożony przed testem.
+3. **Scalanie**: ekspert zgłasza piksel, gdy `q ≥ 0,5`; wygrywa najwyższe `q`, a piksel bez zgłoszeń jest tłem.
+4. **Czyszczenie** jak w skalibrowanym test26: otwarcie IRF 3×3, minimalny region 12 px (IRF) i 80 px (SRF, PED), filtr 3D
+   (składowe obejmujące mniej niż 2 przekroje), bez wyostrzania PED.
+
+Tryby `evaluate --mode`: `calibrated` (główny), `raw` (ablacja: `p` zamiast `q`), `base_average` (średnia 50/50 z softmax bazy
+test24 i `q`). Próg `q = 0,5` odpowiada surowej pewności `sigmoid(-b/a)`, czyli ok. 0,94 dla IRF, 0,68 dla SRF i 0,95 dla PED;
+dobra kalibracja nie oznacza progu najlepszego dla Dice. `overlap.yaml` podaje liczbę pikseli zgłoszonych przez co najmniej
+dwóch ekspertów (przed czyszczeniem). Słowo „skalibrowany” ma tu inne znaczenie niż w test26-calibrated, gdzie dotyczy doboru
+post-processingu. Wynik: nierozstrzygnięty (`docs/EXPERIMENTS.md` „test34”).
+
 ## 5. Interpretowalność (`octseg/attention_visualizer.py`)
 
 Mapy uwagi to uśrednione po głowach i zapytaniach macierze samouwagi **kolejnych bloków enkodera** (plik

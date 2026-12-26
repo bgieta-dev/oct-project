@@ -1,0 +1,10 @@
+mode: raw
+split: test
+threshold: 0.5
+fluid_pixels: 9327893
+contested_pixels: 1919
+contested_share: 0.0002057270596907576
+contested_wins:
+  1: 0
+  2: 1084
+  3: 835

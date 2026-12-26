@@ -1,0 +1,32 @@
+split: val
+experts:
+  1:
+    a: 0.5074946773775981
+    b: -1.3912550338933258
+    nll_before: 0.01655546883659778
+    nll_after: 0.01078497862015039
+    ece_before: 0.003278700489134541
+    ece_after: 0.0006132004796325248
+    n_pixels: 172752896
+    n_positive: 992068
+    weights: outputs\p100_models\p100_test22_irf_expert.pth
+  2:
+    a: 0.518839374049764
+    b: -0.3935175179647753
+    nll_before: 0.011973898663783655
+    nll_after: 0.007906633593207191
+    ece_before: 0.0015673392864768271
+    ece_after: 0.0004292000743305606
+    n_pixels: 172752896
+    n_positive: 967758
+    weights: outputs\runs\2026-12-26_08-12-25_srf_expert\best_model.pth
+  3:
+    a: 0.44818561641210825
+    b: -1.3294102027065626
+    nll_before: 0.03738896066424922
+    nll_after: 0.020707632353349024
+    ece_before: 0.006297329696241957
+    ece_after: 0.0021762107778458017
+    n_pixels: 172752896
+    n_positive: 4335638
+    weights: outputs\runs\2026-12-26_11-33-28_ped_expert\best_model.pth

@@ -28,25 +28,27 @@ The P100 checkpoints are on zueps in `outputs\p100_models\` (`p100_test20_base` 
 | RETFound ablations `retfound_lora_nodetail.yaml`, `retfound_frozen.yaml` | done | **done 2026-12-17** on zueps (first attempt test22, test23 failed: C: disk full): test30 (no detail branch) mIoU 0.6057 / mDice 0.7333, test31 (frozen encoder) 0.5801 / 0.7125, test27 reference 0.6868 / 0.8023 (P100); 25 epochs, below the 80-epoch minimum of the supervisor plan; `docs/EXPERIMENTS.md` |
 | Scanner comparison, calibrated test26 vs test24 (`octseg.evaluate_patients`, P1-02) | done | **done 2026-12-25**, inconclusive: mean fluid Dice per patient +0.0175, 95% interval [-0.0323, +0.0689], 7 test patients; `docs/EXPERIMENTS.md` "Scanner comparison" |
 | 2D vs 2.5D ablation (`configs/base_2d.yaml`, P1-05) | done | **done 2026-12-26** (`test33`), inconclusive: mean fluid Dice per patient, 2D minus 2.5D (test20), -0.0304, 95% interval [-0.0970, +0.0205], 7 test patients; pooled mIoU 0.7203 / mDice 0.8277 against 0.7125 / 0.8220; `docs/EXPERIMENTS.md` "test33" |
-| Binary SRF and PED experts | done | SRF training on zueps since 2026-12-26 08:12, PED next; no results yet |
+| Three binary experts without a base (`octseg.evaluate_experts`, `configs/three_experts.yaml`) | done | **done 2026-12-26** (`test34`), inconclusive: mean fluid Dice per patient, calibrated experts minus test20, -0.0126, 95% interval [-0.0844, +0.0607], 7 test patients; pooled mIoU 0.7282 / mDice 0.8324 against 0.7132 / 0.8225 with the same clean-up; `docs/EXPERIMENTS.md` "test34" |
 | More training data (`Maksymilian.tex`) | out of scope | — |
 
 ## Open items
 
-The only list of remaining work; ids and effort estimates: `docs/GAP_ANALYSIS.md` §6. Next free experiment id: `test34`.
+The only list of remaining work; ids and effort estimates: `docs/GAP_ANALYSIS.md` §6. Next free experiment id: `test35`.
 
 Experiments and evaluation (zueps, one GPU job at a time):
 
-Items 1–4 are the plan agreed on 2026-12-25, in this order. Experiments stop at the end of 2026-12-30; whatever is not finished
-by then becomes a limitation in the thesis ([ADR 0018](decisions/0018-kolejnosc-i-koniec-eksperymentow.md)).
+Items 1–4 are the plan agreed on 2026-12-25, in this order. Items 1–3 are done; the only one left is the optional item 4.
+Experiments stop at the end of 2026-12-30; whatever is not finished by then becomes a limitation in the thesis
+([ADR 0018](decisions/0018-kolejnosc-i-koniec-eksperymentow.md)).
 
 1. **P1-02** scanner comparison: done 2026-12-25, inconclusive ([ADR 0016](decisions/0016-porownanie-skanerow.md),
    `docs/EXPERIMENTS.md` "Scanner comparison"). Pasting it into the thesis belongs to P0-07.
 2. **P1-05** 2D vs 2.5D: done 2026-12-26 (`test33`), inconclusive ([ADR 0015](decisions/0015-ablacja-2d-powtorzony-przekroj.md),
    `docs/EXPERIMENTS.md` "test33"). The thesis keeps 2.5D as a design choice whose benefit was not confirmed; pasting it into the
    thesis belongs to P0-07.
-3. **Three binary experts without a base** (SRF training since 2026-12-26 08:12, PED next): reuse the IRF expert of test26, calibrate on validation, compare
-   with test20. See "Eksperci binarni SRF/PED" below.
+3. **Three binary experts without a base**: done 2026-12-26 (`test34`), inconclusive
+   ([ADR 0011](decisions/0011-trzej-eksperci-bez-bazy.md), `docs/EXPERIMENTS.md` "test34"). Pasting it into the thesis belongs to
+   P0-07.
 4. **P1-01** cross-device Spectralis → Cirrus, only if time remains: needs a configurable split directory, then about 3 h of GPU
    time.
 
@@ -122,9 +124,9 @@ script.
   `docs/METHODS.md` §5).
 * Thesis chapters still open: see `docs/GAP_ANALYSIS.md` §3.
 
-## Eksperci binarni SRF/PED (zaplanowane)
+## Eksperci binarni SRF/PED (zakończone 2026-12-26)
 
-Plan z 2026-12-25, zapisany przed wynikami. Trening SRF trwa na zueps od 2026-12-26 08:12, PED jest następny. Kolejność: po porównaniu skanerów i ablacji 2D (oba zrobione; lista „Open items” powyżej, [0018](decisions/0018-kolejnosc-i-koniec-eksperymentow.md)). Wszystkie decyzje: [docs/decisions/](decisions/README.md).
+Wynik (`test34`): nierozstrzygnięty, kryterium sukcesu niespełnione. Średni Dice płynu na pacjenta, skalibrowani eksperci minus test20: -0.0126, 95% przedział [-0.0844, +0.0607]. Szczegóły: `docs/EXPERIMENTS.md` „test34”. Plan z 2026-12-25, zapisany przed wynikami; wszystkie decyzje: [docs/decisions/](decisions/README.md).
 
 * Cel: modele binarne kontra model wieloklasowy ([0001](decisions/0001-cel-eksperci-binarni.md)).
 * Eksperyment główny: trzej osobni eksperci (IRF, SRF, PED) bez bazy; drugorzędny: baza test24 + ci sami eksperci ([0011](decisions/0011-trzej-eksperci-bez-bazy.md)).

@@ -1,0 +1,61 @@
+split,scanner,model,metric,mean_dice,patients
+test,Cirrus,test20,IRF,0.6979507441761524,3
+test,Cirrus,test20,SRF,0.8459834759480231,2
+test,Cirrus,test20,PED,0.37194648055432805,1
+test,Cirrus,test20,Fluid,0.7248503284610841,3
+test,Cirrus,experts,IRF,0.691958802628295,3
+test,Cirrus,experts,SRF,0.7425262199506037,2
+test,Cirrus,experts,PED,0.4884688481331695,1
+test,Cirrus,experts,Fluid,0.7845954290138817,3
+test,Cirrus,experts_base,IRF,0.7157363044768972,3
+test,Cirrus,experts_base,SRF,0.8548367935677066,2
+test,Cirrus,experts_base,PED,0.4930872907162954,1
+test,Cirrus,experts_base,Fluid,0.7618460849157209,3
+test,Cirrus,experts_raw,IRF,0.7311736897341664,3
+test,Cirrus,experts_raw,SRF,0.7615153547705008,2
+test,Cirrus,experts_raw,PED,0.5200011338109511,1
+test,Cirrus,experts_raw,Fluid,0.7954162333822862,3
+test,Cirrus,test26cal,IRF,0.7269337715242111,3
+test,Cirrus,test26cal,SRF,0.8485649188875191,2
+test,Cirrus,test26cal,PED,0.3889518176813574,1
+test,Cirrus,test26cal,Fluid,0.7660343000731572,3
+test,Spectralis,test20,IRF,0.40100532360923385,2
+test,Spectralis,test20,SRF,none in data,0
+test,Spectralis,test20,PED,none in data,0
+test,Spectralis,test20,Fluid,0.40100532360923385,2
+test,Spectralis,experts,IRF,0.28059161680168193,2
+test,Spectralis,experts,SRF,none in data,0
+test,Spectralis,experts,PED,none in data,0
+test,Spectralis,experts,Fluid,0.28059161680168193,2
+test,Spectralis,experts_base,IRF,0.34494115756918503,2
+test,Spectralis,experts_base,SRF,none in data,0
+test,Spectralis,experts_base,PED,none in data,0
+test,Spectralis,experts_base,Fluid,0.34494115756918503,2
+test,Spectralis,experts_raw,IRF,0.32876646763907,2
+test,Spectralis,experts_raw,SRF,none in data,0
+test,Spectralis,experts_raw,PED,none in data,0
+test,Spectralis,experts_raw,Fluid,0.32876646763907,2
+test,Spectralis,test26cal,IRF,0.32883830932129837,2
+test,Spectralis,test26cal,SRF,none in data,0
+test,Spectralis,test26cal,PED,none in data,0
+test,Spectralis,test26cal,Fluid,0.32883830932129837,2
+test,Topcon,test20,IRF,0.505922290443318,1
+test,Topcon,test20,SRF,0.7892833104161687,1
+test,Topcon,test20,PED,0.8539049960076631,1
+test,Topcon,test20,Fluid,0.6731853657121376,2
+test,Topcon,experts,IRF,0.5316373668083058,1
+test,Topcon,experts,SRF,0.7847171797339818,1
+test,Topcon,experts,PED,0.7890995640311529,1
+test,Topcon,experts,Fluid,0.659929916512582,2
+test,Topcon,experts_base,IRF,0.516392992476248,1
+test,Topcon,experts_base,SRF,0.8042122637658357,1
+test,Topcon,experts_base,PED,0.8366358023530858,1
+test,Topcon,experts_base,Fluid,0.6731864365294723,2
+test,Topcon,experts_raw,IRF,0.524063080795803,1
+test,Topcon,experts_raw,SRF,0.78911605993409,1
+test,Topcon,experts_raw,PED,0.7904367486864373,1
+test,Topcon,experts_raw,Fluid,0.6571264936803725,2
+test,Topcon,test26cal,IRF,0.5064311263595883,1
+test,Topcon,test26cal,SRF,0.8017359575409111,1
+test,Topcon,test26cal,PED,0.8288031710598898,1
+test,Topcon,test26cal,Fluid,0.6648052186972531,2

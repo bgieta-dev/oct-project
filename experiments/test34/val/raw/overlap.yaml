@@ -1,0 +1,10 @@
+mode: raw
+split: val
+threshold: 0.5
+fluid_pixels: 7032039
+contested_pixels: 8
+contested_share: 1.13765011826584e-06
+contested_wins:
+  1: 0
+  2: 6
+  3: 2
